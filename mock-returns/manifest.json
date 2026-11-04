@@ -1,0 +1,1854 @@
+[
+  {
+    "file": "2025/demo2-primary-alvarez-W2-2025.pdf",
+    "user": "demo2@example.com",
+    "role": "primary",
+    "filingStatus": "single",
+    "profession": "Registered Nurse",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "971-11-4113",
+      "firstName": "Avery",
+      "middleInitial": "L",
+      "lastName": "Alvarez",
+      "addressLine1": "107 Demo Street",
+      "cityStateZip": "Austin, TX 78701"
+    },
+    "employer": {
+      "ein": "91-1070321",
+      "name": "Lone Star Medical Center",
+      "addressLine1": "4100 Medical Pkwy",
+      "cityStateZip": "Austin, TX 78756",
+      "controlNumber": "25-0001-P",
+      "stateId": "TX 2004157"
+    },
+    "boxes": {
+      "1": 81200.0,
+      "2": 9033.61,
+      "3": 85600.0,
+      "4": 5307.2,
+      "5": 85600.0,
+      "6": 1241.2,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 4400.0
+        },
+        {
+          "code": "DD",
+          "amount": 9600.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo2-primary-alvarez-W2-2026.pdf",
+    "user": "demo2@example.com",
+    "role": "primary",
+    "filingStatus": "single",
+    "profession": "Registered Nurse",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "971-11-4113",
+      "firstName": "Avery",
+      "middleInitial": "L",
+      "lastName": "Alvarez",
+      "addressLine1": "107 Demo Street",
+      "cityStateZip": "Austin, TX 78701"
+    },
+    "employer": {
+      "ein": "91-1070321",
+      "name": "Lone Star Medical Center",
+      "addressLine1": "4100 Medical Pkwy",
+      "cityStateZip": "Austin, TX 78756",
+      "controlNumber": "26-0001-P",
+      "stateId": "TX 2004157"
+    },
+    "boxes": {
+      "1": 83670.0,
+      "2": 9673.17,
+      "3": 88200.0,
+      "4": 5468.4,
+      "5": 88200.0,
+      "6": 1278.9,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 4530.0
+        },
+        {
+          "code": "DD",
+          "amount": 9600.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo3-primary-brennan-W2-2025.pdf",
+    "user": "demo3@example.com",
+    "role": "primary",
+    "filingStatus": "mfj",
+    "profession": "Software Engineer",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "972-12-4226",
+      "firstName": "Jordan",
+      "middleInitial": "T",
+      "lastName": "Brennan",
+      "addressLine1": "114 Demo Street",
+      "cityStateZip": "Denver, CO 80202"
+    },
+    "employer": {
+      "ein": "92-1140642",
+      "name": "Summit Analytics Inc",
+      "addressLine1": "1700 Lincoln St Ste 900",
+      "cityStateZip": "Denver, CO 80203",
+      "controlNumber": "25-0002-P",
+      "stateId": "CO 2008314"
+    },
+    "boxes": {
+      "1": 126040.0,
+      "2": 11193.83,
+      "3": 138400.0,
+      "4": 8580.8,
+      "5": 138400.0,
+      "6": 2006.8,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 11360.0
+        },
+        {
+          "code": "DD",
+          "amount": 21800.0
+        },
+        {
+          "code": "W",
+          "amount": 1000.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "CO FAMLI",
+          "amount": 608.96
+        }
+      ],
+      "15": {
+        "state": "CO",
+        "employerStateId": "CO 2008314"
+      },
+      "16": 126040.0,
+      "17": 5545.76,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo3-primary-brennan-W2-2026.pdf",
+    "user": "demo3@example.com",
+    "role": "primary",
+    "filingStatus": "mfj",
+    "profession": "Software Engineer",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "972-12-4226",
+      "firstName": "Jordan",
+      "middleInitial": "T",
+      "lastName": "Brennan",
+      "addressLine1": "114 Demo Street",
+      "cityStateZip": "Denver, CO 80202"
+    },
+    "employer": {
+      "ein": "92-1140642",
+      "name": "Summit Analytics Inc",
+      "addressLine1": "1700 Lincoln St Ste 900",
+      "cityStateZip": "Denver, CO 80203",
+      "controlNumber": "26-0002-P",
+      "stateId": "CO 2008314"
+    },
+    "boxes": {
+      "1": 129996.0,
+      "2": 11014.73,
+      "3": 142700.0,
+      "4": 8847.4,
+      "5": 142700.0,
+      "6": 2069.15,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 11704.0
+        },
+        {
+          "code": "DD",
+          "amount": 21800.0
+        },
+        {
+          "code": "W",
+          "amount": 1000.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "CO FAMLI",
+          "amount": 627.88
+        }
+      ],
+      "15": {
+        "state": "CO",
+        "employerStateId": "CO 2008314"
+      },
+      "16": 129996.0,
+      "17": 5719.82,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo3-spouse-brennan-W2-2025.pdf",
+    "user": "demo3@example.com",
+    "role": "spouse",
+    "filingStatus": "mfj",
+    "profession": "Elementary School Teacher",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "973-13-4339",
+      "firstName": "Morgan",
+      "middleInitial": "K",
+      "lastName": "Brennan",
+      "addressLine1": "121 Demo Street",
+      "cityStateZip": "Denver, CO 80202"
+    },
+    "employer": {
+      "ein": "93-1210963",
+      "name": "Front Range Public Schools",
+      "addressLine1": "900 Education Way",
+      "cityStateZip": "Aurora, CO 80012",
+      "controlNumber": "25-0003-S",
+      "stateId": "CO 2012471"
+    },
+    "boxes": {
+      "1": 59200.0,
+      "2": 2875.47,
+      "3": 59200.0,
+      "4": 3670.4,
+      "5": 59200.0,
+      "6": 858.4,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "DD",
+          "amount": 21800.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": false,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "CO FAMLI",
+          "amount": 260.48
+        }
+      ],
+      "15": {
+        "state": "CO",
+        "employerStateId": "CO 2012471"
+      },
+      "16": 59200.0,
+      "17": 2604.8,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo3-spouse-brennan-W2-2026.pdf",
+    "user": "demo3@example.com",
+    "role": "spouse",
+    "filingStatus": "mfj",
+    "profession": "Elementary School Teacher",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "973-13-4339",
+      "firstName": "Morgan",
+      "middleInitial": "K",
+      "lastName": "Brennan",
+      "addressLine1": "121 Demo Street",
+      "cityStateZip": "Denver, CO 80202"
+    },
+    "employer": {
+      "ein": "93-1210963",
+      "name": "Front Range Public Schools",
+      "addressLine1": "900 Education Way",
+      "cityStateZip": "Aurora, CO 80012",
+      "controlNumber": "26-0003-S",
+      "stateId": "CO 2012471"
+    },
+    "boxes": {
+      "1": 61000.0,
+      "2": 2871.2,
+      "3": 61000.0,
+      "4": 3782.0,
+      "5": 61000.0,
+      "6": 884.5,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "DD",
+          "amount": 21800.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": false,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "CO FAMLI",
+          "amount": 268.4
+        }
+      ],
+      "15": {
+        "state": "CO",
+        "employerStateId": "CO 2012471"
+      },
+      "16": 61000.0,
+      "17": 2684.0,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo4-primary-chen-W2-2025.pdf",
+    "user": "demo4@example.com",
+    "role": "primary",
+    "filingStatus": "hoh",
+    "profession": "Warehouse Operations Supervisor",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "974-14-4452",
+      "firstName": "Riley",
+      "middleInitial": "J",
+      "lastName": "Chen",
+      "addressLine1": "128 Demo Street",
+      "cityStateZip": "Columbus, OH 43215"
+    },
+    "employer": {
+      "ein": "94-1281284",
+      "name": "Buckeye Freight Systems",
+      "addressLine1": "2250 Distribution Dr",
+      "cityStateZip": "Columbus, OH 43228",
+      "controlNumber": "25-0004-P",
+      "stateId": "OH 2016628"
+    },
+    "boxes": {
+      "1": 53580.0,
+      "2": 3254.6,
+      "3": 55900.0,
+      "4": 3465.8,
+      "5": 55900.0,
+      "6": 810.55,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 2320.0
+        },
+        {
+          "code": "DD",
+          "amount": 14200.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": {
+        "state": "OH",
+        "employerStateId": "OH 2016628"
+      },
+      "16": 53580.0,
+      "17": 757.08,
+      "18": 55900.0,
+      "19": 1397.5,
+      "20": "COLUMBUS"
+    }
+  },
+  {
+    "file": "2026/demo4-primary-chen-W2-2026.pdf",
+    "user": "demo4@example.com",
+    "role": "primary",
+    "filingStatus": "hoh",
+    "profession": "Warehouse Operations Supervisor",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "974-14-4452",
+      "firstName": "Riley",
+      "middleInitial": "J",
+      "lastName": "Chen",
+      "addressLine1": "128 Demo Street",
+      "cityStateZip": "Columbus, OH 43215"
+    },
+    "employer": {
+      "ein": "94-1281284",
+      "name": "Buckeye Freight Systems",
+      "addressLine1": "2250 Distribution Dr",
+      "cityStateZip": "Columbus, OH 43228",
+      "controlNumber": "26-0004-P",
+      "stateId": "OH 2016628"
+    },
+    "boxes": {
+      "1": 55212.0,
+      "2": 3272.24,
+      "3": 57600.0,
+      "4": 3571.2,
+      "5": 57600.0,
+      "6": 835.2,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 2388.0
+        },
+        {
+          "code": "DD",
+          "amount": 14200.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": {
+        "state": "OH",
+        "employerStateId": "OH 2016628"
+      },
+      "16": 55212.0,
+      "17": 801.96,
+      "18": 57600.0,
+      "19": 1440.0,
+      "20": "COLUMBUS"
+    }
+  },
+  {
+    "file": "2025/demo5-primary-dubois-W2-2025.pdf",
+    "user": "demo5@example.com",
+    "role": "primary",
+    "filingStatus": "single",
+    "profession": "Marketing Manager",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "975-15-4565",
+      "firstName": "Casey",
+      "middleInitial": "R",
+      "lastName": "Dubois",
+      "addressLine1": "135 Demo Street",
+      "cityStateZip": "Tampa, FL 33602"
+    },
+    "employer": {
+      "ein": "95-1351605",
+      "name": "Bayline Brands LLC",
+      "addressLine1": "401 E Jackson St Ste 1200",
+      "cityStateZip": "Tampa, FL 33602",
+      "controlNumber": "25-0005-P",
+      "stateId": "FL 2020785"
+    },
+    "boxes": {
+      "1": 87540.0,
+      "2": 10493.64,
+      "3": 93300.0,
+      "4": 5784.6,
+      "5": 93300.0,
+      "6": 1352.85,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 5760.0
+        },
+        {
+          "code": "DD",
+          "amount": 8900.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo5-primary-dubois-W2-2026.pdf",
+    "user": "demo5@example.com",
+    "role": "primary",
+    "filingStatus": "single",
+    "profession": "Marketing Manager",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "975-15-4565",
+      "firstName": "Casey",
+      "middleInitial": "R",
+      "lastName": "Dubois",
+      "addressLine1": "135 Demo Street",
+      "cityStateZip": "Tampa, FL 33602"
+    },
+    "employer": {
+      "ein": "95-1351605",
+      "name": "Bayline Brands LLC",
+      "addressLine1": "401 E Jackson St Ste 1200",
+      "cityStateZip": "Tampa, FL 33602",
+      "controlNumber": "26-0005-P",
+      "stateId": "FL 2020785"
+    },
+    "boxes": {
+      "1": 90266.0,
+      "2": 10807.95,
+      "3": 96200.0,
+      "4": 5964.4,
+      "5": 96200.0,
+      "6": 1394.9,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 5934.0
+        },
+        {
+          "code": "DD",
+          "amount": 8900.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo6-primary-eriksen-W2-2025.pdf",
+    "user": "demo6@example.com",
+    "role": "primary",
+    "filingStatus": "mfj",
+    "profession": "Mechanical Engineer",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "976-16-4678",
+      "firstName": "Morgan",
+      "middleInitial": "A",
+      "lastName": "Eriksen",
+      "addressLine1": "142 Demo Street",
+      "cityStateZip": "Portland, OR 97201"
+    },
+    "employer": {
+      "ein": "96-1421926",
+      "name": "Cascade Turbine Works",
+      "addressLine1": "7800 NE Airport Way",
+      "cityStateZip": "Portland, OR 97218",
+      "controlNumber": "25-0006-P",
+      "stateId": "OR 2024942"
+    },
+    "boxes": {
+      "1": 106740.0,
+      "2": 8722.84,
+      "3": 115000.0,
+      "4": 7130.0,
+      "5": 115000.0,
+      "6": 1667.5,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 8260.0
+        },
+        {
+          "code": "DD",
+          "amount": 20400.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "OR STT",
+          "amount": 115.0
+        },
+        {
+          "label": "OR PFML",
+          "amount": 690.0
+        }
+      ],
+      "15": {
+        "state": "OR",
+        "employerStateId": "OR 2024942"
+      },
+      "16": 106740.0,
+      "17": 6938.1,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo6-primary-eriksen-W2-2026.pdf",
+    "user": "demo6@example.com",
+    "role": "primary",
+    "filingStatus": "mfj",
+    "profession": "Mechanical Engineer",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "976-16-4678",
+      "firstName": "Morgan",
+      "middleInitial": "A",
+      "lastName": "Eriksen",
+      "addressLine1": "142 Demo Street",
+      "cityStateZip": "Portland, OR 97201"
+    },
+    "employer": {
+      "ein": "96-1421926",
+      "name": "Cascade Turbine Works",
+      "addressLine1": "7800 NE Airport Way",
+      "cityStateZip": "Portland, OR 97218",
+      "controlNumber": "26-0006-P",
+      "stateId": "OR 2024942"
+    },
+    "boxes": {
+      "1": 109995.0,
+      "2": 8574.22,
+      "3": 118500.0,
+      "4": 7347.0,
+      "5": 118500.0,
+      "6": 1718.25,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 8505.0
+        },
+        {
+          "code": "DD",
+          "amount": 20400.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "OR STT",
+          "amount": 118.5
+        },
+        {
+          "label": "OR PFML",
+          "amount": 711.0
+        }
+      ],
+      "15": {
+        "state": "OR",
+        "employerStateId": "OR 2024942"
+      },
+      "16": 109995.0,
+      "17": 7149.68,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo6-spouse-eriksen-W2-2025.pdf",
+    "user": "demo6@example.com",
+    "role": "spouse",
+    "filingStatus": "mfj",
+    "profession": "Dental Hygienist",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "977-17-4791",
+      "firstName": "Taylor",
+      "middleInitial": "N",
+      "lastName": "Eriksen",
+      "addressLine1": "149 Demo Street",
+      "cityStateZip": "Portland, OR 97201"
+    },
+    "employer": {
+      "ein": "97-1492247",
+      "name": "Rose City Dental Group",
+      "addressLine1": "1250 SW Broadway",
+      "cityStateZip": "Portland, OR 97201",
+      "controlNumber": "25-0007-S",
+      "stateId": "OR 2029099"
+    },
+    "boxes": {
+      "1": 81480.0,
+      "2": 5465.39,
+      "3": 84000.0,
+      "4": 5208.0,
+      "5": 84000.0,
+      "6": 1218.0,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 2520.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "OR STT",
+          "amount": 84.0
+        },
+        {
+          "label": "OR PFML",
+          "amount": 504.0
+        }
+      ],
+      "15": {
+        "state": "OR",
+        "employerStateId": "OR 2029099"
+      },
+      "16": 81480.0,
+      "17": 5296.2,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo6-spouse-eriksen-W2-2026.pdf",
+    "user": "demo6@example.com",
+    "role": "spouse",
+    "filingStatus": "mfj",
+    "profession": "Dental Hygienist",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "977-17-4791",
+      "firstName": "Taylor",
+      "middleInitial": "N",
+      "lastName": "Eriksen",
+      "addressLine1": "149 Demo Street",
+      "cityStateZip": "Portland, OR 97201"
+    },
+    "employer": {
+      "ein": "97-1492247",
+      "name": "Rose City Dental Group",
+      "addressLine1": "1250 SW Broadway",
+      "cityStateZip": "Portland, OR 97201",
+      "controlNumber": "26-0007-S",
+      "stateId": "OR 2029099"
+    },
+    "boxes": {
+      "1": 83905.0,
+      "2": 5879.86,
+      "3": 86500.0,
+      "4": 5363.0,
+      "5": 86500.0,
+      "6": 1254.25,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 2595.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "OR STT",
+          "amount": 86.5
+        },
+        {
+          "label": "OR PFML",
+          "amount": 519.0
+        }
+      ],
+      "15": {
+        "state": "OR",
+        "employerStateId": "OR 2029099"
+      },
+      "16": 83905.0,
+      "17": 5453.83,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo7-primary-fofana-W2-2025.pdf",
+    "user": "demo7@example.com",
+    "role": "primary",
+    "filingStatus": "hoh",
+    "profession": "Restaurant General Manager",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "978-18-4904",
+      "firstName": "Quinn",
+      "middleInitial": "M",
+      "lastName": "Fofana",
+      "addressLine1": "156 Demo Street",
+      "cityStateZip": "Austin, TX 78701"
+    },
+    "employer": {
+      "ein": "98-1562568",
+      "name": "Pecan Street Hospitality",
+      "addressLine1": "310 E 6th St",
+      "cityStateZip": "Austin, TX 78701",
+      "controlNumber": "25-0008-P",
+      "stateId": "TX 2033256"
+    },
+    "boxes": {
+      "1": 62100.0,
+      "2": 4362.54,
+      "3": 62100.0,
+      "4": 3850.2,
+      "5": 62100.0,
+      "6": 900.45,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "DD",
+          "amount": 11300.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": false,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo7-primary-fofana-W2-2026.pdf",
+    "user": "demo7@example.com",
+    "role": "primary",
+    "filingStatus": "hoh",
+    "profession": "Restaurant General Manager",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "978-18-4904",
+      "firstName": "Quinn",
+      "middleInitial": "M",
+      "lastName": "Fofana",
+      "addressLine1": "156 Demo Street",
+      "cityStateZip": "Austin, TX 78701"
+    },
+    "employer": {
+      "ein": "98-1562568",
+      "name": "Pecan Street Hospitality",
+      "addressLine1": "310 E 6th St",
+      "cityStateZip": "Austin, TX 78701",
+      "controlNumber": "26-0008-P",
+      "stateId": "TX 2033256"
+    },
+    "boxes": {
+      "1": 64000.0,
+      "2": 4472.28,
+      "3": 64000.0,
+      "4": 3968.0,
+      "5": 64000.0,
+      "6": 928.0,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "DD",
+          "amount": 11300.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": false,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo8-primary-gupta-W2-2025.pdf",
+    "user": "demo8@example.com",
+    "role": "primary",
+    "filingStatus": "single",
+    "profession": "Journeyman Electrician",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "979-19-5017",
+      "firstName": "Rowan",
+      "middleInitial": "D",
+      "lastName": "Gupta",
+      "addressLine1": "163 Demo Street",
+      "cityStateZip": "Denver, CO 80202"
+    },
+    "employer": {
+      "ein": "99-1632889",
+      "name": "Mile High Electrical Contractors",
+      "addressLine1": "5600 Brighton Blvd",
+      "cityStateZip": "Denver, CO 80216",
+      "controlNumber": "25-0009-P",
+      "stateId": "CO 2037413"
+    },
+    "boxes": {
+      "1": 66200.0,
+      "2": 6133.26,
+      "3": 69800.0,
+      "4": 4327.6,
+      "5": 69800.0,
+      "6": 1012.1,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 3600.0
+        },
+        {
+          "code": "DD",
+          "amount": 10100.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "CO FAMLI",
+          "amount": 307.12
+        }
+      ],
+      "15": {
+        "state": "CO",
+        "employerStateId": "CO 2037413"
+      },
+      "16": 66200.0,
+      "17": 2912.8,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo8-primary-gupta-W2-2026.pdf",
+    "user": "demo8@example.com",
+    "role": "primary",
+    "filingStatus": "single",
+    "profession": "Journeyman Electrician",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "979-19-5017",
+      "firstName": "Rowan",
+      "middleInitial": "D",
+      "lastName": "Gupta",
+      "addressLine1": "163 Demo Street",
+      "cityStateZip": "Denver, CO 80202"
+    },
+    "employer": {
+      "ein": "99-1632889",
+      "name": "Mile High Electrical Contractors",
+      "addressLine1": "5600 Brighton Blvd",
+      "cityStateZip": "Denver, CO 80216",
+      "controlNumber": "26-0009-P",
+      "stateId": "CO 2037413"
+    },
+    "boxes": {
+      "1": 68290.0,
+      "2": 6007.99,
+      "3": 72000.0,
+      "4": 4464.0,
+      "5": 72000.0,
+      "6": 1044.0,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 3710.0
+        },
+        {
+          "code": "DD",
+          "amount": 10100.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "CO FAMLI",
+          "amount": 316.8
+        }
+      ],
+      "15": {
+        "state": "CO",
+        "employerStateId": "CO 2037413"
+      },
+      "16": 68290.0,
+      "17": 3004.76,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo9-primary-haddad-W2-2025.pdf",
+    "user": "demo9@example.com",
+    "role": "primary",
+    "filingStatus": "mfj",
+    "profession": "Staff Accountant",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "980-20-5130",
+      "firstName": "Harper",
+      "middleInitial": "S",
+      "lastName": "Haddad",
+      "addressLine1": "170 Demo Street",
+      "cityStateZip": "Columbus, OH 43215"
+    },
+    "employer": {
+      "ein": "90-1703210",
+      "name": "Scioto Valley Advisors",
+      "addressLine1": "88 E Broad St Ste 400",
+      "cityStateZip": "Columbus, OH 43215",
+      "controlNumber": "25-0010-P",
+      "stateId": "OH 2041570"
+    },
+    "boxes": {
+      "1": 79280.0,
+      "2": 5361.73,
+      "3": 84500.0,
+      "4": 5239.0,
+      "5": 84500.0,
+      "6": 1225.25,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 5220.0
+        },
+        {
+          "code": "DD",
+          "amount": 19600.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": {
+        "state": "OH",
+        "employerStateId": "OH 2041570"
+      },
+      "16": 79280.0,
+      "17": 1463.83,
+      "18": 84500.0,
+      "19": 2112.5,
+      "20": "COLUMBUS"
+    }
+  },
+  {
+    "file": "2026/demo9-primary-haddad-W2-2026.pdf",
+    "user": "demo9@example.com",
+    "role": "primary",
+    "filingStatus": "mfj",
+    "profession": "Staff Accountant",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "980-20-5130",
+      "firstName": "Harper",
+      "middleInitial": "S",
+      "lastName": "Haddad",
+      "addressLine1": "170 Demo Street",
+      "cityStateZip": "Columbus, OH 43215"
+    },
+    "employer": {
+      "ein": "90-1703210",
+      "name": "Scioto Valley Advisors",
+      "addressLine1": "88 E Broad St Ste 400",
+      "cityStateZip": "Columbus, OH 43215",
+      "controlNumber": "26-0010-P",
+      "stateId": "OH 2041570"
+    },
+    "boxes": {
+      "1": 81724.0,
+      "2": 5392.41,
+      "3": 87100.0,
+      "4": 5400.2,
+      "5": 87100.0,
+      "6": 1262.95,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 5376.0
+        },
+        {
+          "code": "DD",
+          "amount": 19600.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": {
+        "state": "OH",
+        "employerStateId": "OH 2041570"
+      },
+      "16": 81724.0,
+      "17": 1531.04,
+      "18": 87100.0,
+      "19": 2177.5,
+      "20": "COLUMBUS"
+    }
+  },
+  {
+    "file": "2025/demo9-spouse-haddad-W2-2025.pdf",
+    "user": "demo9@example.com",
+    "role": "spouse",
+    "filingStatus": "mfj",
+    "profession": "Staff Pharmacist",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "981-21-5243",
+      "firstName": "Emerson",
+      "middleInitial": "P",
+      "lastName": "Haddad",
+      "addressLine1": "177 Demo Street",
+      "cityStateZip": "Columbus, OH 43215"
+    },
+    "employer": {
+      "ein": "91-1773531",
+      "name": "Olentangy Pharmacy Group",
+      "addressLine1": "1450 Olentangy River Rd",
+      "cityStateZip": "Columbus, OH 43212",
+      "controlNumber": "25-0011-S",
+      "stateId": "OH 2045727"
+    },
+    "boxes": {
+      "1": 118780.0,
+      "2": 9996.6,
+      "3": 125100.0,
+      "4": 7756.2,
+      "5": 125100.0,
+      "6": 1813.95,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 5120.0
+        },
+        {
+          "code": "DD",
+          "amount": 19600.0
+        },
+        {
+          "code": "W",
+          "amount": 1200.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": {
+        "state": "OH",
+        "employerStateId": "OH 2045727"
+      },
+      "16": 118780.0,
+      "17": 2550.08,
+      "18": 125100.0,
+      "19": 3127.5,
+      "20": "COLUMBUS"
+    }
+  },
+  {
+    "file": "2026/demo9-spouse-haddad-W2-2026.pdf",
+    "user": "demo9@example.com",
+    "role": "spouse",
+    "filingStatus": "mfj",
+    "profession": "Staff Pharmacist",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "981-21-5243",
+      "firstName": "Emerson",
+      "middleInitial": "P",
+      "lastName": "Haddad",
+      "addressLine1": "177 Demo Street",
+      "cityStateZip": "Columbus, OH 43215"
+    },
+    "employer": {
+      "ein": "91-1773531",
+      "name": "Olentangy Pharmacy Group",
+      "addressLine1": "1450 Olentangy River Rd",
+      "cityStateZip": "Columbus, OH 43212",
+      "controlNumber": "26-0011-S",
+      "stateId": "OH 2045727"
+    },
+    "boxes": {
+      "1": 122428.0,
+      "2": 10124.73,
+      "3": 128900.0,
+      "4": 7991.8,
+      "5": 128900.0,
+      "6": 1869.05,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 5272.0
+        },
+        {
+          "code": "DD",
+          "amount": 19600.0
+        },
+        {
+          "code": "W",
+          "amount": 1200.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": {
+        "state": "OH",
+        "employerStateId": "OH 2045727"
+      },
+      "16": 122428.0,
+      "17": 2650.4,
+      "18": 128900.0,
+      "19": 3222.5,
+      "20": "COLUMBUS"
+    }
+  },
+  {
+    "file": "2025/demo10-primary-ito-W2-2025.pdf",
+    "user": "demo10@example.com",
+    "role": "primary",
+    "filingStatus": "hoh",
+    "profession": "Paramedic",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "982-22-5356",
+      "firstName": "Dakota",
+      "middleInitial": "E",
+      "lastName": "Ito",
+      "addressLine1": "184 Demo Street",
+      "cityStateZip": "Portland, OR 97201"
+    },
+    "employer": {
+      "ein": "92-1843852",
+      "name": "Multnomah Valley EMS",
+      "addressLine1": "3030 SE Division St",
+      "cityStateZip": "Portland, OR 97202",
+      "controlNumber": "25-0012-P",
+      "stateId": "OR 2049884"
+    },
+    "boxes": {
+      "1": 61650.0,
+      "2": 4180.77,
+      "3": 65000.0,
+      "4": 4030.0,
+      "5": 65000.0,
+      "6": 942.5,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 3350.0
+        },
+        {
+          "code": "DD",
+          "amount": 12700.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "OR STT",
+          "amount": 65.0
+        },
+        {
+          "label": "OR PFML",
+          "amount": 390.0
+        }
+      ],
+      "15": {
+        "state": "OR",
+        "employerStateId": "OR 2049884"
+      },
+      "16": 61650.0,
+      "17": 4007.25,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo10-primary-ito-W2-2026.pdf",
+    "user": "demo10@example.com",
+    "role": "primary",
+    "filingStatus": "hoh",
+    "profession": "Paramedic",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "982-22-5356",
+      "firstName": "Dakota",
+      "middleInitial": "E",
+      "lastName": "Ito",
+      "addressLine1": "184 Demo Street",
+      "cityStateZip": "Portland, OR 97201"
+    },
+    "employer": {
+      "ein": "92-1843852",
+      "name": "Multnomah Valley EMS",
+      "addressLine1": "3030 SE Division St",
+      "cityStateZip": "Portland, OR 97202",
+      "controlNumber": "26-0012-P",
+      "stateId": "OR 2049884"
+    },
+    "boxes": {
+      "1": 63550.0,
+      "2": 4242.78,
+      "3": 67000.0,
+      "4": 4154.0,
+      "5": 67000.0,
+      "6": 971.5,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 3450.0
+        },
+        {
+          "code": "DD",
+          "amount": 12700.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [
+        {
+          "label": "OR STT",
+          "amount": 67.0
+        },
+        {
+          "label": "OR PFML",
+          "amount": 402.0
+        }
+      ],
+      "15": {
+        "state": "OR",
+        "employerStateId": "OR 2049884"
+      },
+      "16": 63550.0,
+      "17": 4130.75,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo11-primary-jensen-W2-2025.pdf",
+    "user": "demo11@example.com",
+    "role": "primary",
+    "filingStatus": "single",
+    "profession": "Sales Director (software)",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "983-23-5469",
+      "firstName": "Sage",
+      "middleInitial": "B",
+      "lastName": "Jensen",
+      "addressLine1": "191 Demo Street",
+      "cityStateZip": "Tampa, FL 33602"
+    },
+    "employer": {
+      "ein": "93-1914173",
+      "name": "Gulf Coast Logistics Software",
+      "addressLine1": "100 N Tampa St Ste 3300",
+      "cityStateZip": "Tampa, FL 33602",
+      "controlNumber": "25-0013-P",
+      "stateId": "FL 2054041"
+    },
+    "boxes": {
+      "1": 172300.0,
+      "2": 30114.81,
+      "3": 176100.0,
+      "4": 10918.2,
+      "5": 191800.0,
+      "6": 2781.1,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 19500.0
+        },
+        {
+          "code": "DD",
+          "amount": 9400.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo11-primary-jensen-W2-2026.pdf",
+    "user": "demo11@example.com",
+    "role": "primary",
+    "filingStatus": "single",
+    "profession": "Sales Director (software)",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "983-23-5469",
+      "firstName": "Sage",
+      "middleInitial": "B",
+      "lastName": "Jensen",
+      "addressLine1": "191 Demo Street",
+      "cityStateZip": "Tampa, FL 33602"
+    },
+    "employer": {
+      "ein": "93-1914173",
+      "name": "Gulf Coast Logistics Software",
+      "addressLine1": "100 N Tampa St Ste 3300",
+      "cityStateZip": "Tampa, FL 33602",
+      "controlNumber": "26-0013-P",
+      "stateId": "FL 2054041"
+    },
+    "boxes": {
+      "1": 177520.0,
+      "2": 30398.64,
+      "3": 184500.0,
+      "4": 11439.0,
+      "5": 197600.0,
+      "6": 2865.2,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 20080.0
+        },
+        {
+          "code": "DD",
+          "amount": 9400.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo12-primary-kowalski-W2-2025.pdf",
+    "user": "demo12@example.com",
+    "role": "primary",
+    "filingStatus": "mfj",
+    "profession": "Civil Engineer",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "984-24-5582",
+      "firstName": "Avery",
+      "middleInitial": "C",
+      "lastName": "Kowalski",
+      "addressLine1": "198 Demo Street",
+      "cityStateZip": "Austin, TX 78701"
+    },
+    "employer": {
+      "ein": "94-1984494",
+      "name": "Colorado River Engineering PLLC",
+      "addressLine1": "600 Congress Ave Ste 1500",
+      "cityStateZip": "Austin, TX 78701",
+      "controlNumber": "25-0014-P",
+      "stateId": "TX 2058198"
+    },
+    "boxes": {
+      "1": 96100.0,
+      "2": 7347.75,
+      "3": 102400.0,
+      "4": 6348.8,
+      "5": 102400.0,
+      "6": 1484.8,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 6300.0
+        },
+        {
+          "code": "DD",
+          "amount": 21100.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo12-primary-kowalski-W2-2026.pdf",
+    "user": "demo12@example.com",
+    "role": "primary",
+    "filingStatus": "mfj",
+    "profession": "Civil Engineer",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "984-24-5582",
+      "firstName": "Avery",
+      "middleInitial": "C",
+      "lastName": "Kowalski",
+      "addressLine1": "198 Demo Street",
+      "cityStateZip": "Austin, TX 78701"
+    },
+    "employer": {
+      "ein": "94-1984494",
+      "name": "Colorado River Engineering PLLC",
+      "addressLine1": "600 Congress Ave Ste 1500",
+      "cityStateZip": "Austin, TX 78701",
+      "controlNumber": "26-0014-P",
+      "stateId": "TX 2058198"
+    },
+    "boxes": {
+      "1": 99108.0,
+      "2": 7306.97,
+      "3": 105600.0,
+      "4": 6547.2,
+      "5": 105600.0,
+      "6": 1531.2,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [
+        {
+          "code": "D",
+          "amount": 6492.0
+        },
+        {
+          "code": "DD",
+          "amount": 21100.0
+        }
+      ],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": true,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2025/demo12-spouse-kowalski-W2-2025.pdf",
+    "user": "demo12@example.com",
+    "role": "spouse",
+    "filingStatus": "mfj",
+    "profession": "Graphic Designer",
+    "taxYear": 2025,
+    "employee": {
+      "ssn": "985-25-5695",
+      "firstName": "Jordan",
+      "middleInitial": "W",
+      "lastName": "Kowalski",
+      "addressLine1": "205 Demo Street",
+      "cityStateZip": "Austin, TX 78701"
+    },
+    "employer": {
+      "ein": "95-2054815",
+      "name": "Tinyhouse Studio Inc",
+      "addressLine1": "2112 E Cesar Chavez St",
+      "cityStateZip": "Austin, TX 78702",
+      "controlNumber": "25-0015-S",
+      "stateId": "TX 2062355"
+    },
+    "boxes": {
+      "1": 68000.0,
+      "2": 4020.09,
+      "3": 68000.0,
+      "4": 4216.0,
+      "5": 68000.0,
+      "6": 986.0,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": false,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  },
+  {
+    "file": "2026/demo12-spouse-kowalski-W2-2026.pdf",
+    "user": "demo12@example.com",
+    "role": "spouse",
+    "filingStatus": "mfj",
+    "profession": "Graphic Designer",
+    "taxYear": 2026,
+    "employee": {
+      "ssn": "985-25-5695",
+      "firstName": "Jordan",
+      "middleInitial": "W",
+      "lastName": "Kowalski",
+      "addressLine1": "205 Demo Street",
+      "cityStateZip": "Austin, TX 78701"
+    },
+    "employer": {
+      "ein": "95-2054815",
+      "name": "Tinyhouse Studio Inc",
+      "addressLine1": "2112 E Cesar Chavez St",
+      "cityStateZip": "Austin, TX 78702",
+      "controlNumber": "26-0015-S",
+      "stateId": "TX 2062355"
+    },
+    "boxes": {
+      "1": 70000.0,
+      "2": 4080.4,
+      "3": 70000.0,
+      "4": 4340.0,
+      "5": 70000.0,
+      "6": 1015.0,
+      "7": null,
+      "8": null,
+      "10": null,
+      "11": null,
+      "12": [],
+      "13": {
+        "statutoryEmployee": false,
+        "retirementPlan": false,
+        "thirdPartySickPay": false
+      },
+      "14": [],
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": null
+    }
+  }
+]
