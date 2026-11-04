@@ -15,4 +15,8 @@ public enum FilingStatusConstants
     [Display(Name = "Head of household")]
     [Description("Unmarried, paid more than half the cost of keeping up a home for a qualifying person")]
     HeadOfHousehold = 3,
+
+    [Display(Name = "Qualifying surviving spouse")]
+    [Description("Spouse died in one of the two previous years and you have a dependent child")]
+    QualifyingSurvivingSpouse = 4,
 }
