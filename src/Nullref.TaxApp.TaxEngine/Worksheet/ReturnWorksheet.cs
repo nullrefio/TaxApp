@@ -1,0 +1,72 @@
+namespace Nullref.TaxApp.TaxEngine.Worksheet;
+
+/// <summary>One computed line: its stable id, the form it prints on, a label, the whole-dollar amount and how it was reached.</summary>
+public sealed record WorksheetLine(string LineId, TaxFormConstants Form, string Label, decimal Amount, string Explanation);
+
+/// <summary>
+/// The lines the engine has written so far. A step can only read a line an earlier step wrote:
+/// <see cref="Get"/> throws for a line that does not exist yet, which is how a mis-ordered step shows up.
+/// </summary>
+public sealed class ReturnWorksheet
+{
+    private readonly List<WorksheetLine> _lines = [];
+    private readonly Dictionary<string, WorksheetLine> _byId = new(StringComparer.Ordinal);
+
+    public IReadOnlyList<WorksheetLine> Lines => _lines;
+
+    /// <summary>Writes a line, rounded to whole dollars the way the IRS instructions round (halves away from zero).</summary>
+    public decimal Set(string lineId, TaxFormConstants form, string label, decimal amount, string explanation)
+    {
+        if (_byId.ContainsKey(lineId))
+            throw new InvalidOperationException($"Line {lineId} was written twice.");
+
+        var rounded = Round(amount);
+        var line = new WorksheetLine(lineId, form, label, rounded, explanation);
+        _lines.Add(line);
+        _byId[lineId] = line;
+        return rounded;
+    }
+
+    public decimal Get(string lineId)
+        => _byId.TryGetValue(lineId, out var line)
+            ? line.Amount
+            : throw new InvalidOperationException($"Line {lineId} has not been written yet; a step is reading a later step's line.");
+
+    public bool Has(string lineId) => _byId.ContainsKey(lineId);
+
+    public static decimal Round(decimal amount) => Math.Round(amount, 0, MidpointRounding.AwayFromZero);
+}
+
+/// <summary>The stable line ids the steps write. Printed line numbers come from the year's field map, not from here.</summary>
+public static class LineIds
+{
+    public const string Wages = "F1040.Wages";
+    public const string TotalIncome = "F1040.TotalIncome";
+    public const string AdjustedGrossIncome = "F1040.AdjustedGrossIncome";
+    public const string StandardDeduction = "F1040.StandardDeduction";
+    public const string Schedule1ADeduction = "F1040.Schedule1ADeduction";
+    public const string CharitableDeduction = "F1040.CharitableDeduction";
+    public const string TotalDeductions = "F1040.TotalDeductions";
+    public const string TaxableIncome = "F1040.TaxableIncome";
+    public const string Tax = "F1040.Tax";
+    public const string NonrefundableCredits = "F1040.NonrefundableCredits";
+    public const string TotalTax = "F1040.TotalTax";
+    public const string Withholding = "F1040.Withholding";
+    public const string AdditionalChildTaxCredit = "F1040.AdditionalChildTaxCredit";
+    public const string TotalPayments = "F1040.TotalPayments";
+    public const string Refund = "F1040.Refund";
+    public const string AmountOwed = "F1040.AmountOwed";
+
+    public const string TipsDeduction = "S1A.TipsDeduction";
+    public const string OvertimeDeduction = "S1A.OvertimeDeduction";
+    public const string SeniorDeduction = "S1A.SeniorDeduction";
+    public const string Schedule1ATotal = "S1A.Total";
+
+    public const string QualifyingChildren = "S8812.QualifyingChildren";
+    public const string OtherDependents = "S8812.OtherDependents";
+    public const string CreditBeforePhaseOut = "S8812.CreditBeforePhaseOut";
+    public const string CreditAfterPhaseOut = "S8812.CreditAfterPhaseOut";
+    public const string NonrefundableCredit = "S8812.NonrefundableCredit";
+    public const string AdditionalChildTaxCreditLimit = "S8812.AdditionalChildTaxCreditLimit";
+    public const string AdditionalChildTaxCreditAmount = "S8812.AdditionalChildTaxCredit";
+}

@@ -1,0 +1,122 @@
+namespace Nullref.TaxApp.TaxEngine.Rules;
+
+/// <summary>Checks a rules file is complete and self-consistent before the engine will use it.</summary>
+public static class TaxYearRulesValidator
+{
+    public static void ThrowIfInvalid(TaxYearRules rules)
+    {
+        var problems = Validate(rules);
+        if (problems.Count > 0)
+            throw new InvalidOperationException(
+                $"Tax year {rules.TaxYear} rules are invalid:{Environment.NewLine}" + string.Join(Environment.NewLine, problems));
+    }
+
+    public static List<string> Validate(TaxYearRules rules)
+    {
+        var problems = new List<string>();
+
+        if (rules.TaxYear < 2000) problems.Add("taxYear is missing.");
+        if (rules.Status is not ("draft" or "final")) problems.Add("status must be \"draft\" or \"final\".");
+
+        CheckByStatus(problems, "standardDeduction", rules.StandardDeduction);
+        Require(problems, "additionalStandardDeduction.source", rules.AdditionalStandardDeduction.Source);
+        Positive(problems, "additionalStandardDeduction.perConditionUnmarried", rules.AdditionalStandardDeduction.PerConditionUnmarried);
+        Positive(problems, "additionalStandardDeduction.perConditionMarried", rules.AdditionalStandardDeduction.PerConditionMarried);
+        Positive(problems, "additionalStandardDeduction.seniorAge", rules.AdditionalStandardDeduction.SeniorAge);
+
+        foreach (var status in new[] { FilingStatusConstants.Single, FilingStatusConstants.MarriedFilingJointly, FilingStatusConstants.HeadOfHousehold })
+        {
+            if (!rules.Brackets.TryGetValue(status.ToString(), out var brackets) || brackets.Count == 0)
+            {
+                problems.Add($"brackets.{status} is missing.");
+                continue;
+            }
+
+            decimal previous = 0;
+            for (var i = 0; i < brackets.Count; i++)
+            {
+                var bracket = brackets[i];
+                var isLast = i == brackets.Count - 1;
+                if (bracket.Rate <= 0 || bracket.Rate >= 1) problems.Add($"brackets.{status}[{i}].rate must be between 0 and 1.");
+                if (isLast)
+                {
+                    if (bracket.UpTo is not null) problems.Add($"brackets.{status}: the last bracket must have no upTo.");
+                }
+                else if (bracket.UpTo is null || bracket.UpTo <= previous)
+                {
+                    problems.Add($"brackets.{status}[{i}].upTo must ascend.");
+                }
+                else
+                {
+                    previous = bracket.UpTo.Value;
+                }
+            }
+        }
+
+        var table = rules.TaxTable;
+        Require(problems, "taxTable.source", table.Source);
+        Positive(problems, "taxTable.maxIncome", table.MaxIncome);
+        Positive(problems, "taxTable.rowWidth", table.RowWidth);
+        Positive(problems, "taxTable.fineRowWidth", table.FineRowWidth);
+        if (table.SpecialRowEdges.Count == 0) problems.Add("taxTable.specialRowEdges is missing.");
+        if (table.SpecialRowEdges.Zip(table.SpecialRowEdges.Skip(1), (a, b) => b <= a).Any(x => x)) problems.Add("taxTable.specialRowEdges must ascend.");
+        if (table.FineRowUpTo <= table.SpecialRowsEnd) problems.Add("taxTable.fineRowUpTo must exceed the special rows.");
+        if (table.MaxIncome <= table.FineRowUpTo) problems.Add("taxTable.maxIncome must exceed fineRowUpTo.");
+        if (table.RowWidth > 0 && (table.MaxIncome - table.FineRowUpTo) % table.RowWidth != 0) problems.Add("taxTable rows must divide evenly up to maxIncome.");
+        if (table.FineRowWidth > 0 && (table.FineRowUpTo - table.SpecialRowsEnd) % table.FineRowWidth != 0) problems.Add("taxTable fine rows must divide evenly up to fineRowUpTo.");
+
+        var ctc = rules.ChildTaxCredit;
+        Require(problems, "childTaxCredit.source", ctc.Source);
+        Positive(problems, "childTaxCredit.creditPerChild", ctc.CreditPerChild);
+        Positive(problems, "childTaxCredit.creditPerOtherDependent", ctc.CreditPerOtherDependent);
+        Positive(problems, "childTaxCredit.refundablePerChild", ctc.RefundablePerChild);
+        Positive(problems, "childTaxCredit.earnedIncomeRate", ctc.EarnedIncomeRate);
+        Positive(problems, "childTaxCredit.threeChildMinimum", ctc.ThreeChildMinimum);
+        Positive(problems, "childTaxCredit.childMaxAge", ctc.ChildMaxAge);
+        Positive(problems, "childTaxCredit.minMonthsLivedForChild", ctc.MinMonthsLivedForChild);
+        Positive(problems, "childTaxCredit.phaseOutStepAmount", ctc.PhaseOutStepAmount);
+        Positive(problems, "childTaxCredit.phaseOutReductionPerStep", ctc.PhaseOutReductionPerStep);
+        CheckByStatus(problems, "childTaxCredit.phaseOutThreshold", ctc.PhaseOutThreshold);
+
+        CheckCapped(problems, "qualifiedTips", rules.QualifiedTips);
+        CheckCapped(problems, "qualifiedOvertime", rules.QualifiedOvertime);
+
+        var senior = rules.SeniorDeduction;
+        Require(problems, "seniorDeduction.source", senior.Source);
+        Positive(problems, "seniorDeduction.perFiler", senior.PerFiler);
+        Positive(problems, "seniorDeduction.phaseOutRate", senior.PhaseOutRate);
+        CheckByStatus(problems, "seniorDeduction.phaseOutThreshold", senior.PhaseOutThreshold);
+
+        Require(problems, "charitable.source", rules.Charitable.Source);
+        CheckByStatus(problems, "charitable.cap", rules.Charitable.Cap);
+
+        return problems;
+    }
+
+    private static void CheckCapped(List<string> problems, string name, CappedDeductionRules rules)
+    {
+        Require(problems, $"{name}.source", rules.Source);
+        Positive(problems, $"{name}.phaseOutStepAmount", rules.PhaseOutStepAmount);
+        Positive(problems, $"{name}.phaseOutReductionPerStep", rules.PhaseOutReductionPerStep);
+        CheckByStatus(problems, $"{name}.cap", rules.Cap);
+        CheckByStatus(problems, $"{name}.phaseOutThreshold", rules.PhaseOutThreshold);
+    }
+
+    private static void CheckByStatus(List<string> problems, string name, ByFilingStatus<decimal> values)
+    {
+        Require(problems, $"{name}.source", values.Source);
+        Positive(problems, $"{name}.single", values.Single);
+        Positive(problems, $"{name}.marriedFilingJointly", values.MarriedFilingJointly);
+        Positive(problems, $"{name}.headOfHousehold", values.HeadOfHousehold);
+    }
+
+    private static void Require(List<string> problems, string name, string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) problems.Add($"{name} is required (every figure cites its IRS source).");
+    }
+
+    private static void Positive(List<string> problems, string name, decimal value)
+    {
+        if (value <= 0) problems.Add($"{name} must be greater than zero.");
+    }
+}

@@ -1,0 +1,105 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
+import { ApiProblem, TaxReturnSummary } from '@core/api/api.types';
+import { TaxApiService } from '@core/api/tax-api.service';
+import { StatusChip } from '@shared/components/status-chip.component';
+
+const currentTaxYear = 2026;
+
+@Component({
+  selector: 'app-returns-page',
+  imports: [RouterLink, StatusChip],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <main class="page">
+      <h1>Your returns</h1>
+      @if (error()) {
+        <div class="banner error" role="alert">{{ error() }}</div>
+      }
+      @for (item of returns(); track item.taxReturnId) {
+        <div class="card row">
+          <div>
+            <strong>{{ item.taxYear }} federal return</strong>
+            <app-status-chip [status]="item.status" />
+          </div>
+          <div>
+            <a [routerLink]="['/return', item.taxReturnId]">Open</a>
+            <button type="button" class="danger" (click)="remove(item)">Delete</button>
+          </div>
+        </div>
+      } @empty {
+        @if (loaded()) {
+          <p class="muted">You have not started a return yet.</p>
+        }
+      }
+      @if (loaded() && !hasCurrentYear()) {
+        <button class="primary" type="button" (click)="start()" [disabled]="busy()">
+          Start your {{ year }} return
+        </button>
+      }
+    </main>
+  `,
+})
+export class ReturnsPage implements OnInit {
+  private readonly api = inject(TaxApiService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly year = currentTaxYear;
+  protected readonly returns = signal<TaxReturnSummary[]>([]);
+  protected readonly loaded = signal(false);
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+
+  ngOnInit(): void {
+    this.api
+      .getTaxReturns()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (list) => {
+          this.returns.set(list.items);
+          this.loaded.set(true);
+        },
+        error: (problem: ApiProblem) => this.error.set(problem.messages[0]),
+      });
+  }
+
+  protected hasCurrentYear(): boolean {
+    return this.returns().some((r) => r.taxYear === currentTaxYear);
+  }
+
+  protected start(): void {
+    this.busy.set(true);
+    this.api
+      .createTaxReturn(currentTaxYear)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (created) => void this.router.navigate(['/return', created.taxReturnId]),
+        error: (problem: ApiProblem) => {
+          this.busy.set(false);
+          this.error.set(problem.messages[0]);
+        },
+      });
+  }
+
+  protected remove(item: TaxReturnSummary): void {
+    if (!confirm(`Delete your ${item.taxYear} return and everything in it? This cannot be undone.`))
+      return;
+    this.api
+      .deleteTaxReturn(item.taxReturnId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () =>
+          this.returns.update((list) => list.filter((r) => r.taxReturnId !== item.taxReturnId)),
+        error: (problem: ApiProblem) => this.error.set(problem.messages[0]),
+      });
+  }
+}

@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/artifacts/">
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Project Path="Nullref.TaxApp.DataStorage.Migrations/Nullref.TaxApp.DataStorage.Migrations.csproj" />
+  <Project Path="Nullref.TaxApp.DataStorage/Nullref.TaxApp.DataStorage.csproj" />
+  <Project Path="Nullref.TaxApp.DataStorage.Services.Core/Nullref.TaxApp.DataStorage.Services.Core.csproj" />
+  <Project Path="Nullref.TaxApp.Domain.Types/Nullref.TaxApp.Domain.Types.csproj" />
+  <Project Path="Nullref.TaxApp.Forms.Tests/Nullref.TaxApp.Forms.Tests.csproj" />
+  <Project Path="Nullref.TaxApp.Forms/Nullref.TaxApp.Forms.csproj" />
+  <Project Path="Nullref.TaxApp.Infrastructure.Tests/Nullref.TaxApp.Infrastructure.Tests.csproj" />
+  <Project Path="Nullref.TaxApp.Infrastructure/Nullref.TaxApp.Infrastructure.csproj" />
+  <Project Path="Nullref.TaxApp.TaxEngine.Tests/Nullref.TaxApp.TaxEngine.Tests.csproj" />
+  <Project Path="Nullref.TaxApp.TaxEngine/Nullref.TaxApp.TaxEngine.csproj" />
+  <Project Path="Nullref.TaxApp.WebsiteApi/Nullref.TaxApp.WebsiteApi.csproj" />
+  <Project Path="Nullref.TaxApp.MockData.TestHarness/Nullref.TaxApp.MockData.TestHarness.csproj" />
+  <Project Path="Nullref.TaxApp.MockData/Nullref.TaxApp.MockData.csproj" />
+</Solution>

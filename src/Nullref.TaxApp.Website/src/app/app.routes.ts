@@ -1,0 +1,51 @@
+import { Routes } from '@angular/router';
+import { authGuard } from '@core/auth/auth.guard';
+import { stepGuard } from '@core/auth/step.guard';
+
+const step = (name: string, load: () => Promise<unknown>) => ({
+  path: name,
+  canActivate: [stepGuard],
+  data: { step: name },
+  loadComponent: load as never,
+});
+
+export const routes: Routes = [
+  {
+    path: 'sign-up',
+    loadComponent: () => import('./features/auth/sign-up.page').then((m) => m.SignUpPage),
+  },
+  {
+    path: 'sign-in',
+    loadComponent: () => import('./features/auth/sign-in.page').then((m) => m.SignInPage),
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./features/auth/reset-password.page').then((m) => m.ResetPasswordPage),
+  },
+  {
+    path: 'returns',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/returns/returns.page').then((m) => m.ReturnsPage),
+  },
+  {
+    path: 'return/:taxReturnId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/return/return-shell.component').then((m) => m.ReturnShell),
+    children: [
+      step('fit', () => import('./features/return/steps/fit.step').then((m) => m.FitStep)),
+      step('household', () =>
+        import('./features/return/steps/household.step').then((m) => m.HouseholdStep),
+      ),
+      step('status', () => import('./features/return/steps/status.step').then((m) => m.StatusStep)),
+      step('w2', () => import('./features/return/steps/w2.step').then((m) => m.W2Step)),
+      step('extras', () => import('./features/return/steps/extras.step').then((m) => m.ExtrasStep)),
+      step('review', () => import('./features/return/steps/review.step').then((m) => m.ReviewStep)),
+      step('print', () => import('./features/return/steps/print.step').then((m) => m.PrintStep)),
+      { path: '', pathMatch: 'full', redirectTo: 'fit' },
+    ],
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'returns' },
+  { path: '**', redirectTo: 'returns' },
+];

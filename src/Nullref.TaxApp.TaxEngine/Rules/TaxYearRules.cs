@@ -1,0 +1,116 @@
+namespace Nullref.TaxApp.TaxEngine.Rules;
+
+/// <summary>
+/// One tax year's rules, deserialized from <c>TaxYearNNNN.json</c>. This is the only place a dollar
+/// amount, rate or threshold lives. Every section carries a <c>Source</c> naming the IRS document it
+/// was transcribed from.
+/// </summary>
+public sealed class TaxYearRules
+{
+    public int TaxYear { get; set; }
+
+    /// <summary>"draft" until every figure has been checked against the final IRS documents, then "final".</summary>
+    public string Status { get; set; } = string.Empty;
+
+    public ByFilingStatus<decimal> StandardDeduction { get; set; } = new();
+    public AdditionalDeductionRules AdditionalStandardDeduction { get; set; } = new();
+    public Dictionary<string, List<BracketRule>> Brackets { get; set; } = [];
+    public TaxTableRules TaxTable { get; set; } = new();
+    public ChildTaxCreditRules ChildTaxCredit { get; set; } = new();
+    public CappedDeductionRules QualifiedTips { get; set; } = new();
+    public CappedDeductionRules QualifiedOvertime { get; set; } = new();
+    public SeniorDeductionRules SeniorDeduction { get; set; } = new();
+    public CharitableRules Charitable { get; set; } = new();
+}
+
+public sealed class ByFilingStatus<T>
+{
+    public T Single { get; set; } = default!;
+    public T MarriedFilingJointly { get; set; } = default!;
+    public T HeadOfHousehold { get; set; } = default!;
+    public string Source { get; set; } = string.Empty;
+
+    public T For(FilingStatusConstants status) => status switch
+    {
+        FilingStatusConstants.Single => Single,
+        FilingStatusConstants.MarriedFilingJointly => MarriedFilingJointly,
+        FilingStatusConstants.HeadOfHousehold => HeadOfHousehold,
+        _ => throw new ReturnInputException($"Filing status {status} is not supported.")
+    };
+}
+
+public sealed class AdditionalDeductionRules
+{
+    public decimal PerConditionUnmarried { get; set; }
+    public decimal PerConditionMarried { get; set; }
+
+    /// <summary>The age at which the extra deduction starts; a filer born on January 1 of (year - age + 1) or earlier qualifies.</summary>
+    public int SeniorAge { get; set; }
+    public string Source { get; set; } = string.Empty;
+}
+
+/// <summary>Top of the bracket (inclusive) and its rate. The last bracket has no top.</summary>
+public sealed class BracketRule
+{
+    public decimal? UpTo { get; set; }
+    public decimal Rate { get; set; }
+}
+
+public sealed class TaxTableRules
+{
+    /// <summary>Taxable income at or above this uses the rate schedule instead of the table.</summary>
+    public decimal MaxIncome { get; set; }
+
+    /// <summary>Row width from <see cref="FineRowUpTo"/> to <see cref="MaxIncome"/>.</summary>
+    public decimal RowWidth { get; set; }
+
+    /// <summary>Row width from <see cref="SpecialRowsEnd"/> to <see cref="FineRowUpTo"/>.</summary>
+    public decimal FineRowWidth { get; set; }
+
+    public decimal FineRowUpTo { get; set; }
+
+    /// <summary>The irregular rows under <see cref="SpecialRowsEnd"/>, as ascending upper edges (for example 5, 15, 25).</summary>
+    public List<decimal> SpecialRowEdges { get; set; } = [];
+
+    public decimal SpecialRowsEnd => SpecialRowEdges.Count == 0 ? 0 : SpecialRowEdges[^1];
+    public string Source { get; set; } = string.Empty;
+}
+
+public sealed class ChildTaxCreditRules
+{
+    public decimal CreditPerChild { get; set; }
+    public decimal CreditPerOtherDependent { get; set; }
+    public decimal RefundablePerChild { get; set; }
+    public decimal EarnedIncomeFloor { get; set; }
+    public decimal EarnedIncomeRate { get; set; }
+    public int ThreeChildMinimum { get; set; }
+    public int ChildMaxAge { get; set; }
+    public int MinMonthsLivedForChild { get; set; }
+    public ByFilingStatus<decimal> PhaseOutThreshold { get; set; } = new();
+    public decimal PhaseOutStepAmount { get; set; }
+    public decimal PhaseOutReductionPerStep { get; set; }
+    public string Source { get; set; } = string.Empty;
+}
+
+public sealed class CappedDeductionRules
+{
+    public ByFilingStatus<decimal> Cap { get; set; } = new();
+    public ByFilingStatus<decimal> PhaseOutThreshold { get; set; } = new();
+    public decimal PhaseOutStepAmount { get; set; }
+    public decimal PhaseOutReductionPerStep { get; set; }
+    public string Source { get; set; } = string.Empty;
+}
+
+public sealed class SeniorDeductionRules
+{
+    public decimal PerFiler { get; set; }
+    public ByFilingStatus<decimal> PhaseOutThreshold { get; set; } = new();
+    public decimal PhaseOutRate { get; set; }
+    public string Source { get; set; } = string.Empty;
+}
+
+public sealed class CharitableRules
+{
+    public ByFilingStatus<decimal> Cap { get; set; } = new();
+    public string Source { get; set; } = string.Empty;
+}

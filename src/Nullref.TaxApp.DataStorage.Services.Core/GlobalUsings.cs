@@ -1,0 +1,14 @@
+global using Microsoft.EntityFrameworkCore;
+global using Nullref.Analyzers.CommandQueryGenerator;
+global using Nullref.Common.Caching;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.EFFunctional;
+global using Nullref.Common.Logging;
+global using Nullref.Common.ModelBases;
+global using Nullref.Common.ModelBases.Attributes;
+global using Nullref.Common.ModelBases.Models;
+global using Nullref.TaxApp.Domain.Types;
+global using Nullref.TaxApp.DataStorage;
+global using Nullref.TaxApp.Infrastructure;
+global using Nullref.TaxApp.Infrastructure.Security;
+global using DbEntity = Nullref.TaxApp.DataStorage.Entity;

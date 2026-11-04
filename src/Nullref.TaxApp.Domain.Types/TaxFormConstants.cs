@@ -1,0 +1,19 @@
+namespace Nullref.TaxApp.Domain.Types;
+
+/// <summary>The IRS forms the app fills in version 1. Append only.</summary>
+public enum TaxFormConstants
+{
+    Unknown = 0,
+
+    [Display(Name = "Form 1040")]
+    [Description("U.S. Individual Income Tax Return")]
+    Form1040 = 1,
+
+    [Display(Name = "Schedule 1-A")]
+    [Description("Additional deductions: tips, overtime, senior and new-vehicle loan interest")]
+    Schedule1A = 2,
+
+    [Display(Name = "Schedule 8812")]
+    [Description("Credits for qualifying children and other dependents")]
+    Schedule8812 = 3,
+}

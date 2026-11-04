@@ -1,0 +1,40 @@
+{
+  "name": "nullref-taxapp-website",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "start": "ng serve --port 4217 --proxy-config proxy.conf.js",
+    "build": "ng build",
+    "test": "ng test --watch=false",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,html,css}\"",
+    "generate": "ng-openapi-gen --input http://localhost:5290/swagger/v1/swagger.json --output src/app/api",
+    "generate:check": "node scripts/generate-check.mjs",
+    "e2e": "playwright test",
+    "verify": "npm run generate:check && npm run lint && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/router": "^22.0.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.0",
+    "@angular/cli": "^22.0.0",
+    "@angular/compiler-cli": "^22.0.0",
+    "@playwright/test": "^1.50.0",
+    "angular-eslint": "^22.0.0",
+    "eslint": "^9.0.0",
+    "jsdom": "^26.0.0",
+    "ng-openapi-gen": "^0.53.0",
+    "prettier": "^3.4.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^4.0.8"
+  }
+}

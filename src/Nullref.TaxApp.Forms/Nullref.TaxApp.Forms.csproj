@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PDFsharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nullref.TaxApp.Domain.Types\Nullref.TaxApp.Domain.Types.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The IRS fillable PDFs are copied into Templates\<year>\ (f1040.pdf, f1040s1a.pdf, f1040s8.pdf) once per tax year; they are never fetched at runtime. -->
+    <EmbeddedResource Include="Templates\**\*.pdf" />
+    <EmbeddedResource Include="Data\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>$(AssemblyName).Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

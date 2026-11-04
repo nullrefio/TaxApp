@@ -1,0 +1,73 @@
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Reflection;
+using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Models;
+
+namespace Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Utilities;
+
+public static class GateExtensions
+{
+    /// <summary>Title and "what it would need" text come from the Display and Description attributes on the gate reason.</summary>
+    public static GateStopModel ToStop(this GateReasonConstants reason)
+    {
+        var member = typeof(GateReasonConstants).GetField(reason.ToString())!;
+        return new GateStopModel
+        {
+            Reason = reason,
+            Title = member.GetCustomAttribute<DisplayAttribute>()?.Name ?? reason.ToString(),
+            FormsNeeded = member.GetCustomAttribute<DescriptionAttribute>()?.Description ?? string.Empty,
+        };
+    }
+
+    public static List<GateStopModel> ToStops(this DbEntity.EligibilityAnswers a)
+    {
+        var reasons = new List<GateReasonConstants>();
+        if (a.HasOtherIncome) reasons.Add(GateReasonConstants.OtherIncome);
+        if (a.HasMultipleW2PerPerson) reasons.Add(GateReasonConstants.MultipleW2PerPerson);
+        if (a.CanBeClaimedAsDependent) reasons.Add(GateReasonConstants.ClaimableAsDependent);
+        if (a.IsMarriedFilingSeparatelyOrSurvivingSpouse) reasons.Add(GateReasonConstants.MarriedFilingSeparatelyOrSurvivingSpouse);
+        if (a.IsNotResidentAllYear) reasons.Add(GateReasonConstants.NotResidentAllYear);
+        if (a.HasMarketplaceInsurance) reasons.Add(GateReasonConstants.MarketplaceInsurance);
+        if (a.HasAdjustmentsToIncome) reasons.Add(GateReasonConstants.AdjustmentsToIncome);
+        if (a.HasDependentCareCosts) reasons.Add(GateReasonConstants.DependentCareCosts);
+        if (a.HasEducationCredit) reasons.Add(GateReasonConstants.EducationCredit);
+        if (a.IsItemizing) reasons.Add(GateReasonConstants.Itemizing);
+        if (a.HasNewVehicleLoanInterest) reasons.Add(GateReasonConstants.NewVehicleLoanInterest);
+        if (a.HasEstimatedPaymentsOrAppliedRefund) reasons.Add(GateReasonConstants.EstimatedPaymentsOrAppliedRefund);
+        return reasons.Select(r => r.ToStop()).ToList();
+    }
+
+    public static DbEntity.EligibilityAnswers ToEntity(this EligibilityAnswersModel m)
+        => new()
+        {
+            HasOtherIncome = m.HasOtherIncome,
+            HasMultipleW2PerPerson = m.HasMultipleW2PerPerson,
+            CanBeClaimedAsDependent = m.CanBeClaimedAsDependent,
+            IsMarriedFilingSeparatelyOrSurvivingSpouse = m.IsMarriedFilingSeparatelyOrSurvivingSpouse,
+            IsNotResidentAllYear = m.IsNotResidentAllYear,
+            HasMarketplaceInsurance = m.HasMarketplaceInsurance,
+            HasAdjustmentsToIncome = m.HasAdjustmentsToIncome,
+            HasDependentCareCosts = m.HasDependentCareCosts,
+            HasEducationCredit = m.HasEducationCredit,
+            IsItemizing = m.IsItemizing,
+            HasNewVehicleLoanInterest = m.HasNewVehicleLoanInterest,
+            HasEstimatedPaymentsOrAppliedRefund = m.HasEstimatedPaymentsOrAppliedRefund,
+        };
+
+    public static EligibilityAnswersModel ToModel(this DbEntity.EligibilityAnswers a)
+        => new()
+        {
+            HasOtherIncome = a.HasOtherIncome,
+            HasMultipleW2PerPerson = a.HasMultipleW2PerPerson,
+            CanBeClaimedAsDependent = a.CanBeClaimedAsDependent,
+            IsMarriedFilingSeparatelyOrSurvivingSpouse = a.IsMarriedFilingSeparatelyOrSurvivingSpouse,
+            IsNotResidentAllYear = a.IsNotResidentAllYear,
+            HasMarketplaceInsurance = a.HasMarketplaceInsurance,
+            HasAdjustmentsToIncome = a.HasAdjustmentsToIncome,
+            HasDependentCareCosts = a.HasDependentCareCosts,
+            HasEducationCredit = a.HasEducationCredit,
+            IsItemizing = a.IsItemizing,
+            HasNewVehicleLoanInterest = a.HasNewVehicleLoanInterest,
+            HasEstimatedPaymentsOrAppliedRefund = a.HasEstimatedPaymentsOrAppliedRefund,
+        };
+}

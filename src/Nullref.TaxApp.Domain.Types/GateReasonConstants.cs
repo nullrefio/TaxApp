@@ -1,0 +1,73 @@
+namespace Nullref.TaxApp.Domain.Types;
+
+/// <summary>
+/// Why the eligibility gate stopped a return. One member per row of the gate table in the plan. Append only.
+/// </summary>
+public enum GateReasonConstants
+{
+    Unknown = 0,
+
+    [Display(Name = "Other income")]
+    [Description("Interest, dividends, unemployment, Social Security, retirement withdrawals, 1099-NEC/K, rental, crypto or gambling income needs Schedules 1, B, C, D or E")]
+    OtherIncome = 1,
+
+    [Display(Name = "More than one W-2 for the same person")]
+    [Description("Needs Schedule 3 (excess Social Security)")]
+    MultipleW2PerPerson = 2,
+
+    [Display(Name = "Claimable as a dependent")]
+    [Description("Someone else can claim you as a dependent, which needs the dependent standard deduction worksheet")]
+    ClaimableAsDependent = 3,
+
+    [Display(Name = "Married filing separately or qualifying surviving spouse")]
+    [Description("Uses different tables and rules")]
+    MarriedFilingSeparatelyOrSurvivingSpouse = 4,
+
+    [Display(Name = "Not a U.S. citizen or resident all year")]
+    [Description("Needs Form 1040-NR or a dual-status return")]
+    NotResidentAllYear = 5,
+
+    [Display(Name = "Marketplace health insurance")]
+    [Description("Form 1095-A needs Form 8962")]
+    MarketplaceInsurance = 6,
+
+    [Display(Name = "HSA, IRA, student loan interest or educator expenses")]
+    [Description("Needs Schedule 1 Part II or Form 8889")]
+    AdjustmentsToIncome = 7,
+
+    [Display(Name = "Child or dependent care costs")]
+    [Description("Needs Form 2441")]
+    DependentCareCosts = 8,
+
+    [Display(Name = "Education credit")]
+    [Description("A tuition credit needs Form 8863")]
+    EducationCredit = 9,
+
+    [Display(Name = "Itemizing")]
+    [Description("Needs Schedule A")]
+    Itemizing = 10,
+
+    [Display(Name = "New-vehicle loan interest")]
+    [Description("Needs Schedule 1-A Part IV")]
+    NewVehicleLoanInterest = 11,
+
+    [Display(Name = "Estimated payments or prior-year refund applied")]
+    [Description("Needs Form 1040 line 26")]
+    EstimatedPaymentsOrAppliedRefund = 12,
+
+    [Display(Name = "W-2 box 8 allocated tips")]
+    [Description("Needs Form 4137")]
+    W2AllocatedTips = 13,
+
+    [Display(Name = "W-2 box 10 dependent care benefits")]
+    [Description("Needs Form 2441")]
+    W2DependentCareBenefits = 14,
+
+    [Display(Name = "W-2 box 13 statutory employee")]
+    [Description("Needs Schedule C")]
+    W2StatutoryEmployee = 15,
+
+    [Display(Name = "W-2 box 12 code not supported")]
+    [Description("Codes W, A, B, M, N and any code not on the allow-list need Form 8889 or Schedule 2")]
+    Box12CodeNotAllowed = 16,
+}

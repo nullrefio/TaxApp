@@ -1,0 +1,9 @@
+{
+  "taxYear": 2026,
+  "status": "unmapped",
+  "forms": {
+    "Form1040": { "template": "f1040.pdf", "fields": {} },
+    "Schedule1A": { "template": "f1040s1a.pdf", "fields": {} },
+    "Schedule8812": { "template": "f1040s8.pdf", "fields": {} }
+  }
+}

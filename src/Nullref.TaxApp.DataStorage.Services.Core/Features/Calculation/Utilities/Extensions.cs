@@ -1,0 +1,72 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Nullref.TaxApp.DataStorage.Services.Core.Features.Calculation.Models;
+using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Utilities;
+using Nullref.TaxApp.TaxEngine.Input;
+using Nullref.TaxApp.TaxEngine.Worksheet;
+
+namespace Nullref.TaxApp.DataStorage.Services.Core.Features.Calculation.Utilities;
+
+public static class Extensions
+{
+    /// <summary>Maps a return loaded with WithTaxReturnIncludes to the engine's plain input records.</summary>
+    public static ReturnInput ToEngineInput(this DbEntity.TaxReturn item)
+    {
+        var rolesById = item.FilerList.ToDictionary(f => f.Id, f => f.Role);
+
+        return new ReturnInput(
+            item.TaxYear,
+            item.FilingStatus,
+            item.FilerList.OrderBy(f => f.Role)
+                .Select(f => new FilerInput(f.Role, f.DateOfBirth.AsDateOnly(), f.IsBlind)).ToList(),
+            item.DependentList.OrderBy(d => d.DateOfBirth).ThenBy(d => d.FirstName)
+                .Select(d => new DependentInput(d.DateOfBirth.AsDateOnly(), d.Relationship, d.MonthsLivedWithFiler, d.HasWorkValidSsn)).ToList(),
+            item.W2List.OrderBy(w => rolesById[w.FilerId])
+                .Select(w => new W2Input(
+                    rolesById[w.FilerId],
+                    w.Box1Wages, w.Box2FederalTaxWithheld, w.Box4SocialSecurityTaxWithheld, w.Box6MedicareTaxWithheld,
+                    w.Box7SocialSecurityTips, w.Box8AllocatedTips, w.Box10DependentCareBenefits,
+                    w.IsStatutoryEmployee, w.Box14bOccupationCode,
+                    w.W2Box12EntryList.OrderBy(e => e.Code).Select(e => new Box12Input(e.Code, e.Amount)).ToList())).ToList(),
+            item.CharitableCashGifts);
+    }
+
+    /// <summary>A SHA-256 over the engine input and the rules version; a different value means the saved calculation is stale.</summary>
+    public static string ComputeInputHash(this ReturnInput input, string rulesVersion)
+    {
+        var json = JsonSerializer.Serialize(input) + "|" + rulesVersion;
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json))).ToLowerInvariant();
+    }
+
+    public static List<DbEntity.CalculationLine> ToLines(this ReturnWorksheet sheet)
+        => sheet.Lines.Select(l => new DbEntity.CalculationLine
+        {
+            LineId = l.LineId,
+            Form = l.Form,
+            Line = l.Label.Length > DbEntity.CalculationLine.MaxLengthValues.Line
+                ? l.Label[..DbEntity.CalculationLine.MaxLengthValues.Line]
+                : l.Label,
+            Amount = l.Amount,
+            Explanation = l.Explanation,
+        }).ToList();
+
+    public static CalculationModel ToModel(this DbEntity.ReturnCalculation item, bool isStale)
+        => new()
+        {
+            CalculationId = item.Id,
+            CalculatedTimestamp = item.CalculatedTimestamp.ToLocalDateTime(),
+            RulesVersion = item.RulesVersion,
+            IsStale = isStale,
+            RefundAmount = item.RefundAmount,
+            AmountOwed = item.AmountOwed,
+            Lines = item.Lines.Select(l => new CalculationLineModel
+            {
+                LineId = l.LineId,
+                Form = l.Form,
+                Label = l.Line,
+                Amount = l.Amount,
+                Explanation = l.Explanation,
+            }).ToList(),
+        };
+}

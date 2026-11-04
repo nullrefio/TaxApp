@@ -1,0 +1,189 @@
+// Hand-written mirror of the API models in Services.Core. Replace with the generated client (src/app/api) once
+// swagger.json is committed: see AGENTS.md. Enums travel as names; dates as yyyy-MM-dd.
+
+export type FilingStatus = 'Unknown' | 'Single' | 'MarriedFilingJointly' | 'HeadOfHousehold';
+export type ReturnStatus = 'Draft' | 'Ready' | 'Printed';
+export type FilerRole = 'Primary' | 'Spouse';
+export type DependentRelationship =
+  | 'Child'
+  | 'Stepchild'
+  | 'FosterChild'
+  | 'Sibling'
+  | 'DescendantOfChildOrSibling'
+  | 'Parent'
+  | 'OtherRelative';
+export type Box12Code = 'A' | 'B' | 'M' | 'N' | 'W' | 'TP' | 'TT';
+export type TaxForm = 'Form1040' | 'Schedule1A' | 'Schedule8812';
+
+export interface ListItems<T> {
+  items: T[];
+}
+
+export interface Account {
+  accountId: string;
+  email: string;
+  isEmailVerified: boolean;
+}
+export interface Token {
+  accessToken: string;
+  expiresTimestamp: string;
+  account: Account;
+}
+export interface Credentials {
+  email: string;
+  password: string;
+}
+
+export interface EligibilityAnswers {
+  hasOtherIncome: boolean;
+  hasMultipleW2PerPerson: boolean;
+  canBeClaimedAsDependent: boolean;
+  isMarriedFilingSeparatelyOrSurvivingSpouse: boolean;
+  isNotResidentAllYear: boolean;
+  hasMarketplaceInsurance: boolean;
+  hasAdjustmentsToIncome: boolean;
+  hasDependentCareCosts: boolean;
+  hasEducationCredit: boolean;
+  isItemizing: boolean;
+  hasNewVehicleLoanInterest: boolean;
+  hasEstimatedPaymentsOrAppliedRefund: boolean;
+}
+export interface GateStop {
+  reason: string;
+  title: string;
+  formsNeeded: string;
+}
+export interface EligibilityResult {
+  isEligible: boolean;
+  stops: GateStop[];
+}
+
+export interface Filer {
+  filerId: string;
+  role: FilerRole;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  isBlind: boolean;
+  occupation?: string | null;
+  ssnLast4?: string | null;
+}
+export interface FilerWrite {
+  role: FilerRole;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  isBlind: boolean;
+  occupation?: string | null;
+  ssn?: string | null;
+}
+export interface Dependent {
+  dependentId: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  relationship: DependentRelationship;
+  monthsLivedWithFiler: number;
+  hasWorkValidSsn: boolean;
+  ssnLast4?: string | null;
+}
+export interface DependentWrite {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  relationship: DependentRelationship;
+  monthsLivedWithFiler: number;
+  hasWorkValidSsn: boolean;
+  ssn?: string | null;
+}
+export interface Box12Entry {
+  code: Box12Code;
+  amount: number;
+}
+export interface W2Fields {
+  filerRole: FilerRole;
+  employerName: string;
+  employerEin?: string | null;
+  box1Wages: number;
+  box2FederalTaxWithheld: number;
+  box3SocialSecurityWages: number;
+  box4SocialSecurityTaxWithheld: number;
+  box5MedicareWages: number;
+  box6MedicareTaxWithheld: number;
+  box7SocialSecurityTips: number;
+  box8AllocatedTips: number;
+  box10DependentCareBenefits: number;
+  isStatutoryEmployee: boolean;
+  box14bOccupationCode?: string | null;
+  box12Entries: Box12Entry[];
+}
+export interface W2 extends W2Fields {
+  w2Id: string;
+}
+
+export interface TaxReturnSummary {
+  taxReturnId: string;
+  taxYear: number;
+  status: ReturnStatus;
+  filingStatus: FilingStatus;
+}
+export interface TaxReturn extends TaxReturnSummary {
+  eligibility: EligibilityAnswers;
+  charitableCashGifts: number;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  city?: string | null;
+  state: string;
+  postalCode?: string | null;
+  hasDirectDeposit: boolean;
+  filers: Filer[];
+  dependents: Dependent[];
+  w2s: W2[];
+}
+export interface UpdateTaxReturn {
+  filingStatus: FilingStatus;
+  charitableCashGifts: number;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  city?: string | null;
+  state: string;
+  postalCode?: string | null;
+  routingNumber?: string | null;
+  accountNumber?: string | null;
+  clearBankInfo: boolean;
+}
+
+export interface CalculationLine {
+  lineId: string;
+  form: TaxForm;
+  label: string;
+  amount: number;
+  explanation: string;
+}
+export interface Calculation {
+  calculationId: string;
+  calculatedTimestamp: string;
+  rulesVersion: string;
+  isStale: boolean;
+  refundAmount: number;
+  amountOwed: number;
+  lines: CalculationLine[];
+}
+export interface TaxYear {
+  taxYear: number;
+  isFinal: boolean;
+  standardDeductionSingle: number;
+  standardDeductionMarriedFilingJointly: number;
+  standardDeductionHeadOfHousehold: number;
+  seniorAge: number;
+  charitableCapSingle: number;
+  charitableCapMarriedFilingJointly: number;
+  childTaxCreditPerChild: number;
+}
+
+/** A 400 or 422 body: field errors keyed by property name, or a list of messages. */
+export interface ApiProblem {
+  status: number;
+  messages: string[];
+  fields: Record<string, string[]>;
+}

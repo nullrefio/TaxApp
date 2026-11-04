@@ -1,0 +1,353 @@
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using NodaTime;
+
+namespace Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Models;
+
+/// <summary>Start a return for a tax year. One per account per year.</summary>
+public class CreateTaxReturnModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [Range(2026, 2026)]
+    public int TaxYear { get; set; }
+}
+
+/// <summary>
+/// Household and mailing details. Routing and account numbers are write-only: they are encrypted before they are
+/// stored and never come back, only a flag saying they exist.
+/// </summary>
+public class UpdateTaxReturnModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [EnumDataType(typeof(FilingStatusConstants))]
+    public FilingStatusConstants FilingStatus { get; set; }
+
+    [Required]
+    [Range(0, 100_000_000)]
+    public decimal CharitableCashGifts { get; set; }
+
+    [MaxLength(DbEntity.TaxReturn.MaxLengthValues.AddressLine1)]
+    [AutoTrim]
+    public string? AddressLine1 { get; set; }
+
+    [MaxLength(DbEntity.TaxReturn.MaxLengthValues.AddressLine2)]
+    [AutoTrim]
+    public string? AddressLine2 { get; set; }
+
+    [MaxLength(DbEntity.TaxReturn.MaxLengthValues.City)]
+    [AutoTrim]
+    public string? City { get; set; }
+
+    [EnumDataType(typeof(UsStateConstants))]
+    public UsStateConstants State { get; set; }
+
+    [MaxLength(DbEntity.TaxReturn.MaxLengthValues.PostalCode)]
+    [RegularExpression(@"^\d{5}(-\d{4})?$", ErrorMessage = "Enter a 5-digit ZIP code.")]
+    [AutoTrim]
+    public string? PostalCode { get; set; }
+
+    /// <summary>Nine digits. Leave empty to keep what is stored; send an empty string with <see cref="ClearBankInfo"/> to remove it.</summary>
+    [RegularExpression(@"^\d{9}$", ErrorMessage = "A routing number is 9 digits.")]
+    public string? RoutingNumber { get; set; }
+
+    [RegularExpression(@"^\d{4,17}$", ErrorMessage = "An account number is 4 to 17 digits.")]
+    public string? AccountNumber { get; set; }
+
+    public bool ClearBankInfo { get; set; }
+}
+
+[ReadOnly(true)]
+public class TaxReturnListModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    public Guid TaxReturnId { get; internal set; }
+
+    [Required]
+    public int TaxYear { get; internal set; }
+
+    [Required]
+    public TaxReturnStatusConstants Status { get; internal set; }
+
+    [Required]
+    public FilingStatusConstants FilingStatus { get; internal set; }
+
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    public override string ToString() => $"{TaxYear} {Status}";
+}
+
+[ReadOnly(true)]
+public class TaxReturnModel : TaxReturnListModel
+{
+    [Required]
+    public EligibilityAnswersModel Eligibility { get; internal set; } = new();
+
+    [Required]
+    public decimal CharitableCashGifts { get; internal set; }
+
+    public string? AddressLine1 { get; internal set; }
+    public string? AddressLine2 { get; internal set; }
+    public string? City { get; internal set; }
+    public UsStateConstants State { get; internal set; }
+    public string? PostalCode { get; internal set; }
+
+    [Required]
+    public bool HasDirectDeposit { get; internal set; }
+
+    [Required]
+    public List<FilerModel> Filers { get; internal set; } = [];
+
+    [Required]
+    public List<DependentModel> Dependents { get; internal set; } = [];
+
+    [Required]
+    public List<W2Model> W2s { get; internal set; } = [];
+}
+
+/// <summary>The twelve gate checkboxes. Any true value stops the return.</summary>
+public class EligibilityAnswersModel : AbstractValidatableModel, IModel
+{
+    public bool HasOtherIncome { get; set; }
+    public bool HasMultipleW2PerPerson { get; set; }
+    public bool CanBeClaimedAsDependent { get; set; }
+    public bool IsMarriedFilingSeparatelyOrSurvivingSpouse { get; set; }
+    public bool IsNotResidentAllYear { get; set; }
+    public bool HasMarketplaceInsurance { get; set; }
+    public bool HasAdjustmentsToIncome { get; set; }
+    public bool HasDependentCareCosts { get; set; }
+    public bool HasEducationCredit { get; set; }
+    public bool IsItemizing { get; set; }
+    public bool HasNewVehicleLoanInterest { get; set; }
+    public bool HasEstimatedPaymentsOrAppliedRefund { get; set; }
+}
+
+[ReadOnly(true)]
+public class GateStopModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    public GateReasonConstants Reason { get; internal set; }
+
+    [Required]
+    public string Title { get; internal set; } = string.Empty;
+
+    /// <summary>The form or schedule the situation would need.</summary>
+    [Required]
+    public string FormsNeeded { get; internal set; } = string.Empty;
+}
+
+[ReadOnly(true)]
+public class EligibilityResultModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    public bool IsEligible { get; internal set; }
+
+    [Required]
+    public List<GateStopModel> Stops { get; internal set; } = [];
+}
+
+[ReadOnly(true)]
+public class FilerModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    public Guid FilerId { get; internal set; }
+
+    [Required]
+    public FilerRoleConstants Role { get; internal set; }
+
+    [Required]
+    public string FirstName { get; internal set; } = string.Empty;
+
+    [Required]
+    public string LastName { get; internal set; } = string.Empty;
+
+    [Required]
+    public LocalDate DateOfBirth { get; internal set; }
+
+    [Required]
+    public bool IsBlind { get; internal set; }
+
+    public string? Occupation { get; internal set; }
+
+    /// <summary>The only part of the SSN that ever leaves the server.</summary>
+    public string? SsnLast4 { get; internal set; }
+}
+
+public class FilerWriteModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [EnumDataType(typeof(FilerRoleConstants))]
+    public FilerRoleConstants Role { get; set; }
+
+    [Required]
+    [MaxLength(DbEntity.Filer.MaxLengthValues.FirstName)]
+    [AutoTrim]
+    public string FirstName { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(DbEntity.Filer.MaxLengthValues.LastName)]
+    [AutoTrim]
+    public string LastName { get; set; } = string.Empty;
+
+    [Required]
+    [LocalDateRange]
+    public LocalDate DateOfBirth { get; set; }
+
+    [Required]
+    public bool IsBlind { get; set; }
+
+    [MaxLength(DbEntity.Filer.MaxLengthValues.Occupation)]
+    [AutoTrim]
+    public string? Occupation { get; set; }
+
+    /// <summary>Nine digits, with or without dashes. Leave empty to keep the stored value.</summary>
+    [RegularExpression(@"^(\d{9}|\d{3}-\d{2}-\d{4})$", ErrorMessage = "An SSN is 9 digits.")]
+    public string? Ssn { get; set; }
+}
+
+public class UpdateFilersModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [MinLength(1)]
+    [MaxLength(2)]
+    public List<FilerWriteModel> Filers { get; set; } = [];
+}
+
+[ReadOnly(true)]
+public class DependentModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    public Guid DependentId { get; internal set; }
+
+    [Required]
+    public string FirstName { get; internal set; } = string.Empty;
+
+    public string LastName { get; internal set; } = string.Empty;
+
+    [Required]
+    public LocalDate DateOfBirth { get; internal set; }
+
+    [Required]
+    public DependentRelationshipConstants Relationship { get; internal set; }
+
+    [Required]
+    public int MonthsLivedWithFiler { get; internal set; }
+
+    [Required]
+    public bool HasWorkValidSsn { get; internal set; }
+
+    public string? SsnLast4 { get; internal set; }
+}
+
+public class DependentWriteModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [MaxLength(DbEntity.Dependent.MaxLengthValues.FirstName)]
+    [AutoTrim]
+    public string FirstName { get; set; } = string.Empty;
+
+    [MaxLength(DbEntity.Dependent.MaxLengthValues.LastName)]
+    [AutoTrim]
+    public string LastName { get; set; } = string.Empty;
+
+    [Required]
+    [LocalDateRange]
+    public LocalDate DateOfBirth { get; set; }
+
+    [Required]
+    [EnumDataType(typeof(DependentRelationshipConstants))]
+    public DependentRelationshipConstants Relationship { get; set; }
+
+    [Required]
+    [Range(0, 12)]
+    public int MonthsLivedWithFiler { get; set; }
+
+    [Required]
+    public bool HasWorkValidSsn { get; set; }
+
+    [RegularExpression(@"^(\d{9}|\d{3}-\d{2}-\d{4})$", ErrorMessage = "An SSN is 9 digits.")]
+    public string? Ssn { get; set; }
+}
+
+[ReadOnly(true)]
+public class Box12Model : AbstractValidatableModel, IModel
+{
+    [Required]
+    public Box12CodeConstants Code { get; internal set; }
+
+    [Required]
+    public decimal Amount { get; internal set; }
+}
+
+public class Box12WriteModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [EnumDataType(typeof(Box12CodeConstants))]
+    public Box12CodeConstants Code { get; set; }
+
+    [Required]
+    [Range(0, 100_000_000)]
+    public decimal Amount { get; set; }
+}
+
+[ReadOnly(true)]
+public class W2Model : AbstractValidatableModel, IModel
+{
+    [Required]
+    public Guid W2Id { get; internal set; }
+
+    [Required]
+    public FilerRoleConstants FilerRole { get; internal set; }
+
+    [Required]
+    public string EmployerName { get; internal set; } = string.Empty;
+
+    public string? EmployerEin { get; internal set; }
+
+    [Required] public decimal Box1Wages { get; internal set; }
+    [Required] public decimal Box2FederalTaxWithheld { get; internal set; }
+    [Required] public decimal Box3SocialSecurityWages { get; internal set; }
+    [Required] public decimal Box4SocialSecurityTaxWithheld { get; internal set; }
+    [Required] public decimal Box5MedicareWages { get; internal set; }
+    [Required] public decimal Box6MedicareTaxWithheld { get; internal set; }
+    [Required] public decimal Box7SocialSecurityTips { get; internal set; }
+    [Required] public decimal Box8AllocatedTips { get; internal set; }
+    [Required] public decimal Box10DependentCareBenefits { get; internal set; }
+    [Required] public bool IsStatutoryEmployee { get; internal set; }
+    public string? Box14bOccupationCode { get; internal set; }
+
+    [Required]
+    public List<Box12Model> Box12Entries { get; internal set; } = [];
+}
+
+public class W2WriteModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [EnumDataType(typeof(FilerRoleConstants))]
+    public FilerRoleConstants FilerRole { get; set; }
+
+    [Required]
+    [MaxLength(DbEntity.W2.MaxLengthValues.EmployerName)]
+    [AutoTrim]
+    public string EmployerName { get; set; } = string.Empty;
+
+    [MaxLength(DbEntity.W2.MaxLengthValues.EmployerEin)]
+    [AutoTrim]
+    public string? EmployerEin { get; set; }
+
+    [Required][Range(0, 100_000_000)] public decimal Box1Wages { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal Box2FederalTaxWithheld { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal Box3SocialSecurityWages { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal Box4SocialSecurityTaxWithheld { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal Box5MedicareWages { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal Box6MedicareTaxWithheld { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal Box7SocialSecurityTips { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal Box8AllocatedTips { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal Box10DependentCareBenefits { get; set; }
+    [Required] public bool IsStatutoryEmployee { get; set; }
+
+    [MaxLength(DbEntity.W2.MaxLengthValues.Box14bOccupationCode)]
+    [AutoTrim]
+    public string? Box14bOccupationCode { get; set; }
+
+    [MaxLength(4)]
+    public List<Box12WriteModel> Box12Entries { get; set; } = [];
+}

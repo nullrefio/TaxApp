@@ -1,0 +1,31 @@
+# Nullref.TaxApp.Website
+
+Angular 22 front end for the W-2 tax wizard. Standalone components, `inject()`, signals, selector prefix `app-`, built to standards section 26. It is an npm project outside `TaxApp.slnx`; `npm run verify` is its gate.
+
+## Layout
+
+| Path | What it holds |
+| --- | --- |
+| `src/app/core/api` | `api.types.ts` (hand-written DTO mirror) and `TaxApiService`, the only class that touches `HttpClient` |
+| `src/app/core/auth` | `AuthService` (token in `sessionStorage`), interceptor (adds bearer token, signs out on 401/403), `authGuard`, `stepGuard` |
+| `src/app/store` | `ReturnDraftStore` (open return, calculation, rules in signals; the only caller of `TaxApiService` for return data) and `wizard-steps.ts` (pure step-order rules) |
+| `src/app/features` | `auth` pages, `returns` list, `return` shell and the seven step components |
+| `src/app/shared` | `StatusChip`, `StepActions`, `field-errors`, `money`, `states`, `test.utilities` (`autoSpy`) |
+
+Routes: `/sign-up`, `/sign-in`, `/reset-password`, `/returns`, `/return/:taxReturnId/{fit,household,status,w2,extras,review,print}`.
+
+## Conventions
+
+- Path aliases `@app`, `@core`, `@shared`; no barrel files. Colours only through `var(--color-*)` tokens in `styles.css`; dark theme under `[data-theme='dark']`.
+- Components read the store and never call the API. Each step saves on Next. SSNs and bank numbers are write-only: sent once, the page clears them, only last-4 digits come back.
+- Subscriptions end with `takeUntilDestroyed`. Test doubles use `autoSpy`. Tests are Vitest, co-located `*.spec.ts`; Playwright e2e is in `e2e/`.
+- Dev server port is pinned to 4217 (`package.json`, `angular.json`, `playwright.config.ts`) and that origin is in the API's `Cors:AllowedOrigins`. The API port is read in `proxy.conf.js` (default 5290, override `TAXAPP_API_URL`).
+
+## Known gaps and verification status
+
+- **The API client is hand-written, not generated.** The plan calls for `ng-openapi-gen` from a committed `swagger.json`; neither exists yet because the API has not been built. To fix: run the API, `npm run generate`, commit `swagger.json` and `src/app/api`, then make `TaxApiService` delegate to the generated services (or delete it and update the store). `generate:check` fails on purpose until `swagger.json` exists, so `npm run verify` fails until then. Run the three steps separately meanwhile: `npm run lint`, `npm run test`, `npm run build`.
+- Built and tested in the cloud only: `ng build` (development and production), 19 Vitest tests and ESLint passed against Angular 22 / TypeScript 6 / Vitest 4. Nothing has been run against the real API, in a browser, or with Playwright.
+- `.npmrc` sets `legacy-peer-deps` because the Angular 22 peer ranges conflict with `angular-eslint`/`ng-openapi-gen` at install time.
+- No `package-lock.json` is committed; the first `npm install` creates it.
+- The review step does not show the EITC warning (no API field carries it yet) and the print step does not show the IRS mailing address (it is on the last page of the PDF; there is no endpoint for the address).
+- The sign-up and reset flows depend on a real mail provider for password reset (see the API's `LoggingAccountMailer`).

@@ -1,0 +1,122 @@
+using static Nullref.TaxApp.TaxEngine.Tests.Builders;
+
+namespace Nullref.TaxApp.TaxEngine.Tests;
+
+/// <summary>
+/// End-to-end returns. The expected values were worked out by a separate script that re-implements
+/// the plan's rules independently of the engine (not by the engine itself), but they have NOT yet
+/// been checked by a second person against the IRS documents, which the plan requires before these
+/// count as golden. Treat a failure as "the engine and the script disagree", and a pass as "they agree".
+/// </summary>
+public class GoldenReturnTests
+{
+    private static ReturnWorksheet Calculate(ReturnInput input) => ReturnCalculator.Calculate(input, Rules2026);
+
+    private static void Expect(ReturnWorksheet sheet, decimal taxableIncome, decimal tax, decimal nonrefundable, decimal actc, decimal totalTax, decimal refund, decimal owed)
+    {
+        Assert.Equal(taxableIncome, sheet.Get(LineIds.TaxableIncome));
+        Assert.Equal(tax, sheet.Get(LineIds.Tax));
+        Assert.Equal(nonrefundable, sheet.Get(LineIds.NonrefundableCredits));
+        Assert.Equal(actc, sheet.Get(LineIds.AdditionalChildTaxCredit));
+        Assert.Equal(totalTax, sheet.Get(LineIds.TotalTax));
+        Assert.Equal(refund, sheet.Get(LineIds.Refund));
+        Assert.Equal(owed, sheet.Get(LineIds.AmountOwed));
+    }
+
+    [Fact]
+    public void G1_Single_no_extras()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer()], [W2(FilerRoleConstants.Primary, 50000, 5000)]));
+        Assert.Equal(16100, sheet.Get(LineIds.StandardDeduction));
+        Expect(sheet, 33900, 3823, 0, 0, 3823, 1177, 0);
+    }
+
+    [Fact]
+    public void G2_Joint_two_children_credit_used_by_tax()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly,
+            [Filer(FilerRoleConstants.Primary), Filer(FilerRoleConstants.Spouse)],
+            [W2(FilerRoleConstants.Primary, 60000, 5000), W2(FilerRoleConstants.Spouse, 45000, 4000)],
+            [Child(2018), Child(2021)]));
+        Expect(sheet, 72800, 8243, 4400, 0, 3843, 5157, 0);
+    }
+
+    [Fact]
+    public void G3_Head_of_household_refundable_credit()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.HeadOfHousehold, [Filer()],
+            [W2(FilerRoleConstants.Primary, 28000, 1500)], [Child(2022)]));
+        Expect(sheet, 3850, 388, 388, 1700, 0, 3200, 0);
+    }
+
+    [Fact]
+    public void G4_Single_senior_and_blind()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer(birthYear: 1958, blind: true)],
+            [W2(FilerRoleConstants.Primary, 40000, 3000)]));
+        Assert.Equal(20200, sheet.Get(LineIds.StandardDeduction));
+        Assert.Equal(6000, sheet.Get(LineIds.SeniorDeduction));
+        Expect(sheet, 13800, 1411, 0, 0, 1411, 1589, 0);
+    }
+
+    [Fact]
+    public void G5_Tips_and_charitable()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer()],
+            [W2WithOccupation(FilerRoleConstants.Primary, 60000, 6000, "001", new Box12Input(Box12CodeConstants.TP, 10000))],
+            gifts: 600));
+        Assert.Equal(10000, sheet.Get(LineIds.TipsDeduction));
+        Assert.Equal(600, sheet.Get(LineIds.CharitableDeduction));
+        Expect(sheet, 33300, 3751, 0, 0, 3751, 2249, 0);
+    }
+
+    [Fact]
+    public void G6_Joint_high_income_credit_phase_out_uses_schedule()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly,
+            [Filer(FilerRoleConstants.Primary), Filer(FilerRoleConstants.Spouse)],
+            [W2(FilerRoleConstants.Primary, 250000, 50000), W2(FilerRoleConstants.Spouse, 170000, 30000)],
+            [Child(2015), Child(2019)]));
+        Assert.Equal(3400, sheet.Get(LineIds.CreditAfterPhaseOut));
+        Expect(sheet, 387800, 78268, 3400, 0, 74868, 5132, 0);
+    }
+
+    [Fact]
+    public void G7_Overtime_phase_out_and_balance_due()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer()],
+            [W2(FilerRoleConstants.Primary, 160000, 25000, new Box12Input(Box12CodeConstants.TT, 8000))]));
+        Assert.Equal(7000, sheet.Get(LineIds.OvertimeDeduction));
+        Expect(sheet, 136900, 25454, 0, 0, 25454, 0, 454);
+    }
+
+    [Fact]
+    public void G8_Joint_both_seniors()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly,
+            [Filer(FilerRoleConstants.Primary, 1955), Filer(FilerRoleConstants.Spouse, 1956)],
+            [W2(FilerRoleConstants.Primary, 60000, 5000), W2(FilerRoleConstants.Spouse, 40000, 4000)]));
+        Assert.Equal(35500, sheet.Get(LineIds.StandardDeduction));
+        Assert.Equal(12000, sheet.Get(LineIds.SeniorDeduction));
+        Expect(sheet, 52500, 5807, 0, 0, 5807, 3193, 0);
+    }
+
+    [Fact]
+    public void G9_No_wages()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer()], [W2(FilerRoleConstants.Primary, 0, 0)]));
+        Expect(sheet, 0, 0, 0, 0, 0, 0, 0);
+    }
+
+    [Fact]
+    public void G10_Joint_three_children_payroll_tax_alternative()
+    {
+        var w2 = W2(FilerRoleConstants.Primary, 50000, 2000) with { Box4SocialSecurityTaxWithheld = 3100, Box6MedicareTaxWithheld = 700 };
+        var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly,
+            [Filer(FilerRoleConstants.Primary), Filer(FilerRoleConstants.Spouse)],
+            [w2, W2(FilerRoleConstants.Spouse, 0, 0)],
+            [Child(2016), Child(2018), Child(2020)]));
+        Assert.Equal(7125, sheet.Get(LineIds.AdditionalChildTaxCreditLimit));
+        Expect(sheet, 17800, 1783, 1783, 4817, 0, 6817, 0);
+    }
+}

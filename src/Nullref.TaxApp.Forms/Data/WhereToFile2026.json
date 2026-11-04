@@ -1,0 +1,6 @@
+{
+  "taxYear": 2026,
+  "status": "unpopulated",
+  "note": "Addresses are copied from the IRS 'Where to file' page for Form 1040 once per season. No address is invented here: until this file is populated the mailing sheet tells the filer to look theirs up on irs.gov.",
+  "centers": []
+}
