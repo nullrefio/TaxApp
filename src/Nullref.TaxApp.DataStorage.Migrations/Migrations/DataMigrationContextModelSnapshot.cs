@@ -100,6 +100,10 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("CouldBeClaimedByOther")
+                        .HasColumnType("boolean")
+                        .HasColumnName("could_be_claimed_by_other");
+
                     b.Property<string>("CreatedBy")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
@@ -114,6 +118,25 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("date_of_birth");
 
+                    b.Property<decimal>("DependentCareExpenses")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("dependent_care_expenses");
+
+                    b.Property<bool>("EducationClaimsAotc")
+                        .HasColumnType("boolean")
+                        .HasColumnName("education_claims_aotc");
+
+                    b.Property<decimal>("EducationExpenses")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("education_expenses");
+
+                    b.Property<decimal>("EducationTaxFreeAssistance")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("education_tax_free_assistance");
+
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -124,6 +147,14 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                     b.Property<bool>("HasWorkValidSsn")
                         .HasColumnType("boolean")
                         .HasColumnName("has_work_valid_ssn");
+
+                    b.Property<bool>("IsFullTimeStudent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_full_time_student");
+
+                    b.Property<bool>("IsPermanentlyDisabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_permanently_disabled");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -186,6 +217,10 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("CanBeClaimedAsDependent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_be_claimed_as_dependent");
+
                     b.Property<string>("CreatedBy")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
@@ -200,6 +235,25 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("date_of_birth");
 
+                    b.Property<bool>("EducationClaimsAotc")
+                        .HasColumnType("boolean")
+                        .HasColumnName("education_claims_aotc");
+
+                    b.Property<decimal>("EducationExpenses")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("education_expenses");
+
+                    b.Property<decimal>("EducationTaxFreeAssistance")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("education_tax_free_assistance");
+
+                    b.Property<decimal>("EducatorExpenses")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("educator_expenses");
+
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -207,9 +261,56 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnName("first_name")
                         .UseCollation("ci_collation");
 
+                    b.Property<bool>("HasHsa")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_hsa");
+
+                    b.Property<bool>("HasWorkValidSsn")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_work_valid_ssn");
+
+                    b.Property<decimal>("HsaDistributions")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("hsa_distributions");
+
+                    b.Property<decimal>("HsaFamilyLimitShare")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("hsa_family_limit_share");
+
+                    b.Property<bool>("HsaIsDisabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("hsa_is_disabled");
+
+                    b.Property<string>("HsaMonthlyCoverage")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("hsa_monthly_coverage")
+                        .UseCollation("ci_collation");
+
+                    b.Property<decimal>("HsaPersonalContributions")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("hsa_personal_contributions");
+
+                    b.Property<decimal>("HsaQualifiedExpensesPaid")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("hsa_qualified_expenses_paid");
+
                     b.Property<bool>("IsBlind")
                         .HasColumnType("boolean")
                         .HasColumnName("is_blind");
+
+                    b.Property<bool>("IsEligibleEducator")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_eligible_educator");
+
+                    b.Property<bool>("IsFullTimeStudent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_full_time_student");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -234,9 +335,19 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnName("occupation")
                         .UseCollation("ci_collation");
 
+                    b.Property<decimal>("RetirementDistributionsTestingPeriod")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("retirement_distributions_testing_period");
+
                     b.Property<int>("Role")
                         .HasColumnType("integer")
                         .HasColumnName("role");
+
+                    b.Property<decimal>("RothIraContribution")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("roth_ira_contribution");
 
                     b.Property<string>("SsnEncrypted")
                         .HasMaxLength(500)
@@ -254,6 +365,11 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("tax_return_id");
 
+                    b.Property<decimal>("TraditionalIraContribution")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("traditional_ira_contribution");
+
                     b.HasKey("Id")
                         .HasName("pk_filer");
 
@@ -264,6 +380,153 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasDatabaseName("ix_filer_tax_return_id");
 
                     b.ToTable("filer", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.IncomeDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("BasisReportedToIrs")
+                        .HasColumnType("boolean")
+                        .HasColumnName("basis_reported_to_irs");
+
+                    b.Property<decimal>("CapitalGainDistributions")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("capital_gain_distributions");
+
+                    b.Property<decimal>("CostBasis")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("cost_basis");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int>("DistributionCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("distribution_code");
+
+                    b.Property<decimal>("EarlyWithdrawalPenalty")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("early_withdrawal_penalty");
+
+                    b.Property<decimal>("FederalTaxWithheld")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("federal_tax_withheld");
+
+                    b.Property<Guid>("FilerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("filer_id");
+
+                    b.Property<decimal>("GrossDistribution")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("gross_distribution");
+
+                    b.Property<bool>("HasAdjustments")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_adjustments");
+
+                    b.Property<bool>("IsIra")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_ira");
+
+                    b.Property<bool>("IsLongTerm")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_long_term");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<decimal>("NetBenefits")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("net_benefits");
+
+                    b.Property<decimal>("OrdinaryDividends")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("ordinary_dividends");
+
+                    b.Property<string>("PayerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("payer_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<decimal>("Proceeds")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("proceeds");
+
+                    b.Property<decimal>("QualifiedDividends")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("qualified_dividends");
+
+                    b.Property<decimal>("TaxExemptInterest")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("tax_exempt_interest");
+
+                    b.Property<Guid>("TaxReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tax_return_id");
+
+                    b.Property<decimal>("TaxableAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("taxable_amount");
+
+                    b.Property<decimal>("TaxableInterest")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("taxable_interest");
+
+                    b.Property<decimal>("UnemploymentAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("unemployment_amount");
+
+                    b.HasKey("Id")
+                        .HasName("pk_income_document");
+
+                    b.HasIndex("FilerId")
+                        .HasDatabaseName("ix_income_document_filer_id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_IncomeDocument_Id");
+
+                    b.HasIndex("TaxReturnId")
+                        .HasDatabaseName("ix_income_document_tax_return_id");
+
+                    b.ToTable("income_document", (string)null);
 
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
@@ -397,9 +660,19 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("eligibility_answers");
 
+                    b.Property<decimal>("EstimatedPayments")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("estimated_payments");
+
                     b.Property<int>("FilingStatus")
                         .HasColumnType("integer")
                         .HasColumnName("filing_status");
+
+                    b.Property<decimal>("LongTermCapitalLossCarryover")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("long_term_capital_loss_carryover");
 
                     b.Property<string>("ModifiedBy")
                         .HasMaxLength(50)
@@ -424,6 +697,15 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnName("routing_number_encrypted")
                         .UseCollation("ci_collation");
 
+                    b.Property<decimal>("ShortTermCapitalLossCarryover")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("short_term_capital_loss_carryover");
+
+                    b.Property<int?>("SpouseYearOfDeath")
+                        .HasColumnType("integer")
+                        .HasColumnName("spouse_year_of_death");
+
                     b.Property<int>("State")
                         .HasColumnType("integer")
                         .HasColumnName("state");
@@ -431,6 +713,11 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status");
+
+                    b.Property<decimal>("StudentLoanInterest")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("student_loan_interest");
 
                     b.Property<int>("TaxYear")
                         .HasColumnType("integer")
@@ -605,6 +892,10 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("filer_id");
 
+                    b.Property<bool>("IsRetirementPlan")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_retirement_plan");
+
                     b.Property<bool>("IsStatutoryEmployee")
                         .HasColumnType("boolean")
                         .HasColumnName("is_statutory_employee");
@@ -627,7 +918,6 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                         .HasName("pk_w2");
 
                     b.HasIndex("FilerId")
-                        .IsUnique()
                         .HasDatabaseName("ix_w2_filer_id");
 
                     b.HasIndex("Id")
@@ -730,6 +1020,27 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                     b.Navigation("TaxReturn");
                 });
 
+            modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.IncomeDocument", b =>
+                {
+                    b.HasOne("Nullref.TaxApp.DataStorage.Entity.Filer", "Filer")
+                        .WithMany("IncomeDocumentList")
+                        .HasForeignKey("FilerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_income_document_filer_filer_id");
+
+                    b.HasOne("Nullref.TaxApp.DataStorage.Entity.TaxReturn", "TaxReturn")
+                        .WithMany("IncomeDocumentList")
+                        .HasForeignKey("TaxReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_income_document_tax_return_tax_return_id");
+
+                    b.Navigation("Filer");
+
+                    b.Navigation("TaxReturn");
+                });
+
             modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.ReturnCalculation", b =>
                 {
                     b.HasOne("Nullref.TaxApp.DataStorage.Entity.TaxReturn", "TaxReturn")
@@ -789,6 +1100,8 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
 
             modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.Filer", b =>
                 {
+                    b.Navigation("IncomeDocumentList");
+
                     b.Navigation("W2List");
                 });
 
@@ -797,6 +1110,8 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                     b.Navigation("DependentList");
 
                     b.Navigation("FilerList");
+
+                    b.Navigation("IncomeDocumentList");
 
                     b.Navigation("ReturnCalculationList");
 

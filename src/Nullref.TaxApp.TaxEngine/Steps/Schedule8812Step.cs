@@ -77,7 +77,7 @@ public sealed class Schedule8812Step : ICalculationStep
             $"({StepHelpers.Money(perChildCap)}) and the earned income limit {StepHelpers.Money(limit)}.");
     }
 
-    internal static bool IsQualifyingChild(DependentInput dependent, int taxYear, TaxYearRules rules)
+    public static bool IsQualifyingChild(DependentInput dependent, int taxYear, TaxYearRules rules)
         => ChildRelationships.Contains(dependent.Relationship)
            && StepHelpers.IsChildAge(dependent.DateOfBirth, taxYear, rules)
            && dependent.HasWorkValidSsn
