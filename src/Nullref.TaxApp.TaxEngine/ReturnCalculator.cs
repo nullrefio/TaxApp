@@ -21,10 +21,12 @@ public static class ReturnCalculator
         new CharitableStep(),
         new TaxableIncomeStep(),
         new TaxStep(),
+        new SaversCreditStep(),
         new Schedule8812Step(),
         new AdditionalMedicareTaxStep(),
         new TotalTaxStep(),
         new ExcessSocialSecurityStep(),
+        new EarnedIncomeCreditStep(),
         new PaymentsStep(),
     ];
 

@@ -134,6 +134,49 @@ public static class TaxYearRulesValidator
         Positive(problems, "investmentIncome.earlyDistributionTaxRate", investment.EarlyDistributionTaxRate);
         CheckByStatus(problems, "investmentIncome.netInvestmentIncomeTaxThreshold", investment.NetInvestmentIncomeTaxThreshold);
 
+        var eitc = rules.Eitc;
+        Require(problems, "eitc.source", eitc.Source);
+        Positive(problems, "eitc.investmentIncomeLimit", eitc.InvestmentIncomeLimit);
+        Positive(problems, "eitc.minAgeWithoutChildren", eitc.MinAgeWithoutChildren);
+        Positive(problems, "eitc.maxAgeWithoutChildren", eitc.MaxAgeWithoutChildren);
+        Positive(problems, "eitc.tableRowWidth", eitc.TableRowWidth);
+        if (eitc.ByChildren.Select(c => c.Children).Order().SequenceEqual([0, 1, 2, 3]) == false)
+            problems.Add("eitc.byChildren must have exactly the rows 0, 1, 2 and 3.");
+        foreach (var row in eitc.ByChildren)
+        {
+            Positive(problems, $"eitc.byChildren[{row.Children}].earnedIncomeAmount", row.EarnedIncomeAmount);
+            Positive(problems, $"eitc.byChildren[{row.Children}].creditRate", row.CreditRate);
+            Positive(problems, $"eitc.byChildren[{row.Children}].phaseOutRate", row.PhaseOutRate);
+            CheckByStatus(problems, $"eitc.byChildren[{row.Children}].phaseOutStart", row.PhaseOutStart);
+        }
+
+        var savers = rules.SaversCredit;
+        Require(problems, "saversCredit.source", savers.Source);
+        Positive(problems, "saversCredit.contributionLimit", savers.ContributionLimit);
+        Positive(problems, "saversCredit.minAge", savers.MinAge);
+        CheckByStatus(problems, "saversCredit.fiftyPercentMax", savers.FiftyPercentMax);
+        CheckByStatus(problems, "saversCredit.twentyPercentMax", savers.TwentyPercentMax);
+        CheckByStatus(problems, "saversCredit.tenPercentMax", savers.TenPercentMax);
+
+        var loans = rules.StudentLoanInterest;
+        Require(problems, "studentLoanInterest.source", loans.Source);
+        Positive(problems, "studentLoanInterest.maxDeduction", loans.MaxDeduction);
+        CheckByStatus(problems, "studentLoanInterest.phaseOutStart", loans.PhaseOutStart);
+        CheckByStatus(problems, "studentLoanInterest.phaseOutEnd", loans.PhaseOutEnd);
+
+        var ira = rules.Ira;
+        Require(problems, "ira.source", ira.Source);
+        Positive(problems, "ira.contributionLimit", ira.ContributionLimit);
+        Positive(problems, "ira.catchUpAmount", ira.CatchUpAmount);
+        Positive(problems, "ira.catchUpAge", ira.CatchUpAge);
+        Positive(problems, "ira.spouseCoveredPhaseOutStart", ira.SpouseCoveredPhaseOutStart);
+        Positive(problems, "ira.spouseCoveredPhaseOutEnd", ira.SpouseCoveredPhaseOutEnd);
+        Positive(problems, "ira.reductionRounding", ira.ReductionRounding);
+        Positive(problems, "ira.minimumReducedLimit", ira.MinimumReducedLimit);
+        CheckByStatus(problems, "ira.coveredPhaseOutStart", ira.CoveredPhaseOutStart);
+        CheckByStatus(problems, "ira.coveredPhaseOutEnd", ira.CoveredPhaseOutEnd);
+        CheckByStatus(problems, "ira.rothPhaseOutStart", ira.RothPhaseOutStart);
+
         Require(problems, "box12.source", rules.Box12.Source);
         if (rules.Box12.AllowedCodes.Count == 0) problems.Add("box12.allowedCodes is missing.");
         foreach (var code in rules.Box12.AllowedCodes)

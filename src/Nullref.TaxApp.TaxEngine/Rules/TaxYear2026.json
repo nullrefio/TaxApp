@@ -203,5 +203,73 @@
     },
     "earlyDistributionTaxRate": 0.10,
     "source": "Form 1040 instructions (Schedule B requirement); Form 8615 instructions (twice the $1,350 dependent standard deduction minimum); IRC 72(t)"
+  },
+  "eitc": {
+    "investmentIncomeLimit": 12200,
+    "minAgeWithoutChildren": 25,
+    "maxAgeWithoutChildren": 64,
+    "childAgeLimit": 19,
+    "studentAgeLimit": 24,
+    "minMonthsLived": 7,
+    "maxChildrenCounted": 3,
+    "tableRowWidth": 50,
+    "byChildren": [
+      {
+        "children": 0,
+        "earnedIncomeAmount": 8680,
+        "creditRate": 0.0765,
+        "phaseOutRate": 0.0765,
+        "phaseOutStart": { "single": 10860, "marriedFilingJointly": 18140, "headOfHousehold": 10860, "source": "Rev. Proc. 2025-32 section 4.06 (Earned Income Credit)" }
+      },
+      {
+        "children": 1,
+        "earnedIncomeAmount": 13020,
+        "creditRate": 0.34,
+        "phaseOutRate": 0.1598,
+        "phaseOutStart": { "single": 23890, "marriedFilingJointly": 31160, "headOfHousehold": 23890, "source": "Rev. Proc. 2025-32 section 4.06 (Earned Income Credit)" }
+      },
+      {
+        "children": 2,
+        "earnedIncomeAmount": 18290,
+        "creditRate": 0.4,
+        "phaseOutRate": 0.2106,
+        "phaseOutStart": { "single": 23890, "marriedFilingJointly": 31160, "headOfHousehold": 23890, "source": "Rev. Proc. 2025-32 section 4.06 (Earned Income Credit)" }
+      },
+      {
+        "children": 3,
+        "earnedIncomeAmount": 18290,
+        "creditRate": 0.45,
+        "phaseOutRate": 0.2106,
+        "phaseOutStart": { "single": 23890, "marriedFilingJointly": 31160, "headOfHousehold": 23890, "source": "Rev. Proc. 2025-32 section 4.06 (Earned Income Credit)" }
+      }
+    ],
+    "source": "Rev. Proc. 2025-32 section 4.06 and the credit and phase-out percentages of IRC 32(b); the table is generated at row midpoints and must be compared with the published EIC Table when the 2026 Form 1040 instructions post"
+  },
+  "saversCredit": {
+    "contributionLimit": 2000,
+    "minAge": 18,
+    "fiftyPercentMax": { "single": 24250, "marriedFilingJointly": 48500, "headOfHousehold": 36375, "source": "Notice 2025-67; joint is twice single (a secondary source printed $48,000, to be checked against the notice)" },
+    "twentyPercentMax": { "single": 26250, "marriedFilingJointly": 52500, "headOfHousehold": 39375, "source": "Notice 2025-67; joint is twice single (a secondary source printed $52,000, to be checked against the notice)" },
+    "tenPercentMax": { "single": 40250, "marriedFilingJointly": 80500, "headOfHousehold": 60375, "source": "IR-2025-111; Notice 2025-67" },
+    "source": "IRC 25B; Form 8880 and instructions; IR-2025-111; Notice 2025-67. Tax year 2026 is the last year before the Saver's Match replaces this credit"
+  },
+  "studentLoanInterest": {
+    "maxDeduction": 2500,
+    "phaseOutStart": { "single": 85000, "marriedFilingJointly": 175000, "headOfHousehold": 85000, "source": "Rev. Proc. 2025-32; Publication 970" },
+    "phaseOutEnd": { "single": 100000, "marriedFilingJointly": 205000, "headOfHousehold": 100000, "source": "Rev. Proc. 2025-32; Publication 970" },
+    "source": "IRC 221; Publication 970; Rev. Proc. 2025-32"
+  },
+  "ira": {
+    "contributionLimit": 7500,
+    "catchUpAmount": 1100,
+    "catchUpAge": 50,
+    "coveredPhaseOutStart": { "single": 81000, "marriedFilingJointly": 129000, "headOfHousehold": 81000, "source": "IR-2025-111" },
+    "coveredPhaseOutEnd": { "single": 91000, "marriedFilingJointly": 149000, "headOfHousehold": 91000, "source": "IR-2025-111" },
+    "spouseCoveredPhaseOutStart": 242000,
+    "spouseCoveredPhaseOutEnd": 252000,
+    "reductionRounding": 10,
+    "minimumReducedLimit": 200,
+    "rothPhaseOutStart": { "single": 153000, "marriedFilingJointly": 242000, "headOfHousehold": 153000, "source": "IR-2025-111" },
+    "source": "IR-2025-111; IRC 219(g); Publication 590-A worksheet 1-2"
   }
 }

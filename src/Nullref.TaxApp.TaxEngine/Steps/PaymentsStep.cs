@@ -18,6 +18,9 @@ public sealed class PaymentsStep : ICalculationStep
         var actc = sheet.Set(LineIds.AdditionalChildTaxCredit, TaxFormConstants.Form1040, "Additional Child Tax Credit",
             sheet.Get(LineIds.AdditionalChildTaxCreditAmount), "From Schedule 8812.");
 
+        var eic = sheet.Set(LineIds.EarnedIncomeCreditPayment, TaxFormConstants.Form1040, "Earned income credit",
+            sheet.Get(LineIds.EarnedIncomeCredit), "From the Earned Income Credit step.");
+
         var additionalMedicare = sheet.Set(LineIds.AdditionalMedicareWithholding, TaxFormConstants.Form1040,
             "Additional Medicare Tax withheld", sheet.Get(LineIds.AdditionalMedicareTaxWithheld), "From Form 8959.");
 
@@ -28,8 +31,8 @@ public sealed class PaymentsStep : ICalculationStep
             input.EstimatedPayments, "Estimated payments made for the year. The underpayment penalty (Form 2210) is not computed; the IRS can figure it and send a bill.");
 
         var payments = sheet.Set(LineIds.TotalPayments, TaxFormConstants.Form1040, "Total payments",
-            withholding + estimated + additionalMedicare + excessSs + actc,
-            "Withholding, estimated payments, Additional Medicare Tax withheld, excess Social Security tax and the Additional Child Tax Credit.");
+            withholding + estimated + additionalMedicare + excessSs + actc + eic,
+            "Withholding, estimated payments, Additional Medicare Tax withheld, excess Social Security tax, the Additional Child Tax Credit and the Earned Income Credit.");
 
         var totalTax = sheet.Get(LineIds.TotalTax);
         sheet.Set(LineIds.Refund, TaxFormConstants.Form1040, "Refund",

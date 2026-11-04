@@ -8,7 +8,7 @@ public enum GateReasonConstants
     Unknown = 0,
 
     [Display(Name = "Other income")]
-    [Description("1099-NEC or 1099-K, self-employment, rental, stock sales, crypto or gambling income needs Schedules 1, C, D or E")]
+    [Description("Interest, dividends, unemployment, Social Security, retirement withdrawals, 1099-NEC/K, rental, crypto or gambling income needs Schedules 1, B, C, D or E")]
     OtherIncome = 1,
 
     [Display(Name = "More than one W-2 for the same person")]
@@ -98,4 +98,16 @@ public enum GateReasonConstants
     [Display(Name = "Income document box not supported")]
     [Description("A box on a 1099 or SSA-1099 needs a form or worksheet this app does not have")]
     IncomeDocumentBox = 23,
+
+    [Display(Name = "Child claimable by someone else")]
+    [Description("A child who could also be claimed by someone else living with them needs the Earned Income Credit tie-breaker rules (Schedule EIC)")]
+    EitcTieBreaker = 24,
+
+    [Display(Name = "IRA contribution not supported")]
+    [Description("A nondeductible traditional IRA contribution needs Form 8606; a Roth contribution over the income limit or any contribution over the limit needs Form 5329")]
+    IraContributionNotSupported = 25,
+
+    [Display(Name = "IRA deduction with taxable Social Security")]
+    [Description("The IRA deduction and the taxable part of Social Security depend on each other and need the iterative worksheets in Publication 590-A")]
+    IraDeductionWithSocialSecurity = 26,
 }

@@ -100,6 +100,19 @@ public static class LineIds
     public const string EarlyWithdrawalPenalty = "S1.EarlyWithdrawalPenalty";
     public const string EarlyDistributionTax = "S2.EarlyDistributionTax";
     public const string InvestmentIncome = "F1040.InvestmentIncome";
+    public const string StudentLoanInterestDeduction = "S1.StudentLoanInterest";
+    public const string IraDeduction = "S1.IraDeduction";
+    public const string SaversCreditContributions = "F8880.Contributions";
+    public const string SaversCreditRate = "F8880.RatePercent";
+    public const string SaversCreditBeforeLimit = "F8880.CreditBeforeLimit";
+    public const string SaversCredit = "S3.SaversCredit";
+    public const string EicQualifyingChildren = "EIC.QualifyingChildren";
+    public const string EicEarnedIncome = "EIC.EarnedIncome";
+    public const string EarnedIncomeCredit = "F1040.EarnedIncomeCredit";
+    public const string EarnedIncomeCreditPayment = "F1040.EarnedIncomeCreditPayment";
+
+    /// <summary>An IRA deduction line for one person, for example <c>S1.IraDeduction.Primary</c>.</summary>
+    public static string Ira(FilerRoleConstants role) => $"S1.IraDeduction.{role}"; 
 
     /// <summary>A line of the Social Security Benefits Worksheet, for example <c>WS.SSB.L18</c>.</summary>
     public static string SocialSecurityWorksheet(int line) => $"WS.SSB.L{line}";

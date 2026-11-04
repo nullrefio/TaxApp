@@ -29,6 +29,83 @@ public sealed class TaxYearRules
     public SocialSecurityBenefitRules SocialSecurityBenefits { get; set; } = new();
     public CapitalGainRules CapitalGains { get; set; } = new();
     public InvestmentIncomeRules InvestmentIncome { get; set; } = new();
+    public EarnedIncomeCreditRules Eitc { get; set; } = new();
+    public SaversCreditRules SaversCredit { get; set; } = new();
+    public StudentLoanInterestRules StudentLoanInterest { get; set; } = new();
+    public IraRules Ira { get; set; } = new();
+}
+
+/// <summary>One row of the Earned Income Credit parameters: by number of qualifying children (0, 1, 2, 3 or more).</summary>
+public sealed class EarnedIncomeCreditChildRule
+{
+    public int Children { get; set; }
+
+    /// <summary>Earned income at which the credit stops growing.</summary>
+    public decimal EarnedIncomeAmount { get; set; }
+    public decimal CreditRate { get; set; }
+    public decimal PhaseOutRate { get; set; }
+
+    /// <summary>Income where the credit starts to shrink: by filing status (joint, or everyone else).</summary>
+    public ByFilingStatus<decimal> PhaseOutStart { get; set; } = new();
+}
+
+public sealed class EarnedIncomeCreditRules
+{
+    public decimal InvestmentIncomeLimit { get; set; }
+
+    /// <summary>With no qualifying children the filer (or one spouse) must be at least this old, and under <see cref="MaxAgeWithoutChildren"/>... counted as years at year end.</summary>
+    public int MinAgeWithoutChildren { get; set; }
+    public int MaxAgeWithoutChildren { get; set; }
+    public int ChildAgeLimit { get; set; }
+    public int StudentAgeLimit { get; set; }
+    public int MinMonthsLived { get; set; }
+    public int MaxChildrenCounted { get; set; }
+
+    /// <summary>The published EIC Table has rows this wide; the credit for a row is computed at its midpoint.</summary>
+    public decimal TableRowWidth { get; set; }
+    public List<EarnedIncomeCreditChildRule> ByChildren { get; set; } = [];
+    public string Source { get; set; } = string.Empty;
+}
+
+/// <summary>Form 8880: AGI ceilings for the 50%, 20% and 10% rates.</summary>
+public sealed class SaversCreditRules
+{
+    public decimal ContributionLimit { get; set; }
+    public int MinAge { get; set; }
+    public ByFilingStatus<decimal> FiftyPercentMax { get; set; } = new();
+    public ByFilingStatus<decimal> TwentyPercentMax { get; set; } = new();
+    public ByFilingStatus<decimal> TenPercentMax { get; set; } = new();
+    public string Source { get; set; } = string.Empty;
+}
+
+public sealed class StudentLoanInterestRules
+{
+    public decimal MaxDeduction { get; set; }
+    public ByFilingStatus<decimal> PhaseOutStart { get; set; } = new();
+    public ByFilingStatus<decimal> PhaseOutEnd { get; set; } = new();
+    public string Source { get; set; } = string.Empty;
+}
+
+public sealed class IraRules
+{
+    public decimal ContributionLimit { get; set; }
+    public decimal CatchUpAmount { get; set; }
+    public int CatchUpAge { get; set; }
+
+    /// <summary>Deduction phase-out when the contributor is covered by a workplace plan: single (also head of household), and joint (also surviving spouse).</summary>
+    public ByFilingStatus<decimal> CoveredPhaseOutStart { get; set; } = new();
+    public ByFilingStatus<decimal> CoveredPhaseOutEnd { get; set; } = new();
+
+    /// <summary>Joint filers where only the spouse is covered.</summary>
+    public decimal SpouseCoveredPhaseOutStart { get; set; }
+    public decimal SpouseCoveredPhaseOutEnd { get; set; }
+
+    /// <summary>Reduced limits are rounded up to this, and are at least <see cref="MinimumReducedLimit"/> while above zero.</summary>
+    public decimal ReductionRounding { get; set; }
+    public decimal MinimumReducedLimit { get; set; }
+
+    public ByFilingStatus<decimal> RothPhaseOutStart { get; set; } = new();
+    public string Source { get; set; } = string.Empty;
 }
 
 /// <summary>The Social Security Benefits Worksheet (Publication 915). The base amounts are fixed by law and not indexed.</summary>

@@ -10,7 +10,7 @@ namespace Nullref.TaxApp.TaxEngine.Steps;
 /// </summary>
 public sealed class Schedule8812Step : ICalculationStep
 {
-    private static readonly HashSet<DependentRelationshipConstants> ChildRelationships =
+    internal static readonly HashSet<DependentRelationshipConstants> ChildRelationships =
     [
         DependentRelationshipConstants.Child,
         DependentRelationshipConstants.Stepchild,
@@ -46,10 +46,10 @@ public sealed class Schedule8812Step : ICalculationStep
                 ? $"Income does not exceed {StepHelpers.Money(threshold)}, so there is no reduction."
                 : $"Reduced by {StepHelpers.Money(reduction)} ({StepHelpers.Money(ctc.PhaseOutReductionPerStep)} per {StepHelpers.Money(ctc.PhaseOutStepAmount)} or part over {StepHelpers.Money(threshold)}).");
 
-        var tax = sheet.Get(LineIds.Tax);
+        var tax = sheet.Get(LineIds.Tax) - sheet.Get(LineIds.SaversCredit);
         var nonrefundable = sheet.Set(LineIds.NonrefundableCredit, TaxFormConstants.Schedule8812, "Credit limited by tax",
             Math.Min(after, tax),
-            $"The smaller of the credits {StepHelpers.Money(after)} and the tax {StepHelpers.Money(tax)}.");
+            $"The smaller of the credits {StepHelpers.Money(after)} and the tax after the Saver's Credit {StepHelpers.Money(tax)}.");
 
         // Only the Child Tax Credit portion can be refunded; the Credit for Other Dependents cannot.
         var remaining = after - nonrefundable;
@@ -77,7 +77,7 @@ public sealed class Schedule8812Step : ICalculationStep
             $"({StepHelpers.Money(perChildCap)}) and the earned income limit {StepHelpers.Money(limit)}.");
     }
 
-    public static bool IsQualifyingChild(DependentInput dependent, int taxYear, TaxYearRules rules)
+    internal static bool IsQualifyingChild(DependentInput dependent, int taxYear, TaxYearRules rules)
         => ChildRelationships.Contains(dependent.Relationship)
            && StepHelpers.IsChildAge(dependent.DateOfBirth, taxYear, rules)
            && dependent.HasWorkValidSsn

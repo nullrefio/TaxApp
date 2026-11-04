@@ -46,7 +46,9 @@ public class GoldenReturnTests
     {
         var sheet = Calculate(Return(FilingStatusConstants.HeadOfHousehold, [Filer()],
             [W2(FilerRoleConstants.Primary, 28000, 1500)], [Child(2022)]));
-        Expect(sheet, 3850, 388, 388, 1700, 0, 3200, 0);
+        // Earned Income Credit, one child: row midpoint 28,025; 13,020 x 34% = 4,427 (4,426.80) less (28,025 - 23,890) x 15.98% = 661 -> 3,766.
+        Assert.Equal(3766, sheet.Get(LineIds.EarnedIncomeCredit));
+        Expect(sheet, 3850, 388, 388, 1700, 0, 3200 + 3766, 0);
     }
 
     [Fact]
@@ -117,7 +119,9 @@ public class GoldenReturnTests
             [w2, W2(FilerRoleConstants.Spouse, 0, 0)],
             [Child(2016), Child(2018), Child(2020)]));
         Assert.Equal(7125, sheet.Get(LineIds.AdditionalChildTaxCreditLimit));
-        Expect(sheet, 17800, 1783, 1783, 4817, 0, 6817, 0);
+        // Earned Income Credit, three children: midpoint 50,025; 8,230.50 less (50,025 - 31,160) x 21.06% = 3,973 -> 4,258.
+        Assert.Equal(4258, sheet.Get(LineIds.EarnedIncomeCredit));
+        Expect(sheet, 17800, 1783, 1783, 4817, 0, 6817 + 4258, 0);
     }
 
     private static FilerInput[] Couple() => [Filer(FilerRoleConstants.Primary), Filer(FilerRoleConstants.Spouse)];
@@ -188,7 +192,9 @@ public class GoldenReturnTests
     {
         var sheet = Calculate(Return(FilingStatusConstants.HeadOfHousehold, [Filer()],
             [W2(FilerRoleConstants.Primary, 45000, 3000)], [Child(2017), Child(2020)]));
-        Expect(sheet, 20850, 2151, 2151, 2249, 0, 5249, 0);
+        // Earned Income Credit, two children: midpoint 45,025; 7,316 less (45,025 - 23,890) x 21.06% = 4,451 -> 2,865.
+        Assert.Equal(2865, sheet.Get(LineIds.EarnedIncomeCredit));
+        Expect(sheet, 20850, 2151, 2151, 2249, 0, 5249 + 2865, 0);
     }
 
     [Fact]
@@ -205,6 +211,8 @@ public class GoldenReturnTests
         var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly, Couple(),
             [W2(FilerRoleConstants.Primary, 20000, 0), W2(FilerRoleConstants.Spouse, 0, 0)],
             [Child(2012), Child(2015), Child(2018), Child(2021)]));
-        Expect(sheet, 0, 0, 0, 2625, 0, 2625, 0);
+        // Earned Income Credit: four children count as three; 18,290 x 45% = 8,230.50 -> 8,231, not yet phased out at 20,025.
+        Assert.Equal(8231, sheet.Get(LineIds.EarnedIncomeCredit));
+        Expect(sheet, 0, 0, 0, 2625, 0, 2625 + 8231, 0);
     }
 }

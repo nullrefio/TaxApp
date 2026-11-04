@@ -54,16 +54,19 @@ public sealed class IncomeStep : ICalculationStep
         var hsa = sheet.Get(LineIds.HsaDeduction);
         var penalty = sheet.Set(LineIds.EarlyWithdrawalPenalty, TaxFormConstants.Schedule1, "Penalty on early withdrawal of savings",
             docs.Interest.Sum(i => i.EarlyWithdrawalPenalty), "Form 1099-INT box 2.");
-        var adjustments = sheet.Set(LineIds.AdjustmentsToIncome, TaxFormConstants.Form1040, "Adjustments to income",
-            educator + hsa + penalty,
-            $"Schedule 1 Part II: educator expenses {StepHelpers.Money(educator)}, HSA deduction {StepHelpers.Money(hsa)} and early withdrawal penalty {StepHelpers.Money(penalty)}.");
-
         var benefits = sheet.Set(LineIds.SocialSecurityBenefits, TaxFormConstants.Form1040, "Social Security benefits",
             docs.SocialSecurity.Sum(s => s.NetBenefits), "Form SSA-1099 box 5.");
         var otherIncome = wages + interest + ordinary + iraTaxable + pensionTaxable + capitalGains + unemployment + hsaIncome;
         var taxableBenefits = sheet.Set(LineIds.TaxableSocialSecurity, TaxFormConstants.Form1040, "Taxable Social Security benefits",
-            SocialSecurityBenefitsWorksheet.Compute(sheet, input.FilingStatus, rules, benefits, otherIncome, taxExempt, adjustments),
+            SocialSecurityBenefitsWorksheet.Compute(sheet, input.FilingStatus, rules, benefits, otherIncome, taxExempt, educator + hsa + penalty),
             "From the Social Security Benefits Worksheet.");
+
+        var magi = otherIncome + taxableBenefits - educator - hsa - penalty;
+        var iraDeduction = RetirementDeductions.Ira(sheet, input, rules, magi, benefits);
+        var studentLoan = RetirementDeductions.StudentLoan(sheet, input, rules, magi - iraDeduction);
+        var adjustments = sheet.Set(LineIds.AdjustmentsToIncome, TaxFormConstants.Form1040, "Adjustments to income",
+            educator + hsa + penalty + iraDeduction + studentLoan,
+            $"Schedule 1 Part II: educator expenses {StepHelpers.Money(educator)}, HSA deduction {StepHelpers.Money(hsa)}, early withdrawal penalty {StepHelpers.Money(penalty)}, IRA deduction {StepHelpers.Money(iraDeduction)} and student loan interest {StepHelpers.Money(studentLoan)}.");
 
         sheet.Set(LineIds.TotalIncome, TaxFormConstants.Form1040, "Total income", otherIncome + taxableBenefits,
             $"Wages, interest, dividends, retirement income, capital gain distributions, unemployment, taxable HSA distributions ({StepHelpers.Money(hsaIncome)}) and taxable Social Security ({StepHelpers.Money(taxableBenefits)}).");

@@ -44,4 +44,12 @@ public enum TaxFormConstants
     [Display(Name = "Worksheet")]
     [Description("An IRS worksheet from the Form 1040 instructions or a publication")]
     Worksheet = 10,
+
+    [Display(Name = "Form 8880")]
+    [Description("Credit for qualified retirement savings contributions")]
+    Form8880 = 11,
+
+    [Display(Name = "Schedule EIC")]
+    [Description("Earned income credit")]
+    ScheduleEic = 12,
 }

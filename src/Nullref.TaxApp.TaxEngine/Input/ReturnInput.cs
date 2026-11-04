@@ -11,8 +11,12 @@ public sealed record ReturnInput(
     decimal EstimatedPayments = 0m,
     int? SpouseYearOfDeath = null,
     IReadOnlyList<HsaInput>? HsaAccounts = null,
-    IncomeDocumentsInput? IncomeDocuments = null);
+    IncomeDocumentsInput? IncomeDocuments = null,
+    IReadOnlyList<RetirementSavingInput>? RetirementSavings = null,
+    decimal StudentLoanInterest = 0m);
 
+/// <param name="IsFullTimeStudent">A full-time student for at least five months; they cannot take the Saver's Credit.</param>
+/// <param name="HasWorkValidSsn">The Social Security number is valid for work; the Earned Income Credit needs it for every filer.</param>
 /// <param name="CanBeClaimedAsDependent">Someone else can claim this person; they get the dependent standard deduction.</param>
 /// <param name="IsEligibleEducator">A K-12 teacher, instructor, counselor, principal or aide for at least 900 hours.</param>
 /// <param name="EducatorExpenses">Unreimbursed classroom expenses paid by an eligible educator.</param>
@@ -22,13 +26,18 @@ public sealed record FilerInput(
     bool IsBlind,
     bool CanBeClaimedAsDependent = false,
     bool IsEligibleEducator = false,
-    decimal EducatorExpenses = 0m);
+    decimal EducatorExpenses = 0m,
+    bool IsFullTimeStudent = false,
+    bool HasWorkValidSsn = true);
 
 public sealed record DependentInput(
     DateOnly DateOfBirth,
     DependentRelationshipConstants Relationship,
     int MonthsLivedWithFiler,
-    bool HasWorkValidSsn);
+    bool HasWorkValidSsn,
+    bool IsFullTimeStudent = false,
+    bool IsPermanentlyDisabled = false,
+    bool CouldBeClaimedByOther = false);
 
 /// <param name="MonthlyCoverage">Twelve entries, January first.</param>
 /// <param name="PersonalContributions">Contributions made outside payroll, including by others for this person.</param>
@@ -58,4 +67,13 @@ public sealed record W2Input(
     decimal Box10DependentCareBenefits,
     bool IsStatutoryEmployee,
     string? Box14bOccupationCode,
-    IReadOnlyList<Box12Input> Box12Entries);
+    IReadOnlyList<Box12Input> Box12Entries,
+    bool IsRetirementPlan = false);
+
+/// <summary>IRA contributions for one person: traditional (maybe deductible) and Roth, plus retirement distributions taken in the Saver's Credit testing period before this year.</summary>
+/// <param name="TestingPeriodDistributions">Retirement plan and IRA distributions received in the two years before this one, and by the filing due date after it.</param>
+public sealed record RetirementSavingInput(
+    FilerRoleConstants Role,
+    decimal TraditionalIraContribution,
+    decimal RothIraContribution,
+    decimal TestingPeriodDistributions);
