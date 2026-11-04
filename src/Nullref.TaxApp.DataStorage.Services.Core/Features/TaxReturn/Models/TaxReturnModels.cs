@@ -34,6 +34,14 @@ public class UpdateTaxReturnModel : AbstractValidatableModel, IModel
     [Range(0, 100_000_000)]
     public decimal StudentLoanInterest { get; set; }
 
+    [Required]
+    [Range(0, 100_000_000)]
+    public decimal ShortTermCapitalLossCarryover { get; set; }
+
+    [Required]
+    [Range(0, 100_000_000)]
+    public decimal LongTermCapitalLossCarryover { get; set; }
+
     /// <summary>Required with the qualifying surviving spouse status: the year the spouse died.</summary>
     [Range(2000, 2100)]
     public int? SpouseYearOfDeath { get; set; }
@@ -101,6 +109,12 @@ public class TaxReturnModel : TaxReturnListModel
 
     [Required]
     public decimal StudentLoanInterest { get; internal set; }
+
+    [Required]
+    public decimal ShortTermCapitalLossCarryover { get; internal set; }
+
+    [Required]
+    public decimal LongTermCapitalLossCarryover { get; internal set; }
 
     public int? SpouseYearOfDeath { get; internal set; }
 
@@ -506,6 +520,11 @@ public class IncomeDocumentModel : AbstractValidatableModel, IModel
     [Required] public decimal TaxableAmount { get; internal set; }
     [Required] public RetirementDistributionCodeConstants DistributionCode { get; internal set; }
     [Required] public decimal UnemploymentAmount { get; internal set; }
+    [Required] public decimal Proceeds { get; internal set; }
+    [Required] public decimal CostBasis { get; internal set; }
+    [Required] public bool IsLongTerm { get; internal set; }
+    [Required] public bool BasisReportedToIrs { get; internal set; }
+    [Required] public bool HasAdjustments { get; internal set; }
 }
 
 /// <summary>One income document. Only the boxes of the chosen kind are used; the rest are ignored.</summary>
@@ -554,4 +573,14 @@ public class IncomeDocumentWriteModel : AbstractValidatableModel, IModel
     public RetirementDistributionCodeConstants DistributionCode { get; set; }
 
     [Required][Range(0, 100_000_000)] public decimal UnemploymentAmount { get; set; }
+
+    [Required][Range(0, 100_000_000)] public decimal Proceeds { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal CostBasis { get; set; }
+    [Required] public bool IsLongTerm { get; set; }
+
+    /// <summary>Not stored as false: a sale whose basis was not reported to the IRS stops the return (Form 8949).</summary>
+    [Required] public bool BasisReportedToIrs { get; set; } = true;
+
+    /// <summary>Not stored as true: a wash sale or other adjustment stops the return (Form 8949).</summary>
+    [Required] public bool HasAdjustments { get; set; }
 }

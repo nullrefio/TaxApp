@@ -24,6 +24,8 @@ const base = (over: Partial<TaxReturn> = {}): TaxReturn => ({
   charitableCashGifts: 0,
   estimatedPayments: 0,
   studentLoanInterest: 0,
+  shortTermCapitalLossCarryover: 0,
+  longTermCapitalLossCarryover: 0,
   state: 'Unknown',
   hasDirectDeposit: false,
   filers: [],

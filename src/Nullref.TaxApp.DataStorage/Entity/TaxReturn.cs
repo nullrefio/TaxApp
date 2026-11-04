@@ -57,6 +57,16 @@ public class TaxReturn : AuditableEntityBase
     [Precision(12, 2)]
     public decimal StudentLoanInterest { get; set; }
 
+    /// <summary>Short-term capital loss carried from last year (Schedule D line 6), entered as a positive amount.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal ShortTermCapitalLossCarryover { get; set; }
+
+    /// <summary>Long-term capital loss carried from last year (Schedule D line 14), entered as a positive amount.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal LongTermCapitalLossCarryover { get; set; }
+
     /// <summary>Year the spouse died; set only for a qualifying surviving spouse, who must have lost a spouse in one of the two previous years.</summary>
     public int? SpouseYearOfDeath { get; set; }
 

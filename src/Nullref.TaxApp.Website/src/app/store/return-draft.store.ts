@@ -258,14 +258,24 @@ export class ReturnDraftStore {
     });
   }
 
-  async saveExtras(charitableCashGifts: number, estimatedPayments = 0): Promise<boolean> {
+  async saveExtras(
+    charitableCashGifts: number,
+    estimatedPayments = 0,
+    shortTermCapitalLossCarryover = 0,
+    longTermCapitalLossCarryover = 0,
+  ): Promise<boolean> {
     const current = this.requireReturn();
     return this.run(async () => {
       this.taxReturn.set(
         await firstValueFrom(
           this.api.updateTaxReturn(
             current.taxReturnId,
-            this.toUpdate(current, { charitableCashGifts, estimatedPayments }),
+            this.toUpdate(current, {
+              charitableCashGifts,
+              estimatedPayments,
+              shortTermCapitalLossCarryover,
+              longTermCapitalLossCarryover,
+            }),
           ),
         ),
       );
@@ -349,6 +359,8 @@ export class ReturnDraftStore {
       charitableCashGifts: current.charitableCashGifts,
       estimatedPayments: current.estimatedPayments,
       studentLoanInterest: current.studentLoanInterest,
+      shortTermCapitalLossCarryover: current.shortTermCapitalLossCarryover,
+      longTermCapitalLossCarryover: current.longTermCapitalLossCarryover,
       spouseYearOfDeath: current.spouseYearOfDeath ?? null,
       addressLine1: current.addressLine1 ?? null,
       addressLine2: current.addressLine2 ?? null,

@@ -54,4 +54,20 @@ public class IncomeDocumentServiceTests
         Assert.ThrowsAny<Exception>(() => IncomeDocumentService.ThrowIfInvalid(Model(IncomeDocumentKindConstants.SocialSecurity)));
         Assert.ThrowsAny<Exception>(() => IncomeDocumentService.ThrowIfInvalid(Model(IncomeDocumentKindConstants.Unknown)));
     }
+
+    [Fact]
+    public void Sales_pass_only_when_basis_was_reported_and_nothing_is_adjusted()
+    {
+        var sale = Model(IncomeDocumentKindConstants.Sale);
+        sale.Proceeds = 5000m;
+        sale.CostBasis = 3000m;
+        IncomeDocumentService.ThrowIfInvalid(sale);
+
+        sale.BasisReportedToIrs = false;
+        Assert.ThrowsAny<Exception>(() => IncomeDocumentService.ThrowIfInvalid(sale));
+
+        sale.BasisReportedToIrs = true;
+        sale.HasAdjustments = true;
+        Assert.ThrowsAny<Exception>(() => IncomeDocumentService.ThrowIfInvalid(sale));
+    }
 }

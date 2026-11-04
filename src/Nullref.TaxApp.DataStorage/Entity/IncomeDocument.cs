@@ -95,6 +95,28 @@ public class IncomeDocument : AuditableEntityBase
     [Precision(12, 2)]
     public decimal UnemploymentAmount { get; set; }
 
+    /// <summary>1099-B box 1d.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal Proceeds { get; set; }
+
+    /// <summary>1099-B box 1e.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal CostBasis { get; set; }
+
+    /// <summary>1099-B: held more than one year.</summary>
+    [Required]
+    public bool IsLongTerm { get; set; }
+
+    /// <summary>1099-B box 12: the basis was reported to the IRS. A sale where it is false stops the return.</summary>
+    [Required]
+    public bool BasisReportedToIrs { get; set; } = true;
+
+    /// <summary>A wash sale or any other adjustment to the sale. True stops the return.</summary>
+    [Required]
+    public bool HasAdjustments { get; set; }
+
     // Navigation properties
     public virtual TaxReturn TaxReturn { get; set; } = null!;
     public virtual Filer Filer { get; set; } = null!;

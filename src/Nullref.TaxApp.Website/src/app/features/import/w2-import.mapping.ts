@@ -114,6 +114,8 @@ export function toUpdateReturn(parsed: ParsedW2, filingStatus: FilingStatus): Up
     charitableCashGifts: 0,
     estimatedPayments: 0,
     studentLoanInterest: 0,
+    shortTermCapitalLossCarryover: 0,
+    longTermCapitalLossCarryover: 0,
     addressLine1: parsed.employee.addressLine1 ?? null,
     addressLine2: null,
     city: parsed.employee.city ?? null,

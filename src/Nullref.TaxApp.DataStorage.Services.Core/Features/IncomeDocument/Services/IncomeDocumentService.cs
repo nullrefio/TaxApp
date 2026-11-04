@@ -103,6 +103,7 @@ public class IncomeDocumentService : ReturnServiceBase, IIncomeDocumentService
         var socialSecurity = model.Kind == IncomeDocumentKindConstants.SocialSecurity;
         var retirement = model.Kind == IncomeDocumentKindConstants.Retirement;
         var unemployment = model.Kind == IncomeDocumentKindConstants.Unemployment;
+        var sale = model.Kind == IncomeDocumentKindConstants.Sale;
 
         document.TaxableInterest = interest ? model.TaxableInterest : 0m;
         document.TaxExemptInterest = interest ? model.TaxExemptInterest : 0m;
@@ -116,6 +117,11 @@ public class IncomeDocumentService : ReturnServiceBase, IIncomeDocumentService
         document.TaxableAmount = retirement ? model.TaxableAmount : 0m;
         document.DistributionCode = retirement ? model.DistributionCode : RetirementDistributionCodeConstants.Unknown;
         document.UnemploymentAmount = unemployment ? model.UnemploymentAmount : 0m;
+        document.Proceeds = sale ? model.Proceeds : 0m;
+        document.CostBasis = sale ? model.CostBasis : 0m;
+        document.IsLongTerm = sale && model.IsLongTerm;
+        document.BasisReportedToIrs = !sale || model.BasisReportedToIrs;
+        document.HasAdjustments = sale && model.HasAdjustments;
     }
 
     /// <summary>The gate rows for documents plus the sanity checks the wizard shows inline.</summary>
@@ -147,6 +153,10 @@ public class IncomeDocumentService : ReturnServiceBase, IIncomeDocumentService
                 break;
 
             case IncomeDocumentKindConstants.Unemployment:
+                break;
+
+            case IncomeDocumentKindConstants.Sale:
+                if (!model.BasisReportedToIrs || model.HasAdjustments) Stop(GateReasonConstants.CapitalGainsNeedForm8949);
                 break;
 
             default:

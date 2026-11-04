@@ -10,6 +10,8 @@ const zero = {
   netBenefits: 0,
   grossDistribution: 0,
   taxableAmount: 0,
+  basisReportedToIrs: true,
+  hasAdjustments: false,
 };
 
 describe('income document checks', () => {
@@ -42,5 +44,11 @@ describe('income document checks', () => {
     } as const;
     expect(summarize({ ...base, kind: 'Interest' } as IncomeDocument)).toContain('$12');
     expect(summarize({ ...base, kind: 'Retirement' } as IncomeDocument)).toContain('IRA');
+  });
+
+  it('stops sales whose basis was not reported or that are adjusted', () => {
+    expect(checkIncomeDocument('Sale', zero)).toEqual([]);
+    expect(checkIncomeDocument('Sale', { ...zero, basisReportedToIrs: false })).toHaveLength(1);
+    expect(checkIncomeDocument('Sale', { ...zero, hasAdjustments: true })).toHaveLength(1);
   });
 });

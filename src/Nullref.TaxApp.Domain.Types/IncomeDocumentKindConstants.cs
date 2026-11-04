@@ -24,4 +24,8 @@ public enum IncomeDocumentKindConstants
     [Display(Name = "Form 1099-G")]
     [Description("Unemployment compensation")]
     Unemployment = 5,
+
+    [Display(Name = "Form 1099-B")]
+    [Description("Sales of stock, funds and bonds with the basis reported to the IRS")]
+    Sale = 6,
 }

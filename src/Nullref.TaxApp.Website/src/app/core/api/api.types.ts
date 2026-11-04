@@ -199,7 +199,13 @@ export interface W2 extends W2Fields {
   w2Id: string;
 }
 
-export type IncomeDocumentKind = 'Interest' | 'Dividends' | 'SocialSecurity' | 'Retirement' | 'Unemployment';
+export type IncomeDocumentKind =
+  | 'Interest'
+  | 'Dividends'
+  | 'SocialSecurity'
+  | 'Retirement'
+  | 'Unemployment'
+  | 'Sale';
 export type RetirementDistributionCode =
   | 'Normal'
   | 'Rollover'
@@ -229,6 +235,11 @@ export interface IncomeDocumentFields {
   taxableAmount: number;
   distributionCode: RetirementDistributionCode;
   unemploymentAmount: number;
+  proceeds: number;
+  costBasis: number;
+  isLongTerm: boolean;
+  basisReportedToIrs: boolean;
+  hasAdjustments: boolean;
 }
 export interface IncomeDocument
   extends Omit<IncomeDocumentFields, 'section199ADividends' | 'foreignTaxPaid' | 'includesPriorYearLumpSum'> {
@@ -246,6 +257,8 @@ export interface TaxReturn extends TaxReturnSummary {
   charitableCashGifts: number;
   estimatedPayments: number;
   studentLoanInterest: number;
+  shortTermCapitalLossCarryover: number;
+  longTermCapitalLossCarryover: number;
   spouseYearOfDeath?: number | null;
   addressLine1?: string | null;
   addressLine2?: string | null;
@@ -263,6 +276,8 @@ export interface UpdateTaxReturn {
   charitableCashGifts: number;
   estimatedPayments: number;
   studentLoanInterest: number;
+  shortTermCapitalLossCarryover: number;
+  longTermCapitalLossCarryover: number;
   spouseYearOfDeath?: number | null;
   addressLine1?: string | null;
   addressLine2?: string | null;

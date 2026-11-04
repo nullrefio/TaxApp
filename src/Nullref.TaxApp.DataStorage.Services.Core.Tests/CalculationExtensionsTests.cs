@@ -103,6 +103,31 @@ public class CalculationExtensionsTests
     }
 
     [Fact]
+    public void ToEngineInput_maps_sales_and_capital_loss_carryovers()
+    {
+        var taxReturn = JointReturn();
+        taxReturn.ShortTermCapitalLossCarryover = 1200;
+        taxReturn.LongTermCapitalLossCarryover = 300;
+        var primary = taxReturn.FilerList.Single(f => f.Role == FilerRoleConstants.Primary);
+        taxReturn.IncomeDocumentList.Add(new DbEntity.IncomeDocument
+        {
+            FilerId = primary.Id, Kind = IncomeDocumentKindConstants.Sale, PayerName = "Broker",
+            Proceeds = 9000, CostBasis = 4000, IsLongTerm = true, FederalTaxWithheld = 50, BasisReportedToIrs = true,
+        });
+
+        var input = taxReturn.ToEngineInput();
+
+        var sale = Assert.Single(input.IncomeDocuments!.SalesOrNone);
+        Assert.Equal(FilerRoleConstants.Primary, sale.Role);
+        Assert.Equal(9000m, sale.Proceeds);
+        Assert.Equal(4000m, sale.CostBasis);
+        Assert.True(sale.IsLongTerm);
+        Assert.Equal(50m, sale.FederalTaxWithheld);
+        Assert.Equal(1200m, input.ShortTermCapitalLossCarryover);
+        Assert.Equal(300m, input.LongTermCapitalLossCarryover);
+    }
+
+    [Fact]
     public void Input_hash_is_stable_and_changes_with_the_inputs_or_the_rules_version()
     {
         var first = JointReturn().ToEngineInput().ComputeInputHash("TaxYear2026");

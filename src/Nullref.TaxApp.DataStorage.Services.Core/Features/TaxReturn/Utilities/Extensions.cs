@@ -27,6 +27,8 @@ public static class Extensions
             CharitableCashGifts = item.CharitableCashGifts,
             EstimatedPayments = item.EstimatedPayments,
             StudentLoanInterest = item.StudentLoanInterest,
+            ShortTermCapitalLossCarryover = item.ShortTermCapitalLossCarryover,
+            LongTermCapitalLossCarryover = item.LongTermCapitalLossCarryover,
             SpouseYearOfDeath = item.SpouseYearOfDeath,
             AddressLine1 = item.AddressLine1.EmptyIsNull(),
             AddressLine2 = item.AddressLine2,
@@ -117,6 +119,11 @@ public static class Extensions
             TaxableAmount = item.TaxableAmount,
             DistributionCode = item.DistributionCode,
             UnemploymentAmount = item.UnemploymentAmount,
+            Proceeds = item.Proceeds,
+            CostBasis = item.CostBasis,
+            IsLongTerm = item.IsLongTerm,
+            BasisReportedToIrs = item.BasisReportedToIrs,
+            HasAdjustments = item.HasAdjustments,
         };
 
     public static W2Model ToModel(this DbEntity.W2 item, FilerRoleConstants filerRole)

@@ -26,7 +26,9 @@ type MoneyField =
   | 'netBenefits'
   | 'grossDistribution'
   | 'taxableAmount'
-  | 'unemploymentAmount';
+  | 'unemploymentAmount'
+  | 'proceeds'
+  | 'costBasis';
 
 interface KindConfig {
   kind: IncomeDocumentKind;
@@ -91,6 +93,17 @@ const kinds: KindConfig[] = [
     help: 'Box 2 state or local refunds are not entered here. They are not taxable if you took the standard deduction last year.',
     fields: [
       { name: 'unemploymentAmount', label: 'Box 1 Unemployment compensation' },
+      { name: 'federalTaxWithheld', label: 'Box 4 Federal income tax withheld' },
+    ],
+  },
+  {
+    kind: 'Sale',
+    title: 'Stock and fund sales',
+    form: 'Form 1099-B',
+    help: 'Enter one line per sale, or add up sales that are all short-term or all long-term. Only sales where the broker reported your cost (box 12 checked) and nothing was adjusted can be filed here.',
+    fields: [
+      { name: 'proceeds', label: 'Box 1d Proceeds' },
+      { name: 'costBasis', label: 'Box 1e Cost or other basis' },
       { name: 'federalTaxWithheld', label: 'Box 4 Federal income tax withheld' },
     ],
   },
@@ -180,6 +193,26 @@ const codes: { value: RetirementDistributionCode; label: string }[] = [
                   </div>
                 }
               </div>
+              @if (config.kind === 'Sale') {
+                <div class="field">
+                  <label
+                    ><input type="checkbox" role="switch" formControlName="isLongTerm" /> Held more than one
+                    year (long-term)</label
+                  >
+                </div>
+                <div class="field">
+                  <label
+                    ><input type="checkbox" role="switch" formControlName="basisReportedToIrs" /> The cost
+                    (basis) was reported to the IRS (box 12 is checked)</label
+                  >
+                </div>
+                <div class="field">
+                  <label
+                    ><input type="checkbox" role="switch" formControlName="hasAdjustments" /> There is a wash
+                    sale (box 1g) or another adjustment</label
+                  >
+                </div>
+              }
               @if (config.kind === 'SocialSecurity') {
                 <div class="field">
                   <label
@@ -253,6 +286,11 @@ export class IncomeStep {
     taxableAmount: this.amount(),
     distributionCode: ['Normal' as RetirementDistributionCode],
     unemploymentAmount: this.amount(),
+    proceeds: this.amount(),
+    costBasis: this.amount(),
+    isLongTerm: false,
+    basisReportedToIrs: true,
+    hasAdjustments: false,
   });
 
   /** Re-evaluated after every form change through the form's own value. */
@@ -276,7 +314,7 @@ export class IncomeStep {
 
   protected startNew(kind: IncomeDocumentKind): void {
     this.form.reset();
-    this.form.patchValue({ filerRole: 'Primary', distributionCode: 'Normal' });
+    this.form.patchValue({ filerRole: 'Primary', distributionCode: 'Normal', basisReportedToIrs: true });
     this.editingId.set(null);
     this.editingKind.set(kind);
   }

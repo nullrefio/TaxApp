@@ -93,6 +93,8 @@ public class TaxReturnService : ReturnServiceBase, ITaxReturnService
         entity.CharitableCashGifts = model.CharitableCashGifts;
         entity.EstimatedPayments = model.EstimatedPayments;
         entity.StudentLoanInterest = model.StudentLoanInterest;
+        entity.ShortTermCapitalLossCarryover = model.ShortTermCapitalLossCarryover;
+        entity.LongTermCapitalLossCarryover = model.LongTermCapitalLossCarryover;
         entity.AddressLine1 = model.AddressLine1 ?? string.Empty;
         entity.AddressLine2 = model.AddressLine2.EmptyIsNull();
         entity.City = model.City ?? string.Empty;

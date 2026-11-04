@@ -17,6 +17,8 @@ const taxReturn = {
   charitableCashGifts: 0,
   estimatedPayments: 0,
   studentLoanInterest: 0,
+  shortTermCapitalLossCarryover: 0,
+  longTermCapitalLossCarryover: 0,
   state: 'Unknown',
 } as unknown as TaxReturn;
 const calc = (over: Partial<Calculation>): Calculation => ({

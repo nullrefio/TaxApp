@@ -33,6 +33,18 @@ import { formatDollars } from '@shared/utilities/money';
             underpayment penalty (Form 2210); the IRS can calculate it and send a bill.</span
           >
         </div>
+        <div class="field">
+          <label for="stCarry">Short-term capital loss carried over from last year</label>
+          <input id="stCarry" type="number" min="0" step="1" formControlName="shortCarry" />
+          <span class="hint"
+            >From last year's Capital Loss Carryover Worksheet. Leave at 0 if you had none. Enter it as a
+            positive number.</span
+          >
+        </div>
+        <div class="field">
+          <label for="ltCarry">Long-term capital loss carried over from last year</label>
+          <input id="ltCarry" type="number" min="0" step="1" formControlName="longCarry" />
+        </div>
       </form>
       @if (hasTips()) {
         <div class="banner">
@@ -68,6 +80,14 @@ export class ExtrasStep {
       this.store.taxReturn()?.estimatedPayments ?? 0,
       [Validators.required, Validators.min(0), Validators.max(100_000_000)],
     ],
+    shortCarry: [
+      this.store.taxReturn()?.shortTermCapitalLossCarryover ?? 0,
+      [Validators.required, Validators.min(0), Validators.max(100_000_000)],
+    ],
+    longCarry: [
+      this.store.taxReturn()?.longTermCapitalLossCarryover ?? 0,
+      [Validators.required, Validators.min(0), Validators.max(100_000_000)],
+    ],
   });
 
   protected readonly cap = computed(() => {
@@ -88,7 +108,12 @@ export class ExtrasStep {
   protected readonly hasOvertime = computed(() => this.codes().includes('TT'));
 
   protected async next(): Promise<void> {
-    if (await this.store.saveExtras(this.form.controls.gifts.value, this.form.controls.estimated.value))
+    if (await this.store.saveExtras(
+        this.form.controls.gifts.value,
+        this.form.controls.estimated.value,
+        this.form.controls.shortCarry.value,
+        this.form.controls.longCarry.value,
+      ))
       await this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'review']);
   }
 }

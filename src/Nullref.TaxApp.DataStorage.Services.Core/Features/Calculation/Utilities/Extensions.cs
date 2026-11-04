@@ -46,7 +46,9 @@ public static class Extensions
             item.ToIncomeDocuments(rolesById),
             item.FilerList.Where(f => f.TraditionalIraContribution > 0m || f.RothIraContribution > 0m || f.RetirementDistributionsTestingPeriod > 0m).OrderBy(f => f.Role)
                 .Select(f => new RetirementSavingInput(f.Role, f.TraditionalIraContribution, f.RothIraContribution, f.RetirementDistributionsTestingPeriod)).ToList(),
-            item.StudentLoanInterest);
+            item.StudentLoanInterest,
+            item.ShortTermCapitalLossCarryover,
+            item.LongTermCapitalLossCarryover);
     }
 
     private static EducationInput? ToEducation(decimal expenses, decimal assistance, bool claimsAotc)
@@ -68,7 +70,9 @@ public static class Extensions
                 .Select(d => new RetirementDistributionInput(rolesById[d.FilerId], d.IsIra, d.GrossDistribution, d.TaxableAmount, d.FederalTaxWithheld, d.DistributionCode)).ToList(),
             Of(IncomeDocumentKindConstants.Unemployment)
                 .Select(d => new UnemploymentInput(rolesById[d.FilerId], d.UnemploymentAmount, d.FederalTaxWithheld)).ToList(),
-            item.EligibilityAnswers.HasForeignAccountOrTrust);
+            item.EligibilityAnswers.HasForeignAccountOrTrust,
+            Of(IncomeDocumentKindConstants.Sale)
+                .Select(d => new SaleInput(rolesById[d.FilerId], d.Proceeds, d.CostBasis, d.IsLongTerm, d.FederalTaxWithheld, d.BasisReportedToIrs, d.HasAdjustments)).ToList());
     }
 
     /// <summary>A SHA-256 over the engine input and the rules version; a different value means the saved calculation is stale.</summary>
