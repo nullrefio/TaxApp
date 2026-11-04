@@ -77,6 +77,9 @@ public class DependentService : ReturnServiceBase, IDependentService
         dependent.Relationship = model.Relationship;
         dependent.MonthsLivedWithFiler = model.MonthsLivedWithFiler;
         dependent.HasWorkValidSsn = model.HasWorkValidSsn;
+        dependent.IsFullTimeStudent = model.IsFullTimeStudent;
+        dependent.IsPermanentlyDisabled = model.IsPermanentlyDisabled;
+        dependent.CouldBeClaimedByOther = model.CouldBeClaimedByOther;
 
         if (!string.IsNullOrEmpty(model.Ssn))
         {

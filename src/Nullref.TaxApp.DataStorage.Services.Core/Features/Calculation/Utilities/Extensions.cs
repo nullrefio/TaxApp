@@ -20,16 +20,18 @@ public static class Extensions
             item.FilingStatus,
             item.FilerList.OrderBy(f => f.Role)
                 .Select(f => new FilerInput(f.Role, f.DateOfBirth.AsDateOnly(), f.IsBlind,
-                    f.CanBeClaimedAsDependent, f.IsEligibleEducator, f.EducatorExpenses)).ToList(),
+                    f.CanBeClaimedAsDependent, f.IsEligibleEducator, f.EducatorExpenses, f.IsFullTimeStudent, f.HasWorkValidSsn)).ToList(),
             item.DependentList.OrderBy(d => d.DateOfBirth).ThenBy(d => d.FirstName)
-                .Select(d => new DependentInput(d.DateOfBirth.AsDateOnly(), d.Relationship, d.MonthsLivedWithFiler, d.HasWorkValidSsn)).ToList(),
+                .Select(d => new DependentInput(d.DateOfBirth.AsDateOnly(), d.Relationship, d.MonthsLivedWithFiler, d.HasWorkValidSsn,
+                    d.IsFullTimeStudent, d.IsPermanentlyDisabled, d.CouldBeClaimedByOther)).ToList(),
             item.W2List.OrderBy(w => rolesById[w.FilerId])
                 .Select(w => new W2Input(
                     rolesById[w.FilerId],
                     w.Box1Wages, w.Box2FederalTaxWithheld, w.Box4SocialSecurityTaxWithheld, w.Box5MedicareWages, w.Box6MedicareTaxWithheld,
                     w.Box7SocialSecurityTips, w.Box8AllocatedTips, w.Box10DependentCareBenefits,
                     w.IsStatutoryEmployee, w.Box14bOccupationCode,
-                    w.W2Box12EntryList.OrderBy(e => e.Code).Select(e => new Box12Input(e.Code, e.Amount)).ToList())).ToList(),
+                    w.W2Box12EntryList.OrderBy(e => e.Code).Select(e => new Box12Input(e.Code, e.Amount)).ToList(),
+                    w.IsRetirementPlan)).ToList(),
             item.CharitableCashGifts,
             item.EstimatedPayments,
             item.SpouseYearOfDeath,
@@ -39,7 +41,10 @@ public static class Extensions
                     f.HsaMonthlyCoverage.Select(c => (HsaCoverageConstants)(c - '0')).ToList(),
                     f.HsaPersonalContributions, f.HsaDistributions, f.HsaQualifiedExpensesPaid,
                     f.HsaFamilyLimitShare, f.HsaIsDisabled)).ToList(),
-            item.ToIncomeDocuments(rolesById));
+            item.ToIncomeDocuments(rolesById),
+            item.FilerList.Where(f => f.TraditionalIraContribution > 0m || f.RothIraContribution > 0m || f.RetirementDistributionsTestingPeriod > 0m).OrderBy(f => f.Role)
+                .Select(f => new RetirementSavingInput(f.Role, f.TraditionalIraContribution, f.RothIraContribution, f.RetirementDistributionsTestingPeriod)).ToList(),
+            item.StudentLoanInterest);
     }
 
     private static IncomeDocumentsInput ToIncomeDocuments(this DbEntity.TaxReturn item, Dictionary<Guid, FilerRoleConstants> rolesById)

@@ -49,6 +49,36 @@ public class CalculationExtensionsTests
     }
 
     [Fact]
+    public void ToEngineInput_maps_retirement_savings_student_loan_and_credit_flags()
+    {
+        var taxReturn = JointReturn();
+        taxReturn.StudentLoanInterest = 1800;
+        var primary = taxReturn.FilerList.Single(f => f.Role == FilerRoleConstants.Primary);
+        primary.TraditionalIraContribution = 4000;
+        primary.RetirementDistributionsTestingPeriod = 250;
+        primary.IsFullTimeStudent = true;
+        taxReturn.W2List.Single(w => w.FilerId == primary.Id).IsRetirementPlan = true;
+        var kid = taxReturn.DependentList.Single();
+        kid.IsPermanentlyDisabled = true;
+        kid.CouldBeClaimedByOther = true;
+
+        var input = taxReturn.ToEngineInput();
+
+        var saving = Assert.Single(input.RetirementSavings!);
+        Assert.Equal(FilerRoleConstants.Primary, saving.Role);
+        Assert.Equal(4000m, saving.TraditionalIraContribution);
+        Assert.Equal(0m, saving.RothIraContribution);
+        Assert.Equal(250m, saving.TestingPeriodDistributions);
+        Assert.Equal(1800m, input.StudentLoanInterest);
+        Assert.True(input.Filers[0].IsFullTimeStudent);
+        Assert.True(input.Filers[0].HasWorkValidSsn);
+        Assert.True(input.W2s[0].IsRetirementPlan);
+        Assert.False(input.W2s[1].IsRetirementPlan);
+        Assert.True(input.Dependents[0].IsPermanentlyDisabled);
+        Assert.True(input.Dependents[0].CouldBeClaimedByOther);
+    }
+
+    [Fact]
     public void Input_hash_is_stable_and_changes_with_the_inputs_or_the_rules_version()
     {
         var first = JointReturn().ToEngineInput().ComputeInputHash("TaxYear2026");

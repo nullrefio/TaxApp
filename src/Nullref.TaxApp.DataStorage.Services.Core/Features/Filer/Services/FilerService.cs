@@ -63,6 +63,11 @@ public class FilerService : ReturnServiceBase, IFilerService
             filer.IsEligibleEducator = item.IsEligibleEducator;
             filer.EducatorExpenses = item.IsEligibleEducator ? item.EducatorExpenses : 0m;
             filer.Occupation = item.Occupation.EmptyIsNull();
+            filer.IsFullTimeStudent = item.IsFullTimeStudent;
+            filer.HasWorkValidSsn = item.HasWorkValidSsn;
+            filer.TraditionalIraContribution = item.TraditionalIraContribution;
+            filer.RothIraContribution = item.RothIraContribution;
+            filer.RetirementDistributionsTestingPeriod = item.RetirementDistributionsTestingPeriod;
 
             filer.HasHsa = item.Hsa is not null;
             filer.HsaMonthlyCoverage = item.Hsa is null ? string.Empty : new string(item.Hsa.MonthlyCoverage.Select(c => (char)('0' + (int)c)).ToArray());

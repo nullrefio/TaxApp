@@ -55,6 +55,28 @@ public class Filer : AuditableEntityBase
     [Precision(12, 2)]
     public decimal EducatorExpenses { get; set; }
 
+    /// <summary>A full-time student for part of five months of the year; students cannot take the Saver's Credit.</summary>
+    [Required]
+    public bool IsFullTimeStudent { get; set; }
+
+    /// <summary>The Social Security number is valid for work. The Earned Income Credit needs it for every filer.</summary>
+    [Required]
+    public bool HasWorkValidSsn { get; set; } = true;
+
+    /// <summary>Contributions for the tax year to a traditional IRA, including those made by the filing deadline.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal TraditionalIraContribution { get; set; }
+
+    [Required]
+    [Precision(12, 2)]
+    public decimal RothIraContribution { get; set; }
+
+    /// <summary>Retirement distributions taken in the Saver's Credit testing period; they reduce the contributions that count.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal RetirementDistributionsTestingPeriod { get; set; }
+
     /// <summary>The person has a health savings account (Form 8889). The Hsa* columns below mean nothing when false.</summary>
     [Required]
     public bool HasHsa { get; set; }

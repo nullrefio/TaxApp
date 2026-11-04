@@ -26,6 +26,7 @@ public static class Extensions
             Eligibility = item.EligibilityAnswers.ToModel(),
             CharitableCashGifts = item.CharitableCashGifts,
             EstimatedPayments = item.EstimatedPayments,
+            StudentLoanInterest = item.StudentLoanInterest,
             SpouseYearOfDeath = item.SpouseYearOfDeath,
             AddressLine1 = item.AddressLine1.EmptyIsNull(),
             AddressLine2 = item.AddressLine2,
@@ -53,6 +54,11 @@ public static class Extensions
             CanBeClaimedAsDependent = item.CanBeClaimedAsDependent,
             IsEligibleEducator = item.IsEligibleEducator,
             EducatorExpenses = item.EducatorExpenses,
+            IsFullTimeStudent = item.IsFullTimeStudent,
+            HasWorkValidSsn = item.HasWorkValidSsn,
+            TraditionalIraContribution = item.TraditionalIraContribution,
+            RothIraContribution = item.RothIraContribution,
+            RetirementDistributionsTestingPeriod = item.RetirementDistributionsTestingPeriod,
             Occupation = item.Occupation,
             Hsa = item.HasHsa
                 ? new HsaModel
@@ -78,6 +84,9 @@ public static class Extensions
             Relationship = item.Relationship,
             MonthsLivedWithFiler = item.MonthsLivedWithFiler,
             HasWorkValidSsn = item.HasWorkValidSsn,
+            IsFullTimeStudent = item.IsFullTimeStudent,
+            IsPermanentlyDisabled = item.IsPermanentlyDisabled,
+            CouldBeClaimedByOther = item.CouldBeClaimedByOther,
             SsnLast4 = item.SsnLast4,
         };
 

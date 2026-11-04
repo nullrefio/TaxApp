@@ -44,6 +44,18 @@ public class Dependent : AuditableEntityBase
     [Required]
     public bool HasWorkValidSsn { get; set; }
 
+    /// <summary>A full-time student for five months or more; counts as an Earned Income Credit child up to age 23.</summary>
+    [Required]
+    public bool IsFullTimeStudent { get; set; }
+
+    /// <summary>Permanently and totally disabled; counts as an Earned Income Credit child at any age.</summary>
+    [Required]
+    public bool IsPermanentlyDisabled { get; set; }
+
+    /// <summary>Someone else could also claim this child (for example a parent living in the same home). The tie-breaker rules are not supported.</summary>
+    [Required]
+    public bool CouldBeClaimedByOther { get; set; }
+
     [MaxLength(MaxLengthValues.SsnEncrypted)]
     public string? SsnEncrypted { get; set; }
 

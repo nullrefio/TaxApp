@@ -30,6 +30,10 @@ public class UpdateTaxReturnModel : AbstractValidatableModel, IModel
     [Range(0, 100_000_000)]
     public decimal EstimatedPayments { get; set; }
 
+    [Required]
+    [Range(0, 100_000_000)]
+    public decimal StudentLoanInterest { get; set; }
+
     /// <summary>Required with the qualifying surviving spouse status: the year the spouse died.</summary>
     [Range(2000, 2100)]
     public int? SpouseYearOfDeath { get; set; }
@@ -94,6 +98,9 @@ public class TaxReturnModel : TaxReturnListModel
 
     [Required]
     public decimal EstimatedPayments { get; internal set; }
+
+    [Required]
+    public decimal StudentLoanInterest { get; internal set; }
 
     public int? SpouseYearOfDeath { get; internal set; }
 
@@ -191,6 +198,12 @@ public class FilerModel : AbstractValidatableModel, IModel
     [Required]
     public decimal EducatorExpenses { get; internal set; }
 
+    [Required] public bool IsFullTimeStudent { get; internal set; }
+    [Required] public bool HasWorkValidSsn { get; internal set; }
+    [Required] public decimal TraditionalIraContribution { get; internal set; }
+    [Required] public decimal RothIraContribution { get; internal set; }
+    [Required] public decimal RetirementDistributionsTestingPeriod { get; internal set; }
+
     public string? Occupation { get; internal set; }
 
     /// <summary>Null when the person has no HSA.</summary>
@@ -262,6 +275,20 @@ public class FilerWriteModel : AbstractValidatableModel, IModel
     [Range(0, 100_000_000)]
     public decimal EducatorExpenses { get; set; }
 
+    public bool IsFullTimeStudent { get; set; }
+
+    /// <summary>Defaults to true so a client that does not know the field keeps the old behavior.</summary>
+    public bool HasWorkValidSsn { get; set; } = true;
+
+    [Range(0, 100_000_000)]
+    public decimal TraditionalIraContribution { get; set; }
+
+    [Range(0, 100_000_000)]
+    public decimal RothIraContribution { get; set; }
+
+    [Range(0, 100_000_000)]
+    public decimal RetirementDistributionsTestingPeriod { get; set; }
+
     [MaxLength(DbEntity.Filer.MaxLengthValues.Occupation)]
     [AutoTrim]
     public string? Occupation { get; set; }
@@ -305,6 +332,10 @@ public class DependentModel : AbstractValidatableModel, IModel
     [Required]
     public bool HasWorkValidSsn { get; internal set; }
 
+    [Required] public bool IsFullTimeStudent { get; internal set; }
+    [Required] public bool IsPermanentlyDisabled { get; internal set; }
+    [Required] public bool CouldBeClaimedByOther { get; internal set; }
+
     public string? SsnLast4 { get; internal set; }
 }
 
@@ -333,6 +364,10 @@ public class DependentWriteModel : AbstractValidatableModel, IModel
 
     [Required]
     public bool HasWorkValidSsn { get; set; }
+
+    public bool IsFullTimeStudent { get; set; }
+    public bool IsPermanentlyDisabled { get; set; }
+    public bool CouldBeClaimedByOther { get; set; }
 
     [RegularExpression(@"^(\d{9}|\d{3}-\d{2}-\d{4})$", ErrorMessage = "An SSN is 9 digits.")]
     public string? Ssn { get; set; }

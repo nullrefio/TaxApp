@@ -52,6 +52,11 @@ public class TaxReturn : AuditableEntityBase
     [Precision(12, 2)]
     public decimal EstimatedPayments { get; set; }
 
+    /// <summary>Student loan interest paid in the year (Form 1098-E); the engine caps and phases out the deduction.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal StudentLoanInterest { get; set; }
+
     /// <summary>Year the spouse died; set only for a qualifying surviving spouse, who must have lost a spouse in one of the two previous years.</summary>
     public int? SpouseYearOfDeath { get; set; }
 
