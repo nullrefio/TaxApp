@@ -21,6 +21,7 @@ const base = (over: Partial<TaxReturn> = {}): TaxReturn => ({
     hasEstimatedPaymentsOrAppliedRefund: false,
   },
   charitableCashGifts: 0,
+  estimatedPayments: 0,
   state: 'Unknown',
   hasDirectDeposit: false,
   filers: [],
@@ -36,6 +37,9 @@ const filer = {
   lastName: 'B',
   dateOfBirth: '1990-01-01',
   isBlind: false,
+  canBeClaimedAsDependent: false,
+  isEligibleEducator: false,
+  educatorExpenses: 0,
 };
 
 describe('wizard steps', () => {

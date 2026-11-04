@@ -89,6 +89,9 @@ export function toFilerWrite(parsed: ParsedW2, role: FilerRole, dateOfBirth: str
     lastName: parsed.employee.lastName,
     dateOfBirth,
     isBlind: false,
+    canBeClaimedAsDependent: false,
+    isEligibleEducator: false,
+    educatorExpenses: 0,
     occupation: null,
     // The SSN stays null when the W-2 masks it; the print step asks for it then.
     ssn: parsed.employee.ssn ?? null,
@@ -101,6 +104,7 @@ export function toUpdateReturn(parsed: ParsedW2, filingStatus: FilingStatus): Up
   return {
     filingStatus,
     charitableCashGifts: 0,
+    estimatedPayments: 0,
     addressLine1: parsed.employee.addressLine1 ?? null,
     addressLine2: null,
     city: parsed.employee.city ?? null,

@@ -25,10 +25,6 @@ const groups: { title: string; checks: Check[] }[] = [
     title: 'Household situations',
     checks: [
       {
-        key: 'canBeClaimedAsDependent',
-        label: 'Someone else can claim me (or my spouse) as a dependent.',
-      },
-      {
         key: 'isMarriedFilingSeparatelyOrSurvivingSpouse',
         label: 'I am married and filing separately, or I am a qualifying surviving spouse.',
       },
@@ -47,7 +43,7 @@ const groups: { title: string; checks: Check[] }[] = [
     checks: [
       {
         key: 'hasAdjustmentsToIncome',
-        label: 'I want to claim an HSA, IRA, student loan interest or educator expense adjustment.',
+        label: 'I want to claim an HSA, IRA or student loan interest adjustment.',
       },
       { key: 'hasDependentCareCosts', label: 'I paid child or dependent care costs.' },
       { key: 'hasEducationCredit', label: 'I want to claim an education credit.' },
@@ -55,10 +51,6 @@ const groups: { title: string; checks: Check[] }[] = [
       {
         key: 'hasNewVehicleLoanInterest',
         label: 'I paid interest on a new-vehicle loan I want to deduct.',
-      },
-      {
-        key: 'hasEstimatedPaymentsOrAppliedRefund',
-        label: 'I made estimated tax payments or applied last year’s refund to this year.',
       },
     ],
   },

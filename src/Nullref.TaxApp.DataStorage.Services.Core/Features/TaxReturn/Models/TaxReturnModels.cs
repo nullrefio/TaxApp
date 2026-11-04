@@ -26,6 +26,10 @@ public class UpdateTaxReturnModel : AbstractValidatableModel, IModel
     [Range(0, 100_000_000)]
     public decimal CharitableCashGifts { get; set; }
 
+    [Required]
+    [Range(0, 100_000_000)]
+    public decimal EstimatedPayments { get; set; }
+
     [MaxLength(DbEntity.TaxReturn.MaxLengthValues.AddressLine1)]
     [AutoTrim]
     public string? AddressLine1 { get; set; }
@@ -83,6 +87,9 @@ public class TaxReturnModel : TaxReturnListModel
 
     [Required]
     public decimal CharitableCashGifts { get; internal set; }
+
+    [Required]
+    public decimal EstimatedPayments { get; internal set; }
 
     public string? AddressLine1 { get; internal set; }
     public string? AddressLine2 { get; internal set; }
@@ -165,6 +172,15 @@ public class FilerModel : AbstractValidatableModel, IModel
     [Required]
     public bool IsBlind { get; internal set; }
 
+    [Required]
+    public bool CanBeClaimedAsDependent { get; internal set; }
+
+    [Required]
+    public bool IsEligibleEducator { get; internal set; }
+
+    [Required]
+    public decimal EducatorExpenses { get; internal set; }
+
     public string? Occupation { get; internal set; }
 
     /// <summary>The only part of the SSN that ever leaves the server.</summary>
@@ -193,6 +209,14 @@ public class FilerWriteModel : AbstractValidatableModel, IModel
 
     [Required]
     public bool IsBlind { get; set; }
+
+    /// <summary>Someone else can claim this person. Only allowed when filing as single.</summary>
+    public bool CanBeClaimedAsDependent { get; set; }
+
+    public bool IsEligibleEducator { get; set; }
+
+    [Range(0, 100_000_000)]
+    public decimal EducatorExpenses { get; set; }
 
     [MaxLength(DbEntity.Filer.MaxLengthValues.Occupation)]
     [AutoTrim]

@@ -41,6 +41,19 @@ public class Filer : AuditableEntityBase
     [Required]
     public bool IsBlind { get; set; }
 
+    /// <summary>Someone else can claim this person as a dependent. Gets the dependent standard deduction; single returns only.</summary>
+    [Required]
+    public bool CanBeClaimedAsDependent { get; set; }
+
+    /// <summary>A K-12 teacher, instructor, counselor, principal or aide for at least 900 hours; can deduct classroom expenses.</summary>
+    [Required]
+    public bool IsEligibleEducator { get; set; }
+
+    /// <summary>Unreimbursed classroom expenses; the engine caps the deduction.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal EducatorExpenses { get; set; }
+
     /// <summary>Null until the print step asks for it.</summary>
     [MaxLength(MaxLengthValues.SsnEncrypted)]
     public string? SsnEncrypted { get; set; }

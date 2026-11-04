@@ -31,7 +31,7 @@ public enum GateReasonConstants
     [Description("Form 1095-A needs Form 8962")]
     MarketplaceInsurance = 6,
 
-    [Display(Name = "HSA, IRA, student loan interest or educator expenses")]
+    [Display(Name = "HSA, IRA or student loan interest")]
     [Description("Needs Schedule 1 Part II or Form 8889")]
     AdjustmentsToIncome = 7,
 

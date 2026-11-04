@@ -19,7 +19,8 @@ public static class Extensions
             item.TaxYear,
             item.FilingStatus,
             item.FilerList.OrderBy(f => f.Role)
-                .Select(f => new FilerInput(f.Role, f.DateOfBirth.AsDateOnly(), f.IsBlind)).ToList(),
+                .Select(f => new FilerInput(f.Role, f.DateOfBirth.AsDateOnly(), f.IsBlind,
+                    f.CanBeClaimedAsDependent, f.IsEligibleEducator, f.EducatorExpenses)).ToList(),
             item.DependentList.OrderBy(d => d.DateOfBirth).ThenBy(d => d.FirstName)
                 .Select(d => new DependentInput(d.DateOfBirth.AsDateOnly(), d.Relationship, d.MonthsLivedWithFiler, d.HasWorkValidSsn)).ToList(),
             item.W2List.OrderBy(w => rolesById[w.FilerId])
@@ -29,7 +30,8 @@ public static class Extensions
                     w.Box7SocialSecurityTips, w.Box8AllocatedTips, w.Box10DependentCareBenefits,
                     w.IsStatutoryEmployee, w.Box14bOccupationCode,
                     w.W2Box12EntryList.OrderBy(e => e.Code).Select(e => new Box12Input(e.Code, e.Amount)).ToList())).ToList(),
-            item.CharitableCashGifts);
+            item.CharitableCashGifts,
+            item.EstimatedPayments);
     }
 
     /// <summary>A SHA-256 over the engine input and the rules version; a different value means the saved calculation is stale.</summary>

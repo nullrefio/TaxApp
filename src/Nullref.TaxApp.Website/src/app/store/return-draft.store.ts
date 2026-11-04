@@ -139,14 +139,14 @@ export class ReturnDraftStore {
     });
   }
 
-  async saveExtras(charitableCashGifts: number): Promise<boolean> {
+  async saveExtras(charitableCashGifts: number, estimatedPayments = 0): Promise<boolean> {
     const current = this.requireReturn();
     return this.run(async () => {
       this.taxReturn.set(
         await firstValueFrom(
           this.api.updateTaxReturn(
             current.taxReturnId,
-            this.toUpdate(current, { charitableCashGifts }),
+            this.toUpdate(current, { charitableCashGifts, estimatedPayments }),
           ),
         ),
       );
@@ -190,6 +190,9 @@ export class ReturnDraftStore {
         lastName: f.lastName,
         dateOfBirth: f.dateOfBirth,
         isBlind: f.isBlind,
+        canBeClaimedAsDependent: f.canBeClaimedAsDependent,
+        isEligibleEducator: f.isEligibleEducator,
+        educatorExpenses: f.educatorExpenses,
         occupation: f.occupation ?? null,
         ssn: filerSsns[f.filerId] || null,
       }));
@@ -242,6 +245,7 @@ export class ReturnDraftStore {
     return {
       filingStatus: current.filingStatus,
       charitableCashGifts: current.charitableCashGifts,
+      estimatedPayments: current.estimatedPayments,
       addressLine1: current.addressLine1 ?? null,
       addressLine2: current.addressLine2 ?? null,
       city: current.city ?? null,

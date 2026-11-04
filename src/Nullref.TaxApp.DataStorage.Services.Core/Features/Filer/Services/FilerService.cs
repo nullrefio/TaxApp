@@ -38,6 +38,9 @@ public class FilerService : ReturnServiceBase, IFilerService
                 ? "A joint return needs a primary filer and a spouse."
                 : "This filing status needs one filer.");
 
+        if (entity.FilingStatus != FilingStatusConstants.Single && model.Filers.Any(f => f.CanBeClaimedAsDependent))
+            ModelErrorCollection.ThrowError("Someone who can be claimed as a dependent can only file as single here. Other filing statuses need a different return.");
+
         foreach (var item in model.Filers)
         {
             var filer = entity.FilerList.FirstOrDefault(f => f.Role == item.Role);
@@ -52,6 +55,9 @@ public class FilerService : ReturnServiceBase, IFilerService
             filer.LastName = item.LastName;
             filer.DateOfBirth = item.DateOfBirth.AsUtcDate();
             filer.IsBlind = item.IsBlind;
+            filer.CanBeClaimedAsDependent = item.CanBeClaimedAsDependent;
+            filer.IsEligibleEducator = item.IsEligibleEducator;
+            filer.EducatorExpenses = item.IsEligibleEducator ? item.EducatorExpenses : 0m;
             filer.Occupation = item.Occupation.EmptyIsNull();
 
             if (!string.IsNullOrEmpty(item.Ssn))

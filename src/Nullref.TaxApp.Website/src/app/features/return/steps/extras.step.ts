@@ -24,6 +24,15 @@ import { formatDollars } from '@shared/utilities/money';
             <span class="hint">Only the first {{ money(cap()) }} will be deducted.</span>
           }
         </div>
+        <div class="field">
+          <label for="estimated">Estimated tax payments and last year's refund applied to {{ store.taxReturn()?.taxYear }}</label>
+          <input id="estimated" type="number" min="0" step="1" formControlName="estimated" />
+          <span class="hint"
+            >Add up quarterly payments to the IRS and any overpayment from last year you asked to apply
+            to this year. Leave at 0 if there were none. This wizard does not work out the
+            underpayment penalty (Form 2210); the IRS can calculate it and send a bill.</span
+          >
+        </div>
       </form>
       @if (hasTips()) {
         <div class="banner">
@@ -55,6 +64,10 @@ export class ExtrasStep {
       this.store.taxReturn()?.charitableCashGifts ?? 0,
       [Validators.required, Validators.min(0), Validators.max(100_000_000)],
     ],
+    estimated: [
+      this.store.taxReturn()?.estimatedPayments ?? 0,
+      [Validators.required, Validators.min(0), Validators.max(100_000_000)],
+    ],
   });
 
   protected readonly cap = computed(() => {
@@ -75,7 +88,7 @@ export class ExtrasStep {
   protected readonly hasOvertime = computed(() => this.codes().includes('TT'));
 
   protected async next(): Promise<void> {
-    if (await this.store.saveExtras(this.form.controls.gifts.value))
+    if (await this.store.saveExtras(this.form.controls.gifts.value, this.form.controls.estimated.value))
       await this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'review']);
   }
 }

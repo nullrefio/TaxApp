@@ -86,6 +86,9 @@ export interface Filer {
   lastName: string;
   dateOfBirth: string;
   isBlind: boolean;
+  canBeClaimedAsDependent: boolean;
+  isEligibleEducator: boolean;
+  educatorExpenses: number;
   occupation?: string | null;
   ssnLast4?: string | null;
 }
@@ -95,6 +98,9 @@ export interface FilerWrite {
   lastName: string;
   dateOfBirth: string;
   isBlind: boolean;
+  canBeClaimedAsDependent: boolean;
+  isEligibleEducator: boolean;
+  educatorExpenses: number;
   occupation?: string | null;
   ssn?: string | null;
 }
@@ -153,6 +159,7 @@ export interface TaxReturnSummary {
 export interface TaxReturn extends TaxReturnSummary {
   eligibility: EligibilityAnswers;
   charitableCashGifts: number;
+  estimatedPayments: number;
   addressLine1?: string | null;
   addressLine2?: string | null;
   city?: string | null;
@@ -166,6 +173,7 @@ export interface TaxReturn extends TaxReturnSummary {
 export interface UpdateTaxReturn {
   filingStatus: FilingStatus;
   charitableCashGifts: number;
+  estimatedPayments: number;
   addressLine1?: string | null;
   addressLine2?: string | null;
   city?: string | null;

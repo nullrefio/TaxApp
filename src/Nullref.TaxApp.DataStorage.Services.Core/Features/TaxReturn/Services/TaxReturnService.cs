@@ -86,6 +86,7 @@ public class TaxReturnService : ReturnServiceBase, ITaxReturnService
 
         entity.FilingStatus = model.FilingStatus;
         entity.CharitableCashGifts = model.CharitableCashGifts;
+        entity.EstimatedPayments = model.EstimatedPayments;
         entity.AddressLine1 = model.AddressLine1 ?? string.Empty;
         entity.AddressLine2 = model.AddressLine2.EmptyIsNull();
         entity.City = model.City ?? string.Empty;

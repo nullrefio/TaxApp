@@ -93,6 +93,9 @@ describe('w2 import mapping', () => {
       dateOfBirth: '1985-06-01',
       ssn: '971114452',
       isBlind: false,
+      canBeClaimedAsDependent: false,
+      isEligibleEducator: false,
+      educatorExpenses: 0,
     });
     const masked = parsed({ employee: { firstName: 'A', lastName: 'B', ssn: null, ssnLast4: '1234' } });
     expect(toFilerWrite(masked, 'Primary', '1985-06-01').ssn).toBeNull();

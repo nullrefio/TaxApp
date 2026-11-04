@@ -25,6 +25,7 @@ public static class Extensions
             FilingStatus = item.FilingStatus,
             Eligibility = item.EligibilityAnswers.ToModel(),
             CharitableCashGifts = item.CharitableCashGifts,
+            EstimatedPayments = item.EstimatedPayments,
             AddressLine1 = item.AddressLine1.EmptyIsNull(),
             AddressLine2 = item.AddressLine2,
             City = item.City.EmptyIsNull(),
@@ -46,6 +47,9 @@ public static class Extensions
             LastName = item.LastName,
             DateOfBirth = item.DateOfBirth.AsLocalDate(),
             IsBlind = item.IsBlind,
+            CanBeClaimedAsDependent = item.CanBeClaimedAsDependent,
+            IsEligibleEducator = item.IsEligibleEducator,
+            EducatorExpenses = item.EducatorExpenses,
             Occupation = item.Occupation,
             SsnLast4 = item.SsnLast4,
         };

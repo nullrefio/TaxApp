@@ -24,7 +24,8 @@ public static class GateExtensions
         var reasons = new List<GateReasonConstants>();
         if (a.HasOtherIncome) reasons.Add(GateReasonConstants.OtherIncome);
         // HasMultipleW2PerPerson no longer stops a return: several W-2s per person are supported (excess Social Security, Schedule 3).
-        if (a.CanBeClaimedAsDependent) reasons.Add(GateReasonConstants.ClaimableAsDependent);
+        // CanBeClaimedAsDependent and HasEstimatedPaymentsOrAppliedRefund no longer stop a return: dependent filers
+        // (single only, checked when the filers are saved) and estimated payments are supported.
         if (a.IsMarriedFilingSeparatelyOrSurvivingSpouse) reasons.Add(GateReasonConstants.MarriedFilingSeparatelyOrSurvivingSpouse);
         if (a.IsNotResidentAllYear) reasons.Add(GateReasonConstants.NotResidentAllYear);
         if (a.HasMarketplaceInsurance) reasons.Add(GateReasonConstants.MarketplaceInsurance);
@@ -33,7 +34,6 @@ public static class GateExtensions
         if (a.HasEducationCredit) reasons.Add(GateReasonConstants.EducationCredit);
         if (a.IsItemizing) reasons.Add(GateReasonConstants.Itemizing);
         if (a.HasNewVehicleLoanInterest) reasons.Add(GateReasonConstants.NewVehicleLoanInterest);
-        if (a.HasEstimatedPaymentsOrAppliedRefund) reasons.Add(GateReasonConstants.EstimatedPaymentsOrAppliedRefund);
         return reasons.Select(r => r.ToStop()).ToList();
     }
 

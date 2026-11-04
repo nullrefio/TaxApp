@@ -47,6 +47,11 @@ public class TaxReturn : AuditableEntityBase
     [Precision(12, 2)]
     public decimal CharitableCashGifts { get; set; }
 
+    /// <summary>Estimated tax payments made for the year plus any prior-year overpayment applied (Form 1040 line 26).</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal EstimatedPayments { get; set; }
+
     [Required]
     [MaxLength(MaxLengthValues.AddressLine1)]
     public string AddressLine1 { get; set; } = string.Empty;

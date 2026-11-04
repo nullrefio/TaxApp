@@ -37,6 +37,9 @@ const personGroup = (fb: FormBuilder['nonNullable']) =>
     lastName: ['', Validators.required],
     dateOfBirth: ['', Validators.required],
     isBlind: false,
+    canBeClaimedAsDependent: false,
+    isEligibleEducator: false,
+    educatorExpenses: [0, [Validators.min(0), Validators.max(100_000_000)]],
   });
 
 const dependentGroup = (fb: FormBuilder['nonNullable']) =>
@@ -183,6 +186,26 @@ type DependentGroup = ReturnType<typeof dependentGroup>;
         <div class="field">
           <label><input type="checkbox" role="switch" formControlName="isBlind" /> Legally blind</label>
         </div>
+        <div class="field">
+          <label
+            ><input type="checkbox" role="switch" formControlName="canBeClaimedAsDependent" />
+            Someone else can claim this person as a dependent</label
+          >
+          <span class="hint">For example a student or teenager whose parents claim them. Allowed when filing as single.</span>
+        </div>
+        <div class="field">
+          <label
+            ><input type="checkbox" role="switch" formControlName="isEligibleEducator" />
+            K-12 teacher, instructor, counselor, principal or aide for at least 900 hours</label
+          >
+        </div>
+        @if (educator(group)) {
+          <div class="field">
+            <label [for]="group + 'educator'">Classroom expenses you paid and were not repaid for</label>
+            <input [id]="group + 'educator'" type="number" min="0" step="1" formControlName="educatorExpenses" />
+            <span class="hint">Up to $350 per educator is deducted.</span>
+          </div>
+        }
       </div>
     </ng-template>
   `,
@@ -225,6 +248,9 @@ export class HouseholdStep {
               lastName: primary.lastName,
               dateOfBirth: primary.dateOfBirth,
               isBlind: primary.isBlind,
+              canBeClaimedAsDependent: primary.canBeClaimedAsDependent,
+              isEligibleEducator: primary.isEligibleEducator,
+              educatorExpenses: primary.educatorExpenses,
             }
           : {},
         spouse: spouse
@@ -233,6 +259,9 @@ export class HouseholdStep {
               lastName: spouse.lastName,
               dateOfBirth: spouse.dateOfBirth,
               isBlind: spouse.isBlind,
+              canBeClaimedAsDependent: spouse.canBeClaimedAsDependent,
+              isEligibleEducator: spouse.isEligibleEducator,
+              educatorExpenses: spouse.educatorExpenses,
             }
           : {},
       });
@@ -250,6 +279,11 @@ export class HouseholdStep {
         else this.form.controls.spouse.disable();
       });
     if (!this.form.controls.married.value) this.form.controls.spouse.disable();
+  }
+
+  protected educator(group: string): boolean {
+    const person = group === 'spouse' ? this.form.controls.spouse : this.form.controls.primary;
+    return person.controls.isEligibleEducator.value;
   }
 
   protected addDependent(): void {
@@ -275,6 +309,9 @@ export class HouseholdStep {
       lastName: p.lastName,
       dateOfBirth: p.dateOfBirth,
       isBlind: p.isBlind,
+      canBeClaimedAsDependent: p.canBeClaimedAsDependent,
+      isEligibleEducator: p.isEligibleEducator,
+      educatorExpenses: p.isEligibleEducator ? p.educatorExpenses : 0,
       occupation: existing(role)?.occupation ?? null,
       ssn: null,
     });
