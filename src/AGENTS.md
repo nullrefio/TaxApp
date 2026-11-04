@@ -86,3 +86,15 @@ Local database: copy `Nullref.TaxApp.DataStorage.Migrations/appsettings.developm
 - W-2 gate checks run at entry (`W2Service.ThrowIfStopped`) and again in the engine.
 - Email verification is not enforced (open question in the plan); `IsEmailVerified` stays false.
 - Unverified assumptions: `ThrowIfNotFoundAsync`, `EmptyIsNull`, `ToListModel(new SearchCriteriaModel())`, `ModelErrorCollection.ThrowError`, `[LocalDateRange]`, `AbstractValidatableModel` and the generated command/query namespaces are used as the standards and LocumTenens describe them.
+
+## Phase 2 additions (waves A-F)
+
+Status and open items live in the project doc `phase2-implementation-status.md`; the plan is `phase2-common-returns-plan.md`.
+
+- **Engine steps** (order matters): Hsa, Income, StandardDeduction, Schedule1A, Charitable, TaxableIncome, CapitalLossCarryover, Tax, DependentCareCredit, EducationCredit, SaversCredit, Schedule8812, AdditionalMedicareTax, TotalTax, ExcessSocialSecurity, EarnedIncomeCredit, Payments. Credits reduce tax in the order care, education, Saver's, CTC.
+- **Income documents** (`IncomeDocument`, kinds Interest, Dividends, SocialSecurity, Retirement, Unemployment, Sale) are created through the income step; `IncomeDocumentService.ThrowIfInvalid` stops unsupported cases (REIT or foreign-tax dividends, SSA lump sum, 1099-B without reported basis or with adjustments).
+- **Gate reasons 24-30** cover EITC tie-breaker, IRA cases, dependent-care deemed income and age 13, student under 24 AOTC, and capital gains needing Form 8949. Unsupported items throw `RuleNotSupportedException`; never silently ignore them.
+- **Rules data**: all 2026 figures are in `TaxYear2026.json`; draft figures awaiting a second-person check are listed in the status doc.
+- **Wizard steps**: fit, household, status, w2, income, hsa, savings, credits, extras, review, print.
+- **Not built**: PDF templates and field map for Forms 8959, 8889, 8880, 2441, 8863 and Schedules 1, 2, 3, B, D, EIC; Form 8949; Form 2441 Part III.
+

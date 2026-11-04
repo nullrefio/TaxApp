@@ -107,6 +107,10 @@ const optionalSsn = Validators.pattern(ssnPattern);
           The IRS began phasing out paper refund checks for individuals on September 30, 2025,
           so direct deposit is the way to get a refund. You can still file without it.
         </p>
+        <p class="muted">
+          If your return claims the Earned Income Credit or the Additional Child Tax Credit, the IRS
+          cannot issue the refund before mid-February, even if you file earlier.
+        </p>
         @if (store.taxReturn()?.hasDirectDeposit) {
           <p>
             Direct deposit details are saved. Type new numbers to replace them, or
