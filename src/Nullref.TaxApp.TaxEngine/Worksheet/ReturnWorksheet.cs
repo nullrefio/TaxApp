@@ -53,6 +53,8 @@ public static class LineIds
     public const string TotalTax = "F1040.TotalTax";
     public const string Withholding = "F1040.Withholding";
     public const string AdditionalChildTaxCredit = "F1040.AdditionalChildTaxCredit";
+    public const string AdditionalMedicareWithholding = "F1040.AdditionalMedicareWithholding";
+    public const string ExcessSocialSecurityCredit = "F1040.ExcessSocialSecurityCredit";
     public const string TotalPayments = "F1040.TotalPayments";
     public const string Refund = "F1040.Refund";
     public const string AmountOwed = "F1040.AmountOwed";
@@ -69,4 +71,14 @@ public static class LineIds
     public const string NonrefundableCredit = "S8812.NonrefundableCredit";
     public const string AdditionalChildTaxCreditLimit = "S8812.AdditionalChildTaxCreditLimit";
     public const string AdditionalChildTaxCreditAmount = "S8812.AdditionalChildTaxCredit";
+
+    public const string MedicareWages = "F8959.MedicareWages";
+    public const string MedicareThreshold = "F8959.Threshold";
+    public const string MedicareWagesOverThreshold = "F8959.WagesOverThreshold";
+    public const string AdditionalMedicareTax = "F8959.AdditionalMedicareTax";
+    public const string MedicareTaxWithheld = "F8959.MedicareTaxWithheld";
+    public const string RegularMedicareTax = "F8959.RegularMedicareTax";
+    public const string AdditionalMedicareTaxWithheld = "F8959.AdditionalMedicareTaxWithheld";
+
+    public const string ExcessSocialSecurity = "S3.ExcessSocialSecurity";
 }

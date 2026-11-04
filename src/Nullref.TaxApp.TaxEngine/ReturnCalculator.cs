@@ -21,7 +21,9 @@ public static class ReturnCalculator
         new TaxableIncomeStep(),
         new TaxStep(),
         new Schedule8812Step(),
+        new AdditionalMedicareTaxStep(),
         new TotalTaxStep(),
+        new ExcessSocialSecurityStep(),
         new PaymentsStep(),
     ];
 
@@ -33,7 +35,7 @@ public static class ReturnCalculator
         if (input.TaxYear != rules.TaxYear)
             throw new ReturnInputException($"Return is for {input.TaxYear} but the rules are for {rules.TaxYear}.");
 
-        EnsureSupported(input);
+        EnsureSupported(input, rules);
 
         var sheet = new ReturnWorksheet();
         foreach (var step in Steps)
@@ -43,7 +45,7 @@ public static class ReturnCalculator
     }
 
     /// <summary>Stops anything the engine cannot compute correctly: the W-2 gate checks, repeated as a backstop to the wizard.</summary>
-    internal static void EnsureSupported(ReturnInput input)
+    internal static void EnsureSupported(ReturnInput input, TaxYearRules rules)
     {
         var expectedFilers = input.FilingStatus switch
         {
@@ -55,11 +57,14 @@ public static class ReturnCalculator
         if (input.Filers.Count != expectedFilers)
             throw new ReturnInputException($"{input.FilingStatus} needs {expectedFilers} filer(s) but {input.Filers.Count} were given.");
 
-        if (input.W2s.Count > expectedFilers)
-            throw new RuleNotSupportedException(GateReasonConstants.MultipleW2PerPerson, "More than one W-2 per person needs Schedule 3.");
-
-        if (input.W2s.GroupBy(w => w.FilerRole).Any(g => g.Count() > 1))
-            throw new RuleNotSupportedException(GateReasonConstants.MultipleW2PerPerson, "More than one W-2 per person needs Schedule 3.");
+        var roles = input.Filers.Select(f => f.Role).ToHashSet();
+        foreach (var w2 in input.W2s)
+        {
+            if (!roles.Contains(w2.FilerRole))
+                throw new ReturnInputException($"A W-2 belongs to the {w2.FilerRole} filer, who is not on this return.");
+            if (w2.Box6MedicareTaxWithheld > 0 && w2.Box5MedicareWages <= 0)
+                throw new ReturnInputException("A W-2 shows Medicare tax withheld (box 6) but no Medicare wages (box 5).");
+        }
 
         foreach (var w2 in input.W2s)
         {
@@ -72,7 +77,7 @@ public static class ReturnCalculator
 
             foreach (var entry in w2.Box12Entries)
             {
-                if (entry.Code is not (Box12CodeConstants.TP or Box12CodeConstants.TT))
+                if (!rules.Box12.IsAllowed(entry.Code))
                     throw new RuleNotSupportedException(GateReasonConstants.Box12CodeNotAllowed,
                         $"W-2 box 12 code {entry.Code} is not supported.");
             }

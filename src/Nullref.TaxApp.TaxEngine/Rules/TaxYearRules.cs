@@ -21,6 +21,8 @@ public sealed class TaxYearRules
     public CappedDeductionRules QualifiedOvertime { get; set; } = new();
     public SeniorDeductionRules SeniorDeduction { get; set; } = new();
     public CharitableRules Charitable { get; set; } = new();
+    public PayrollTaxRules PayrollTax { get; set; } = new();
+    public Box12Rules Box12 { get; set; } = new();
 }
 
 public sealed class ByFilingStatus<T>
@@ -113,4 +115,29 @@ public sealed class CharitableRules
 {
     public ByFilingStatus<decimal> Cap { get; set; } = new();
     public string Source { get; set; } = string.Empty;
+}
+
+/// <summary>Social Security and Medicare payroll tax figures: excess Social Security (Schedule 3) and Additional Medicare Tax (Form 8959).</summary>
+public sealed class PayrollTaxRules
+{
+    public decimal SocialSecurityWageBase { get; set; }
+    public decimal SocialSecurityRate { get; set; }
+    public decimal MedicareRate { get; set; }
+    public decimal AdditionalMedicareRate { get; set; }
+
+    /// <summary>Medicare wages above this (by filing status) owe the Additional Medicare Tax; fixed by law, not indexed.</summary>
+    public ByFilingStatus<decimal> AdditionalMedicareThreshold { get; set; } = new();
+    public string Source { get; set; } = string.Empty;
+
+    /// <summary>The most Social Security tax one person can owe in the year, to the cent.</summary>
+    public decimal SocialSecurityMaxTax => Math.Round(SocialSecurityWageBase * SocialSecurityRate, 2, MidpointRounding.AwayFromZero);
+}
+
+/// <summary>W-2 box 12 codes a return may carry. Any other code stops the return.</summary>
+public sealed class Box12Rules
+{
+    public List<string> AllowedCodes { get; set; } = [];
+    public string Source { get; set; } = string.Empty;
+
+    public bool IsAllowed(Box12CodeConstants code) => AllowedCodes.Contains(code.ToString(), StringComparer.Ordinal);
 }

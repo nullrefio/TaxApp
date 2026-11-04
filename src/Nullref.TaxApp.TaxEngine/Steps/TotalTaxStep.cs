@@ -4,7 +4,7 @@ using Nullref.TaxApp.TaxEngine.Worksheet;
 
 namespace Nullref.TaxApp.TaxEngine.Steps;
 
-/// <summary>Step 8. Total tax: tax minus the nonrefundable credits.</summary>
+/// <summary>Total tax: tax minus the nonrefundable credits, plus the additional taxes on Schedule 2.</summary>
 public sealed class TotalTaxStep : ICalculationStep
 {
     public string Name => "Total tax";
@@ -15,8 +15,9 @@ public sealed class TotalTaxStep : ICalculationStep
             sheet.Get(LineIds.NonrefundableCredit), "From Schedule 8812.");
 
         var tax = sheet.Get(LineIds.Tax);
+        var additional = sheet.Get(LineIds.AdditionalMedicareTax);
         sheet.Set(LineIds.TotalTax, TaxFormConstants.Form1040, "Total tax",
-            Math.Max(0m, tax - credits),
-            $"Tax {StepHelpers.Money(tax)} minus credits {StepHelpers.Money(credits)}.");
+            Math.Max(0m, tax - credits) + additional,
+            $"Tax {StepHelpers.Money(tax)} minus credits {StepHelpers.Money(credits)}, plus Additional Medicare Tax {StepHelpers.Money(additional)} (Schedule 2).");
     }
 }

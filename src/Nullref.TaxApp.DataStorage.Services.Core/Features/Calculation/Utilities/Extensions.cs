@@ -25,7 +25,7 @@ public static class Extensions
             item.W2List.OrderBy(w => rolesById[w.FilerId])
                 .Select(w => new W2Input(
                     rolesById[w.FilerId],
-                    w.Box1Wages, w.Box2FederalTaxWithheld, w.Box4SocialSecurityTaxWithheld, w.Box6MedicareTaxWithheld,
+                    w.Box1Wages, w.Box2FederalTaxWithheld, w.Box4SocialSecurityTaxWithheld, w.Box5MedicareWages, w.Box6MedicareTaxWithheld,
                     w.Box7SocialSecurityTips, w.Box8AllocatedTips, w.Box10DependentCareBenefits,
                     w.IsStatutoryEmployee, w.Box14bOccupationCode,
                     w.W2Box12EntryList.OrderBy(e => e.Code).Select(e => new Box12Input(e.Code, e.Amount)).ToList())).ToList(),

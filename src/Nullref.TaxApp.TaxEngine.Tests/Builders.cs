@@ -8,7 +8,7 @@ internal static class Builders
         => new(role, new DateOnly(birthYear, 6, 15), blind);
 
     public static W2Input W2(FilerRoleConstants role, decimal wages, decimal withheld, params Box12Input[] box12)
-        => new(role, wages, withheld, 0m, 0m, 0m, 0m, 0m, false, null, box12);
+        => new(role, wages, withheld, 0m, 0m, 0m, 0m, 0m, 0m, false, null, box12);
 
     public static W2Input W2WithOccupation(FilerRoleConstants role, decimal wages, decimal withheld, string occupation, params Box12Input[] box12)
         => W2(role, wages, withheld, box12) with { Box14bOccupationCode = occupation };

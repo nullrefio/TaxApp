@@ -90,6 +90,24 @@ public static class TaxYearRulesValidator
         Require(problems, "charitable.source", rules.Charitable.Source);
         CheckByStatus(problems, "charitable.cap", rules.Charitable.Cap);
 
+        var payroll = rules.PayrollTax;
+        Require(problems, "payrollTax.source", payroll.Source);
+        Positive(problems, "payrollTax.socialSecurityWageBase", payroll.SocialSecurityWageBase);
+        Positive(problems, "payrollTax.socialSecurityRate", payroll.SocialSecurityRate);
+        Positive(problems, "payrollTax.medicareRate", payroll.MedicareRate);
+        Positive(problems, "payrollTax.additionalMedicareRate", payroll.AdditionalMedicareRate);
+        CheckByStatus(problems, "payrollTax.additionalMedicareThreshold", payroll.AdditionalMedicareThreshold);
+
+        Require(problems, "box12.source", rules.Box12.Source);
+        if (rules.Box12.AllowedCodes.Count == 0) problems.Add("box12.allowedCodes is missing.");
+        foreach (var code in rules.Box12.AllowedCodes)
+        {
+            if (!Enum.TryParse<Box12CodeConstants>(code, ignoreCase: false, out var parsed) || parsed == Box12CodeConstants.Unknown)
+                problems.Add($"box12.allowedCodes: \"{code}\" is not a known box 12 code.");
+        }
+        if (rules.Box12.AllowedCodes.Distinct(StringComparer.Ordinal).Count() != rules.Box12.AllowedCodes.Count)
+            problems.Add("box12.allowedCodes has duplicates.");
+
         return problems;
     }
 

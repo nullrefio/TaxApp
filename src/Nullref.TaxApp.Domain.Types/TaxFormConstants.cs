@@ -16,4 +16,16 @@ public enum TaxFormConstants
     [Display(Name = "Schedule 8812")]
     [Description("Credits for qualifying children and other dependents")]
     Schedule8812 = 3,
+
+    [Display(Name = "Schedule 2")]
+    [Description("Additional taxes")]
+    Schedule2 = 4,
+
+    [Display(Name = "Schedule 3")]
+    [Description("Additional credits and payments")]
+    Schedule3 = 5,
+
+    [Display(Name = "Form 8959")]
+    [Description("Additional Medicare Tax")]
+    Form8959 = 6,
 }

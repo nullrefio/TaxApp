@@ -111,7 +111,7 @@ public class GoldenReturnTests
     [Fact]
     public void G10_Joint_three_children_payroll_tax_alternative()
     {
-        var w2 = W2(FilerRoleConstants.Primary, 50000, 2000) with { Box4SocialSecurityTaxWithheld = 3100, Box6MedicareTaxWithheld = 700 };
+        var w2 = W2(FilerRoleConstants.Primary, 50000, 2000) with { Box4SocialSecurityTaxWithheld = 3100, Box5MedicareWages = 48276, Box6MedicareTaxWithheld = 700 };
         var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly,
             [Filer(FilerRoleConstants.Primary), Filer(FilerRoleConstants.Spouse)],
             [w2, W2(FilerRoleConstants.Spouse, 0, 0)],

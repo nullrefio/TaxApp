@@ -24,6 +24,7 @@ public sealed record W2Input(
     decimal Box1Wages,
     decimal Box2FederalTaxWithheld,
     decimal Box4SocialSecurityTaxWithheld,
+    decimal Box5MedicareWages,
     decimal Box6MedicareTaxWithheld,
     decimal Box7SocialSecurityTips,
     decimal Box8AllocatedTips,

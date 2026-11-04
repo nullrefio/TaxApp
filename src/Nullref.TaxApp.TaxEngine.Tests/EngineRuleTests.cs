@@ -117,7 +117,6 @@ public class EngineRuleTests
     [InlineData(GateReasonConstants.W2DependentCareBenefits)]
     [InlineData(GateReasonConstants.W2StatutoryEmployee)]
     [InlineData(GateReasonConstants.Box12CodeNotAllowed)]
-    [InlineData(GateReasonConstants.MultipleW2PerPerson)]
     public void Unsupported_situations_throw_with_their_gate_reason(GateReasonConstants reason)
     {
         var w2 = W2(FilerRoleConstants.Primary, 40000, 0);
@@ -129,7 +128,6 @@ public class EngineRuleTests
             GateReasonConstants.Box12CodeNotAllowed => w2 with { Box12Entries = [new Box12Input(Box12CodeConstants.W, 100)] },
             _ => w2
         } };
-        if (reason == GateReasonConstants.MultipleW2PerPerson) w2s.Add(w2);
 
         var ex = Assert.Throws<RuleNotSupportedException>(() =>
             ReturnCalculator.Calculate(Return(FilingStatusConstants.Single, [Filer()], w2s), Rules2026));
