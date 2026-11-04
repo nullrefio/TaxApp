@@ -52,6 +52,17 @@ public static class Extensions
             IsEligibleEducator = item.IsEligibleEducator,
             EducatorExpenses = item.EducatorExpenses,
             Occupation = item.Occupation,
+            Hsa = item.HasHsa
+                ? new HsaModel
+                {
+                    MonthlyCoverage = item.HsaMonthlyCoverage.Select(c => (HsaCoverageConstants)(c - '0')).ToList(),
+                    PersonalContributions = item.HsaPersonalContributions,
+                    Distributions = item.HsaDistributions,
+                    QualifiedExpensesPaid = item.HsaQualifiedExpensesPaid,
+                    FamilyLimitShare = item.HsaFamilyLimitShare,
+                    IsDisabled = item.HsaIsDisabled,
+                }
+                : null,
             SsnLast4 = item.SsnLast4,
         };
 

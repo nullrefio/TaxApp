@@ -189,8 +189,42 @@ public class FilerModel : AbstractValidatableModel, IModel
 
     public string? Occupation { get; internal set; }
 
+    /// <summary>Null when the person has no HSA.</summary>
+    public HsaModel? Hsa { get; internal set; }
+
     /// <summary>The only part of the SSN that ever leaves the server.</summary>
     public string? SsnLast4 { get; internal set; }
+}
+
+[ReadOnly(true)]
+public class HsaModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    public List<HsaCoverageConstants> MonthlyCoverage { get; internal set; } = [];
+
+    [Required] public decimal PersonalContributions { get; internal set; }
+    [Required] public decimal Distributions { get; internal set; }
+    [Required] public decimal QualifiedExpensesPaid { get; internal set; }
+    [Required] public decimal FamilyLimitShare { get; internal set; }
+    [Required] public bool IsDisabled { get; internal set; }
+}
+
+public class HsaWriteModel : AbstractValidatableModel, IModel
+{
+    /// <summary>Twelve entries, January first.</summary>
+    [Required]
+    [MinLength(12)]
+    [MaxLength(12)]
+    public List<HsaCoverageConstants> MonthlyCoverage { get; set; } = [];
+
+    [Required][Range(0, 100_000_000)] public decimal PersonalContributions { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal Distributions { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal QualifiedExpensesPaid { get; set; }
+
+    /// <summary>Between 0 and 1. Used only when both spouses have an HSA.</summary>
+    [Required][Range(0, 1)] public decimal FamilyLimitShare { get; set; } = 0.5m;
+
+    [Required] public bool IsDisabled { get; set; }
 }
 
 public class FilerWriteModel : AbstractValidatableModel, IModel
@@ -227,6 +261,9 @@ public class FilerWriteModel : AbstractValidatableModel, IModel
     [MaxLength(DbEntity.Filer.MaxLengthValues.Occupation)]
     [AutoTrim]
     public string? Occupation { get; set; }
+
+    /// <summary>Send null when the person has no HSA.</summary>
+    public HsaWriteModel? Hsa { get; set; }
 
     /// <summary>Nine digits, with or without dashes. Leave empty to keep the stored value.</summary>
     [RegularExpression(@"^(\d{9}|\d{3}-\d{2}-\d{4})$", ErrorMessage = "An SSN is 9 digits.")]

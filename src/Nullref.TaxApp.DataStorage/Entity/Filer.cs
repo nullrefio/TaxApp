@@ -14,6 +14,7 @@ public class Filer : AuditableEntityBase
         public const int SsnEncrypted = 500;
         public const int SsnLast4 = 4;
         public const int Occupation = 100;
+        public const int HsaMonthlyCoverage = 12;
     }
 
     [PrimaryKeyExtended(clustered: false)]
@@ -53,6 +54,36 @@ public class Filer : AuditableEntityBase
     [Required]
     [Precision(12, 2)]
     public decimal EducatorExpenses { get; set; }
+
+    /// <summary>The person has a health savings account (Form 8889). The Hsa* columns below mean nothing when false.</summary>
+    [Required]
+    public bool HasHsa { get; set; }
+
+    /// <summary>Twelve characters, January first: 0 not covered, 1 self-only, 2 family (<see cref="HsaCoverageConstants"/>).</summary>
+    [Required]
+    [MaxLength(MaxLengthValues.HsaMonthlyCoverage)]
+    public string HsaMonthlyCoverage { get; set; } = string.Empty;
+
+    [Required]
+    [Precision(12, 2)]
+    public decimal HsaPersonalContributions { get; set; }
+
+    /// <summary>Form 1099-SA box 1.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal HsaDistributions { get; set; }
+
+    [Required]
+    [Precision(12, 2)]
+    public decimal HsaQualifiedExpensesPaid { get; set; }
+
+    /// <summary>This person's share (0 to 1) of the family limit when both spouses have an HSA.</summary>
+    [Required]
+    [Precision(5, 4)]
+    public decimal HsaFamilyLimitShare { get; set; }
+
+    [Required]
+    public bool HsaIsDisabled { get; set; }
 
     /// <summary>Null until the print step asks for it.</summary>
     [MaxLength(MaxLengthValues.SsnEncrypted)]

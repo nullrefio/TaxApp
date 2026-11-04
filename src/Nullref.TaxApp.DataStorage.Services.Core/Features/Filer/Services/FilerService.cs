@@ -41,6 +41,10 @@ public class FilerService : ReturnServiceBase, IFilerService
         if (entity.FilingStatus != FilingStatusConstants.Single && model.Filers.Any(f => f.CanBeClaimedAsDependent))
             ModelErrorCollection.ThrowError("Someone who can be claimed as a dependent can only file as single here. Other filing statuses need a different return.");
 
+        var withHsa = model.Filers.Where(f => f.Hsa is not null).ToList();
+        if (withHsa.Count == 2 && Math.Abs(withHsa[0].Hsa!.FamilyLimitShare + withHsa[1].Hsa!.FamilyLimitShare - 1m) > 0.0001m)
+            ModelErrorCollection.ThrowError("The two spouses' shares of the family HSA limit must add up to 100%.");
+
         foreach (var item in model.Filers)
         {
             var filer = entity.FilerList.FirstOrDefault(f => f.Role == item.Role);
@@ -59,6 +63,14 @@ public class FilerService : ReturnServiceBase, IFilerService
             filer.IsEligibleEducator = item.IsEligibleEducator;
             filer.EducatorExpenses = item.IsEligibleEducator ? item.EducatorExpenses : 0m;
             filer.Occupation = item.Occupation.EmptyIsNull();
+
+            filer.HasHsa = item.Hsa is not null;
+            filer.HsaMonthlyCoverage = item.Hsa is null ? string.Empty : new string(item.Hsa.MonthlyCoverage.Select(c => (char)('0' + (int)c)).ToArray());
+            filer.HsaPersonalContributions = item.Hsa?.PersonalContributions ?? 0m;
+            filer.HsaDistributions = item.Hsa?.Distributions ?? 0m;
+            filer.HsaQualifiedExpensesPaid = item.Hsa?.QualifiedExpensesPaid ?? 0m;
+            filer.HsaFamilyLimitShare = item.Hsa?.FamilyLimitShare ?? 0m;
+            filer.HsaIsDisabled = item.Hsa?.IsDisabled ?? false;
 
             if (!string.IsNullOrEmpty(item.Ssn))
             {

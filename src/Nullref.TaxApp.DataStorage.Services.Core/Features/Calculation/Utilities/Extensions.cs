@@ -32,7 +32,13 @@ public static class Extensions
                     w.W2Box12EntryList.OrderBy(e => e.Code).Select(e => new Box12Input(e.Code, e.Amount)).ToList())).ToList(),
             item.CharitableCashGifts,
             item.EstimatedPayments,
-            item.SpouseYearOfDeath);
+            item.SpouseYearOfDeath,
+            item.FilerList.Where(f => f.HasHsa).OrderBy(f => f.Role)
+                .Select(f => new HsaInput(
+                    f.Role,
+                    f.HsaMonthlyCoverage.Select(c => (HsaCoverageConstants)(c - '0')).ToList(),
+                    f.HsaPersonalContributions, f.HsaDistributions, f.HsaQualifiedExpensesPaid,
+                    f.HsaFamilyLimitShare, f.HsaIsDisabled)).ToList());
     }
 
     /// <summary>A SHA-256 over the engine input and the rules version; a different value means the saved calculation is stale.</summary>
