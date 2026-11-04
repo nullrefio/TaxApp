@@ -74,6 +74,54 @@ public class CalculationExtensionsTests
         Assert.Empty(new DbEntity.EligibilityAnswers().ToStops());
     }
 
+    [Fact]
+    public void ToEngineInput_maps_dependent_filer_educator_estimated_payments_and_box5()
+    {
+        var taxReturn = JointReturn();
+        taxReturn.FilingStatus = FilingStatusConstants.MarriedFilingJointly;
+        taxReturn.EstimatedPayments = 1200;
+        var primary = taxReturn.FilerList.Single(f => f.Role == FilerRoleConstants.Primary);
+        primary.CanBeClaimedAsDependent = true;
+        primary.IsEligibleEducator = true;
+        primary.EducatorExpenses = 275;
+        taxReturn.W2List.Single(w => w.FilerId == primary.Id).Box5MedicareWages = 61000;
+
+        var input = taxReturn.ToEngineInput();
+
+        Assert.Equal(1200m, input.EstimatedPayments);
+        Assert.True(input.Filers[0].CanBeClaimedAsDependent);
+        Assert.True(input.Filers[0].IsEligibleEducator);
+        Assert.Equal(275m, input.Filers[0].EducatorExpenses);
+        Assert.False(input.Filers[1].CanBeClaimedAsDependent);
+        Assert.Equal(61000m, input.W2s[0].Box5MedicareWages);
+    }
+
+    [Fact]
+    public void ToEngineInput_keeps_several_w2s_for_one_person()
+    {
+        var taxReturn = JointReturn();
+        var primary = taxReturn.FilerList.Single(f => f.Role == FilerRoleConstants.Primary);
+        taxReturn.W2List.Add(new DbEntity.W2 { FilerId = primary.Id, Box1Wages = 15000, Box2FederalTaxWithheld = 900 });
+
+        var input = taxReturn.ToEngineInput();
+
+        Assert.Equal(3, input.W2s.Count);
+        Assert.Equal(2, input.W2s.Count(w => w.FilerRole == FilerRoleConstants.Primary));
+    }
+
+    [Fact]
+    public void Retired_gate_answers_no_longer_stop_a_return()
+    {
+        var answers = new DbEntity.EligibilityAnswers
+        {
+            HasMultipleW2PerPerson = true,
+            CanBeClaimedAsDependent = true,
+            HasEstimatedPaymentsOrAppliedRefund = true,
+        };
+
+        Assert.Empty(answers.ToStops());
+    }
+
     [Theory]
     [InlineData("123-45-6789", "123456789")]
     [InlineData(" 9 0 0 ", "900")]

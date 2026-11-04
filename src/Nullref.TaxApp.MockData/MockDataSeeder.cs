@@ -214,13 +214,15 @@ public static class MockDataSeeder
             Box3SocialSecurityWages = boxes.Box3,
             Box4SocialSecurityTaxWithheld = boxes.Box4,
             Box5MedicareWages = boxes.Box5,
-            Box6MedicareTaxWithheld = boxes.Box6
+            Box6MedicareTaxWithheld = boxes.Box6,
+            // A 401(k) deferral (code D) means the employer's retirement plan box (13) is checked on the paper W-2.
+            IsRetirementPlan = boxes.Box12.Any(e => string.Equals(e.Code, "D", StringComparison.OrdinalIgnoreCase))
         };
         context.W2.Add(w2);
 
         foreach (var entry in boxes.Box12)
         {
-            // Only codes the app has an entry for. D and DD (401(k), employer health cost) have none and are left out.
+            // Only codes the app has a name for; D (401(k)) and DD (employer health cost) are both on the rules allow-list.
             if (!Enum.TryParse<Box12CodeConstants>(entry.Code, ignoreCase: true, out var code)
                 || code == Box12CodeConstants.Unknown
                 || !Enum.IsDefined(code))

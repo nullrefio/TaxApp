@@ -4,6 +4,8 @@ Feature services behind CQRS: Account, PasswordReset, TaxYear, TaxReturn, Eligib
 
 `Features/W2Import`: `W2ImportService.Parse` wraps `IW2Parser` for the upload endpoint (size and `%PDF-` checks, parse errors as 422). No database, nothing stored. Not compiled in the cloud, and the generated query name `ParseW2ImportQuery` follows the `FindFormQuery` pattern but is unconfirmed.
 
+`Features/W2`: a person can have several W-2s (Phase 2 wave A); the allowed box 12 codes come from the year's rules (`box12.allowedCodes`) through `ITaxYearRulesProvider`. `Features/Filer`: a filer who can be claimed as a dependent is accepted only when the filing status is single. The gate answers `HasMultipleW2PerPerson`, `CanBeClaimedAsDependent` and `HasEstimatedPaymentsOrAppliedRefund` no longer produce stops (the columns remain). `TaxReturn.EstimatedPayments` is one total for estimated payments plus any prior-year overpayment applied; the plan's per-payment `EstimatedPayment` entity is not built.
+
 ## Conventions
 
 - A return belongs to one account: load it through `OwnedBy(_userContextService.UserId)`; someone else's return is a 404.

@@ -7,7 +7,7 @@ The people, employers and W-2 amounts are not generated here: `MockPersonas` rea
 ## Conventions
 
 - Fake data only; test SSNs start with 9 and are never issued.
-- Box 12 codes the app has no entry for (D, DD) are not stored; code W is deliberately absent from the demo W-2s because the app stops on it.
+- Box 12 codes D and DD are stored (both are on the rules allow-list) and D also sets the W-2's retirement plan box; code W is deliberately absent from the demo W-2s because the app stops on it.
 
 ## Known gaps and verification status
 
