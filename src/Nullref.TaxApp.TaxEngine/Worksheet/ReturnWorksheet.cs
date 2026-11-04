@@ -109,6 +109,14 @@ public static class LineIds
     public const string EicQualifyingChildren = "EIC.QualifyingChildren";
     public const string EicEarnedIncome = "EIC.EarnedIncome";
     public const string EarnedIncomeCredit = "F1040.EarnedIncomeCredit";
+    public const string DependentCareExpenses = "F2441.Expenses";
+    public const string DependentCareRate = "F2441.RatePercent";
+    public const string DependentCareCredit = "S3.DependentCareCredit";
+    public const string EducationAotc = "F8863.Aotc";
+    public const string EducationLlc = "F8863.Llc";
+    public const string EducationNonrefundable = "S3.EducationCredit";
+    public const string EducationRefundableAotc = "F8863.RefundableAotc";
+    public const string EducationRefundableAotcPayment = "F1040.RefundableAotc";
     public const string EarnedIncomeCreditPayment = "F1040.EarnedIncomeCreditPayment";
 
     /// <summary>An IRA deduction line for one person, for example <c>S1.IraDeduction.Primary</c>.</summary>

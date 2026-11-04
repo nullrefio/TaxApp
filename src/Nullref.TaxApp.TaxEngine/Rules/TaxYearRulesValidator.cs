@@ -177,6 +177,32 @@ public static class TaxYearRulesValidator
         CheckByStatus(problems, "ira.coveredPhaseOutEnd", ira.CoveredPhaseOutEnd);
         CheckByStatus(problems, "ira.rothPhaseOutStart", ira.RothPhaseOutStart);
 
+        var care = rules.DependentCare;
+        Require(problems, "dependentCare.source", care.Source);
+        Positive(problems, "dependentCare.qualifyingAge", care.QualifyingAge);
+        Positive(problems, "dependentCare.minMonthsLived", care.MinMonthsLived);
+        Positive(problems, "dependentCare.expenseLimitOnePerson", care.ExpenseLimitOnePerson);
+        Positive(problems, "dependentCare.expenseLimitTwoOrMore", care.ExpenseLimitTwoOrMore);
+        Positive(problems, "dependentCare.maxRate", care.MaxRate);
+        Positive(problems, "dependentCare.firstStepWidth", care.FirstStepWidth);
+        Positive(problems, "dependentCare.firstFloorRate", care.FirstFloorRate);
+        Positive(problems, "dependentCare.secondFloorRate", care.SecondFloorRate);
+        CheckByStatus(problems, "dependentCare.secondStepStart", care.SecondStepStart);
+        CheckByStatus(problems, "dependentCare.secondStepWidth", care.SecondStepWidth);
+
+        var education = rules.Education;
+        Require(problems, "education.source", education.Source);
+        Positive(problems, "education.aotcFirstTier", education.AotcFirstTier);
+        Positive(problems, "education.aotcFirstRate", education.AotcFirstRate);
+        Positive(problems, "education.aotcSecondTier", education.AotcSecondTier);
+        Positive(problems, "education.aotcSecondRate", education.AotcSecondRate);
+        Positive(problems, "education.aotcRefundableRate", education.AotcRefundableRate);
+        Positive(problems, "education.llcMaxExpenses", education.LlcMaxExpenses);
+        Positive(problems, "education.llcRate", education.LlcRate);
+        Positive(problems, "education.refundableMinAge", education.RefundableMinAge);
+        CheckByStatus(problems, "education.phaseOutStart", education.PhaseOutStart);
+        CheckByStatus(problems, "education.phaseOutEnd", education.PhaseOutEnd);
+
         Require(problems, "box12.source", rules.Box12.Source);
         if (rules.Box12.AllowedCodes.Count == 0) problems.Add("box12.allowedCodes is missing.");
         foreach (var code in rules.Box12.AllowedCodes)

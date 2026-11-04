@@ -110,4 +110,16 @@ public enum GateReasonConstants
     [Display(Name = "IRA deduction with taxable Social Security")]
     [Description("The IRA deduction and the taxable part of Social Security depend on each other and need the iterative worksheets in Publication 590-A")]
     IraDeductionWithSocialSecurity = 26,
+
+    [Display(Name = "Dependent care with a student or disabled spouse")]
+    [Description("A spouse with no earned income who was a student or disabled is treated as earning $250 or $500 a month, which Form 2441 works out from the months")]
+    DependentCareDeemedIncome = 27,
+
+    [Display(Name = "Care expenses for a child who turned 13")]
+    [Description("Only care before the 13th birthday counts, which Form 2441 needs split out")]
+    DependentCareTurnedThirteen = 28,
+
+    [Display(Name = "Education credit for a student under 24")]
+    [Description("A student under 24 may not get the refundable part of the American Opportunity Credit, which Form 8863 decides from support and parent questions")]
+    EducationCreditStudentUnderTwentyFour = 29,
 }

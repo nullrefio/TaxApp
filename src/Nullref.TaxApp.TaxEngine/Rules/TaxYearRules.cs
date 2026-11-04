@@ -33,6 +33,41 @@ public sealed class TaxYearRules
     public SaversCreditRules SaversCredit { get; set; } = new();
     public StudentLoanInterestRules StudentLoanInterest { get; set; } = new();
     public IraRules Ira { get; set; } = new();
+    public DependentCareRules DependentCare { get; set; } = new();
+    public EducationCreditRules Education { get; set; } = new();
+}
+
+/// <summary>Form 2441: the credit rate falls from <see cref="MaxRate"/> to <see cref="FirstFloorRate"/>, then to <see cref="SecondFloorRate"/> at higher incomes.</summary>
+public sealed class DependentCareRules
+{
+    public int QualifyingAge { get; set; }
+    public int MinMonthsLived { get; set; }
+    public decimal ExpenseLimitOnePerson { get; set; }
+    public decimal ExpenseLimitTwoOrMore { get; set; }
+    public decimal MaxRate { get; set; }
+    public decimal FirstStepStart { get; set; }
+    public decimal FirstStepWidth { get; set; }
+    public decimal FirstFloorRate { get; set; }
+    public ByFilingStatus<decimal> SecondStepStart { get; set; } = new();
+    public ByFilingStatus<decimal> SecondStepWidth { get; set; } = new();
+    public decimal SecondFloorRate { get; set; }
+    public string Source { get; set; } = string.Empty;
+}
+
+/// <summary>Form 8863: American Opportunity Credit (AOTC) and Lifetime Learning Credit (LLC).</summary>
+public sealed class EducationCreditRules
+{
+    public decimal AotcFirstTier { get; set; }
+    public decimal AotcFirstRate { get; set; }
+    public decimal AotcSecondTier { get; set; }
+    public decimal AotcSecondRate { get; set; }
+    public decimal AotcRefundableRate { get; set; }
+    public decimal LlcMaxExpenses { get; set; }
+    public decimal LlcRate { get; set; }
+    public ByFilingStatus<decimal> PhaseOutStart { get; set; } = new();
+    public ByFilingStatus<decimal> PhaseOutEnd { get; set; } = new();
+    public int RefundableMinAge { get; set; }
+    public string Source { get; set; } = string.Empty;
 }
 
 /// <summary>One row of the Earned Income Credit parameters: by number of qualifying children (0, 1, 2, 3 or more).</summary>

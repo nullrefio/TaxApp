@@ -28,7 +28,8 @@ public sealed record FilerInput(
     bool IsEligibleEducator = false,
     decimal EducatorExpenses = 0m,
     bool IsFullTimeStudent = false,
-    bool HasWorkValidSsn = true);
+    bool HasWorkValidSsn = true,
+    EducationInput? Education = null);
 
 public sealed record DependentInput(
     DateOnly DateOfBirth,
@@ -37,7 +38,9 @@ public sealed record DependentInput(
     bool HasWorkValidSsn,
     bool IsFullTimeStudent = false,
     bool IsPermanentlyDisabled = false,
-    bool CouldBeClaimedByOther = false);
+    bool CouldBeClaimedByOther = false,
+    EducationInput? Education = null,
+    decimal DependentCareExpenses = 0m);
 
 /// <param name="MonthlyCoverage">Twelve entries, January first.</param>
 /// <param name="PersonalContributions">Contributions made outside payroll, including by others for this person.</param>
@@ -77,3 +80,9 @@ public sealed record RetirementSavingInput(
     decimal TraditionalIraContribution,
     decimal RothIraContribution,
     decimal TestingPeriodDistributions);
+
+/// <summary>Tuition and fees for one student (Form 1098-T), for the American Opportunity or Lifetime Learning Credit.</summary>
+/// <param name="QualifiedExpenses">Qualified tuition and related expenses paid for the year.</param>
+/// <param name="TaxFreeAssistance">Tax-free scholarships, grants and employer help that pay for those expenses.</param>
+/// <param name="ClaimsAotc">The student meets all the American Opportunity Credit conditions (first four years, half-time, no drug felony, claimed fewer than four times); otherwise the Lifetime Learning Credit.</param>
+public sealed record EducationInput(decimal QualifiedExpenses, decimal TaxFreeAssistance, bool ClaimsAotc);

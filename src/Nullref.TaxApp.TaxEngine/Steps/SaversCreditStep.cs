@@ -45,8 +45,8 @@ public sealed class SaversCreditStep : ICalculationStep
         var before = sheet.Set(LineIds.SaversCreditBeforeLimit, TaxFormConstants.Form8880, "Credit before tax limit", contributions * rate,
             $"{StepHelpers.Money(contributions)} x {rate:P0}.");
 
-        var tax = sheet.Get(LineIds.Tax);
+        var tax = Math.Max(0m, sheet.Get(LineIds.Tax) - sheet.Get(LineIds.DependentCareCredit) - sheet.Get(LineIds.EducationNonrefundable));
         sheet.Set(LineIds.SaversCredit, TaxFormConstants.Schedule3, "Credit for qualified retirement savings contributions",
-            Math.Min(before, tax), $"The smaller of the credit {StepHelpers.Money(before)} and the tax {StepHelpers.Money(tax)}.");
+            Math.Min(before, tax), $"The smaller of the credit {StepHelpers.Money(before)} and the tax left after the care and education credits, {StepHelpers.Money(tax)}.");
     }
 }

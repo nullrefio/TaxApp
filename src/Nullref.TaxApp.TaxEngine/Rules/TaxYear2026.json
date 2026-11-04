@@ -271,5 +271,32 @@
     "minimumReducedLimit": 200,
     "rothPhaseOutStart": { "single": 153000, "marriedFilingJointly": 242000, "headOfHousehold": 153000, "source": "IR-2025-111" },
     "source": "IR-2025-111; IRC 219(g); Publication 590-A worksheet 1-2"
+  },
+  "dependentCare": {
+    "qualifyingAge": 13,
+    "minMonthsLived": 7,
+    "expenseLimitOnePerson": 3000,
+    "expenseLimitTwoOrMore": 6000,
+    "maxRate": 0.50,
+    "firstStepStart": 15000,
+    "firstStepWidth": 2000,
+    "firstFloorRate": 0.35,
+    "secondStepStart": { "single": 75000, "marriedFilingJointly": 150000, "headOfHousehold": 75000, "source": "IRC 21(a)(2) as amended by Public Law 119-21 section 70404, for tax years after 2025" },
+    "secondStepWidth": { "single": 2000, "marriedFilingJointly": 4000, "headOfHousehold": 2000, "source": "IRC 21(a)(2) as amended by Public Law 119-21 section 70404, for tax years after 2025" },
+    "secondFloorRate": 0.20,
+    "source": "IRC 21 as amended by Public Law 119-21 (the 2025 reconciliation act) for tax years beginning after 2025: 50% of expenses at income up to $15,000, one point less per $2,000 or part over, to 35%; then one point less per $2,000 ($4,000 joint) or part over $75,000 ($150,000 joint), to 20%. To be checked against the 2026 Form 2441 instructions when they post"
+  },
+  "education": {
+    "aotcFirstTier": 2000,
+    "aotcFirstRate": 1.0,
+    "aotcSecondTier": 2000,
+    "aotcSecondRate": 0.25,
+    "aotcRefundableRate": 0.40,
+    "llcMaxExpenses": 10000,
+    "llcRate": 0.20,
+    "phaseOutStart": { "single": 80000, "marriedFilingJointly": 160000, "headOfHousehold": 80000, "source": "IRC 25A(d); fixed by statute, not indexed" },
+    "phaseOutEnd": { "single": 90000, "marriedFilingJointly": 180000, "headOfHousehold": 90000, "source": "IRC 25A(d); fixed by statute, not indexed" },
+    "refundableMinAge": 24,
+    "source": "IRC 25A; Form 8863 and instructions; Publication 970"
   }
 }

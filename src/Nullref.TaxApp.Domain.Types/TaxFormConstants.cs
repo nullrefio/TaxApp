@@ -52,4 +52,12 @@ public enum TaxFormConstants
     [Display(Name = "Schedule EIC")]
     [Description("Earned income credit")]
     ScheduleEic = 12,
+
+    [Display(Name = "Form 2441")]
+    [Description("Child and dependent care expenses")]
+    Form2441 = 13,
+
+    [Display(Name = "Form 8863")]
+    [Description("Education credits")]
+    Form8863 = 14,
 }
