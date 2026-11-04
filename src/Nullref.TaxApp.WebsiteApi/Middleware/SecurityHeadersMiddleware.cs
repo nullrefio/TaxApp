@@ -21,7 +21,11 @@ public sealed class SecurityHeadersMiddleware
             headers["X-Content-Type-Options"] = "nosniff";
             headers["X-Frame-Options"] = "DENY";
             headers["Referrer-Policy"] = "no-referrer";
-            headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+            // The API itself serves no HTML, so everything is blocked. Swagger UI (registered in Development only)
+            // is a page with its own scripts and styles and needs them allowed, or it renders blank.
+            headers["Content-Security-Policy"] = context.Request.Path.StartsWithSegments("/api/swagger")
+                ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
+                : "default-src 'none'; frame-ancestors 'none'";
             headers["Cache-Control"] = "no-store";
             return Task.CompletedTask;
         });
