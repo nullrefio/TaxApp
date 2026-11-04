@@ -85,6 +85,28 @@ public static class LineIds
 
     public const string ExcessSocialSecurity = "S3.ExcessSocialSecurity";
 
+    public const string TaxExemptInterest = "F1040.TaxExemptInterest";
+    public const string TaxableInterest = "F1040.TaxableInterest";
+    public const string QualifiedDividends = "F1040.QualifiedDividends";
+    public const string OrdinaryDividends = "F1040.OrdinaryDividends";
+    public const string IraGross = "F1040.IraDistributions";
+    public const string IraTaxable = "F1040.IraTaxable";
+    public const string PensionGross = "F1040.PensionsAndAnnuities";
+    public const string PensionTaxable = "F1040.PensionsTaxable";
+    public const string SocialSecurityBenefits = "F1040.SocialSecurityBenefits";
+    public const string TaxableSocialSecurity = "F1040.TaxableSocialSecurity";
+    public const string CapitalGainDistributions = "F1040.CapitalGainDistributions";
+    public const string Unemployment = "S1.Unemployment";
+    public const string EarlyWithdrawalPenalty = "S1.EarlyWithdrawalPenalty";
+    public const string EarlyDistributionTax = "S2.EarlyDistributionTax";
+    public const string InvestmentIncome = "F1040.InvestmentIncome";
+
+    /// <summary>A line of the Social Security Benefits Worksheet, for example <c>WS.SSB.L18</c>.</summary>
+    public static string SocialSecurityWorksheet(int line) => $"WS.SSB.L{line}";
+
+    /// <summary>A line of the Qualified Dividends and Capital Gain Tax Worksheet, for example <c>WS.QDCG.L25</c>.</summary>
+    public static string CapitalGainWorksheet(int line) => $"WS.QDCG.L{line}";
+
     public const string HsaDeduction = "F8889.HsaDeduction";
     public const string HsaTaxableDistributions = "F8889.TaxableDistributions";
     public const string HsaAdditionalTax = "F8889.AdditionalTax";

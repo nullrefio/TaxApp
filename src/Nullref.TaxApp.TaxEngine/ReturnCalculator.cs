@@ -77,6 +77,7 @@ public static class ReturnCalculator
             throw new ReturnInputException("Amounts cannot be negative.");
 
         ValidateHsa(input, rules);
+        ValidateIncomeDocuments(input, rules);
 
         var roles = input.Filers.Select(f => f.Role).ToHashSet();
         foreach (var w2 in input.W2s)
@@ -103,6 +104,47 @@ public static class ReturnCalculator
                         $"W-2 box 12 code {entry.Code} is not supported.");
             }
         }
+    }
+
+    private static void ValidateIncomeDocuments(ReturnInput input, TaxYearRules rules)
+    {
+        var docs = input.IncomeDocuments ?? IncomeDocumentsInput.None;
+        var roles = input.Filers.Select(f => f.Role).ToHashSet();
+        if (docs.Roles.Any(r => !roles.Contains(r)))
+            throw new ReturnInputException("An income document belongs to a filer who is not on this return.");
+
+        if (docs.Interest.Any(i => i.TaxableInterest < 0 || i.TaxExemptInterest < 0 || i.EarlyWithdrawalPenalty < 0 || i.FederalTaxWithheld < 0)
+            || docs.Dividends.Any(d => d.OrdinaryDividends < 0 || d.QualifiedDividends < 0 || d.CapitalGainDistributions < 0 || d.FederalTaxWithheld < 0)
+            || docs.SocialSecurity.Any(s => s.NetBenefits < 0 || s.FederalTaxWithheld < 0)
+            || docs.Retirement.Any(r => r.GrossDistribution < 0 || r.TaxableAmount < 0 || r.FederalTaxWithheld < 0)
+            || docs.Unemployment.Any(u => u.Amount < 0 || u.FederalTaxWithheld < 0))
+            throw new ReturnInputException("Amounts cannot be negative.");
+
+        if (docs.Dividends.Any(d => d.QualifiedDividends > d.OrdinaryDividends))
+            throw new ReturnInputException("Qualified dividends (box 1b) cannot be more than ordinary dividends (box 1a).");
+        if (docs.Retirement.Any(r => r.TaxableAmount > r.GrossDistribution))
+            throw new ReturnInputException("The taxable amount of a retirement distribution (box 2a) cannot be more than the gross distribution (box 1).");
+        if (docs.Retirement.Any(r => r.Code == RetirementDistributionCodeConstants.Unknown))
+            throw new ReturnInputException("A retirement distribution needs a box 7 code.");
+
+        if (docs.Dividends.Any(d => d.Section199ADividends > 0))
+            throw new RuleNotSupportedException(GateReasonConstants.ReitDividends,
+                "Section 199A (REIT) dividends in box 5 need Form 8995.");
+        if (docs.Dividends.Any(d => d.ForeignTaxPaid > 0))
+            throw new RuleNotSupportedException(GateReasonConstants.ForeignTaxCredit,
+                "Foreign tax paid in box 7 needs the foreign tax credit.");
+        if (docs.SocialSecurity.Any(s => s.IncludesPriorYearLumpSum))
+            throw new RuleNotSupportedException(GateReasonConstants.IncomeDocumentBox,
+                "A Social Security lump sum for earlier years needs the Publication 915 lump-sum election.");
+        if (docs.HasForeignAccountOrTrust)
+            throw new RuleNotSupportedException(GateReasonConstants.ForeignAccountOrTrust,
+                "A foreign account or trust brings FBAR filing and Schedule B Part III.");
+
+        var investment = docs.Interest.Sum(i => i.TaxableInterest) + docs.Dividends.Sum(d => d.OrdinaryDividends)
+            + docs.Dividends.Sum(d => d.CapitalGainDistributions);
+        if (investment > rules.InvestmentIncome.DependentInvestmentIncomeLimit && input.Filers.Any(f => f.CanBeClaimedAsDependent))
+            throw new RuleNotSupportedException(GateReasonConstants.DependentInvestmentIncome,
+                "A dependent with investment income over the limit needs Form 8615.");
     }
 
     private static void ValidateHsa(ReturnInput input, TaxYearRules rules)

@@ -74,4 +74,28 @@ public enum GateReasonConstants
     [Display(Name = "HSA contributions over the limit")]
     [Description("Excess HSA contributions need Form 5329")]
     HsaContributionOverLimit = 17,
+
+    [Display(Name = "Net Investment Income Tax")]
+    [Description("Investment income with income over the threshold needs Form 8960")]
+    InvestmentIncomeTax = 18,
+
+    [Display(Name = "Foreign account or trust")]
+    [Description("A foreign account or trust brings FBAR filing and Schedule B Part III")]
+    ForeignAccountOrTrust = 19,
+
+    [Display(Name = "REIT dividends (1099-DIV box 5)")]
+    [Description("The qualified business income deduction needs Form 8995")]
+    ReitDividends = 20,
+
+    [Display(Name = "Foreign tax paid (1099-DIV box 7)")]
+    [Description("The foreign tax credit needs Form 1116 or the direct credit rules")]
+    ForeignTaxCredit = 21,
+
+    [Display(Name = "Dependent with investment income")]
+    [Description("A dependent with investment income over the limit needs Form 8615")]
+    DependentInvestmentIncome = 22,
+
+    [Display(Name = "Income document box not supported")]
+    [Description("A box on a 1099 or SSA-1099 needs a form or worksheet this app does not have")]
+    IncomeDocumentBox = 23,
 }

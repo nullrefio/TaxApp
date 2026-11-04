@@ -10,7 +10,8 @@ public sealed record ReturnInput(
     decimal CharitableCashGifts,
     decimal EstimatedPayments = 0m,
     int? SpouseYearOfDeath = null,
-    IReadOnlyList<HsaInput>? HsaAccounts = null);
+    IReadOnlyList<HsaInput>? HsaAccounts = null,
+    IncomeDocumentsInput? IncomeDocuments = null);
 
 /// <param name="CanBeClaimedAsDependent">Someone else can claim this person; they get the dependent standard deduction.</param>
 /// <param name="IsEligibleEducator">A K-12 teacher, instructor, counselor, principal or aide for at least 900 hours.</param>

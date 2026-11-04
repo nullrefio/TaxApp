@@ -26,6 +26,46 @@ public sealed class TaxYearRules
     public DependentStandardDeductionRules DependentStandardDeduction { get; set; } = new();
     public EducatorExpenseRules EducatorExpenses { get; set; } = new();
     public HsaRules Hsa { get; set; } = new();
+    public SocialSecurityBenefitRules SocialSecurityBenefits { get; set; } = new();
+    public CapitalGainRules CapitalGains { get; set; } = new();
+    public InvestmentIncomeRules InvestmentIncome { get; set; } = new();
+}
+
+/// <summary>The Social Security Benefits Worksheet (Publication 915). The base amounts are fixed by law and not indexed.</summary>
+public sealed class SocialSecurityBenefitRules
+{
+    public ByFilingStatus<decimal> BaseAmount { get; set; } = new();
+    public ByFilingStatus<decimal> AdjustedBaseAmount { get; set; } = new();
+    public decimal LowerTierRate { get; set; }
+    public decimal UpperTierRate { get; set; }
+    public string Source { get; set; } = string.Empty;
+}
+
+/// <summary>The Qualified Dividends and Capital Gain Tax Worksheet: the top of the 0% and 15% rates, by taxable income.</summary>
+public sealed class CapitalGainRules
+{
+    public ByFilingStatus<decimal> ZeroRateMax { get; set; } = new();
+    public ByFilingStatus<decimal> FifteenRateMax { get; set; } = new();
+    public decimal FifteenRate { get; set; }
+    public decimal TwentyRate { get; set; }
+    public string Source { get; set; } = string.Empty;
+}
+
+/// <summary>Interest, dividend and retirement-distribution thresholds that decide which forms a return needs.</summary>
+public sealed class InvestmentIncomeRules
+{
+    /// <summary>Schedule B is required when interest or ordinary dividends are over this.</summary>
+    public decimal ScheduleBThreshold { get; set; }
+
+    /// <summary>A dependent with investment income over this owes tax at the parents' rate (Form 8615).</summary>
+    public decimal DependentInvestmentIncomeLimit { get; set; }
+
+    /// <summary>Net Investment Income Tax applies above this income (Form 8960); fixed by law.</summary>
+    public ByFilingStatus<decimal> NetInvestmentIncomeTaxThreshold { get; set; } = new();
+
+    /// <summary>Additional tax on an early retirement distribution with no exception.</summary>
+    public decimal EarlyDistributionTaxRate { get; set; }
+    public string Source { get; set; } = string.Empty;
 }
 
 /// <summary>Health savings account limits and the additional tax on distributions not used for medical expenses.</summary>
@@ -67,6 +107,10 @@ public sealed class ByFilingStatus<T>
     public T MarriedFilingJointly { get; set; } = default!;
     public T HeadOfHousehold { get; set; } = default!;
     public string Source { get; set; } = string.Empty;
+
+    /// <summary>Like <see cref="For"/>, but a qualifying surviving spouse gets the joint value (rates, capital gain breakpoints, NIIT).</summary>
+    public T ForRates(FilingStatusConstants status)
+        => status == FilingStatusConstants.QualifyingSurvivingSpouse ? MarriedFilingJointly : For(status);
 
     public T For(FilingStatusConstants status) => status switch
     {

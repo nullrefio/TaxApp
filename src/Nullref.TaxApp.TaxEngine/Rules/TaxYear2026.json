@@ -157,5 +157,51 @@
     "additionalTaxRate": 0.20,
     "additionalTaxExemptAge": 65,
     "source": "Rev. Proc. 2025-19 (2026 HSA limits); Form 8889 and instructions; IRC 223(b), 223(f)(4)"
+  },
+  "socialSecurityBenefits": {
+    "baseAmount": {
+      "single": 25000,
+      "marriedFilingJointly": 32000,
+      "headOfHousehold": 25000,
+      "source": "IRC 86(c)(1); Publication 915, Social Security Benefits Worksheet line 8 (fixed by law, not indexed)"
+    },
+    "adjustedBaseAmount": {
+      "single": 34000,
+      "marriedFilingJointly": 44000,
+      "headOfHousehold": 34000,
+      "source": "IRC 86(c)(2); Publication 915 (fixed by law, not indexed)"
+    },
+    "lowerTierRate": 0.50,
+    "upperTierRate": 0.85,
+    "source": "IRC 86; Publication 915 and the Form 1040 instructions, Social Security Benefits Worksheet"
+  },
+  "capitalGains": {
+    "zeroRateMax": {
+      "single": 49450,
+      "marriedFilingJointly": 98900,
+      "headOfHousehold": 66200,
+      "source": "Rev. Proc. 2025-32, maximum zero rate amount; section to be pinned at review (cross-checked against published 2026 summaries)"
+    },
+    "fifteenRateMax": {
+      "single": 545500,
+      "marriedFilingJointly": 613700,
+      "headOfHousehold": 579600,
+      "source": "Rev. Proc. 2025-32, maximum 15% rate amount; section to be pinned at review (cross-checked against published 2026 summaries)"
+    },
+    "fifteenRate": 0.15,
+    "twentyRate": 0.20,
+    "source": "IRC 1(h); Qualified Dividends and Capital Gain Tax Worksheet in the Form 1040 instructions"
+  },
+  "investmentIncome": {
+    "scheduleBThreshold": 1500,
+    "dependentInvestmentIncomeLimit": 2700,
+    "netInvestmentIncomeTaxThreshold": {
+      "single": 200000,
+      "marriedFilingJointly": 250000,
+      "headOfHousehold": 200000,
+      "source": "IRC 1411(b) (fixed by law, not indexed); Form 8960 instructions"
+    },
+    "earlyDistributionTaxRate": 0.10,
+    "source": "Form 1040 instructions (Schedule B requirement); Form 8615 instructions (twice the $1,350 dependent standard deduction minimum); IRC 72(t)"
   }
 }

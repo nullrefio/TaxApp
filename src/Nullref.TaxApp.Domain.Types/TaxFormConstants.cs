@@ -36,4 +36,12 @@ public enum TaxFormConstants
     [Display(Name = "Form 8889")]
     [Description("Health savings accounts")]
     Form8889 = 8,
+
+    [Display(Name = "Schedule B")]
+    [Description("Interest and ordinary dividends")]
+    ScheduleB = 9,
+
+    [Display(Name = "Worksheet")]
+    [Description("An IRS worksheet from the Form 1040 instructions or a publication")]
+    Worksheet = 10,
 }

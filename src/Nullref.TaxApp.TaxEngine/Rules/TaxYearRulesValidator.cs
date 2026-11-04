@@ -113,6 +113,27 @@ public static class TaxYearRulesValidator
         Positive(problems, "hsa.additionalTaxRate", hsa.AdditionalTaxRate);
         Positive(problems, "hsa.additionalTaxExemptAge", hsa.AdditionalTaxExemptAge);
 
+        var ssb = rules.SocialSecurityBenefits;
+        Require(problems, "socialSecurityBenefits.source", ssb.Source);
+        CheckByStatus(problems, "socialSecurityBenefits.baseAmount", ssb.BaseAmount);
+        CheckByStatus(problems, "socialSecurityBenefits.adjustedBaseAmount", ssb.AdjustedBaseAmount);
+        Positive(problems, "socialSecurityBenefits.lowerTierRate", ssb.LowerTierRate);
+        Positive(problems, "socialSecurityBenefits.upperTierRate", ssb.UpperTierRate);
+
+        var gains = rules.CapitalGains;
+        Require(problems, "capitalGains.source", gains.Source);
+        CheckByStatus(problems, "capitalGains.zeroRateMax", gains.ZeroRateMax);
+        CheckByStatus(problems, "capitalGains.fifteenRateMax", gains.FifteenRateMax);
+        Positive(problems, "capitalGains.fifteenRate", gains.FifteenRate);
+        Positive(problems, "capitalGains.twentyRate", gains.TwentyRate);
+
+        var investment = rules.InvestmentIncome;
+        Require(problems, "investmentIncome.source", investment.Source);
+        Positive(problems, "investmentIncome.scheduleBThreshold", investment.ScheduleBThreshold);
+        Positive(problems, "investmentIncome.dependentInvestmentIncomeLimit", investment.DependentInvestmentIncomeLimit);
+        Positive(problems, "investmentIncome.earlyDistributionTaxRate", investment.EarlyDistributionTaxRate);
+        CheckByStatus(problems, "investmentIncome.netInvestmentIncomeTaxThreshold", investment.NetInvestmentIncomeTaxThreshold);
+
         Require(problems, "box12.source", rules.Box12.Source);
         if (rules.Box12.AllowedCodes.Count == 0) problems.Add("box12.allowedCodes is missing.");
         foreach (var code in rules.Box12.AllowedCodes)

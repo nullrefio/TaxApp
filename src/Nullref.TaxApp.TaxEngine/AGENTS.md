@@ -10,6 +10,6 @@ Pure calculation engine, no I/O: `ReturnCalculator.Calculate(ReturnInput, TaxYea
 
 ## Known gaps and verification status
 
-Verified in the cloud: 100 tests pass (Wave B engine: Form 8889 HSA step, code W allowed) (Phase 2 Wave A engine: dependent standard deduction, educator expenses, estimated payments, and Form 8959, excess Social Security, box 12 allow-list as rules data `box12.allowedCodes`, several W-2s per person). Printing Form 8959 and Schedule 3 needs templates and field maps, which are not added yet. The 2026 figures are still marked draft and need a second person's hand check.
+Verified in the cloud: 116 tests pass (Wave C engine: 1099-INT/DIV/R/G and SSA-1099 inputs in `IncomeDocumentsInput`; Social Security Benefits Worksheet and Qualified Dividends and Capital Gain Tax Worksheet as `WS.SSB.L*` and `WS.QDCG.L*` lines; stops for REIT dividends, foreign tax, foreign accounts, NIIT, dependent investment income) (Phase 2 Wave A engine: dependent standard deduction, educator expenses, estimated payments, and Form 8959, excess Social Security, box 12 allow-list as rules data `box12.allowedCodes`, several W-2s per person). Printing Form 8959 and Schedule 3 needs templates and field maps, which are not added yet. The 2026 figures are still marked draft and need a second person's hand check.
 
 See `../AGENTS.md` for the solution-wide layout, dependency order and gaps.
