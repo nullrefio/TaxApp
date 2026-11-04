@@ -11,6 +11,6 @@ Feature services behind CQRS: Account, PasswordReset, TaxYear, TaxReturn, Eligib
 
 ## Known gaps and verification status
 
-No `Services.Core.Tests` project yet. Not built in the cloud (private packages).
+`Nullref.TaxApp.DataStorage.Services.Core.Tests` covers the pure pieces (`PacketDataBuilder`, engine-input mapping, input hash, gate stops). Service methods that need a `DataContext` are not tested yet. Nothing here is built in the cloud (private packages).
 
 See `../AGENTS.md` for the solution-wide layout, dependency order and gaps.

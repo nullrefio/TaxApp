@@ -1,0 +1,82 @@
+using Nullref.TaxApp.DataStorage.Services.Core.Features.Calculation.Utilities;
+using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Utilities;
+
+namespace Nullref.TaxApp.DataStorage.Services.Core.Tests;
+
+public class CalculationExtensionsTests
+{
+    private static DateTime Utc(int y, int m, int d) => new(y, m, d, 0, 0, 0, DateTimeKind.Utc);
+
+    private static DbEntity.TaxReturn JointReturn()
+    {
+        var spouse = new DbEntity.Filer { Role = FilerRoleConstants.Spouse, FirstName = "Jordan", LastName = "A", DateOfBirth = Utc(1992, 2, 3) };
+        var primary = new DbEntity.Filer { Role = FilerRoleConstants.Primary, FirstName = "Avery", LastName = "A", DateOfBirth = Utc(1990, 6, 15), IsBlind = true };
+
+        var spouseW2 = new DbEntity.W2 { FilerId = spouse.Id, Box1Wages = 20000, Box2FederalTaxWithheld = 1000 };
+        var primaryW2 = new DbEntity.W2 { FilerId = primary.Id, Box1Wages = 60000, Box2FederalTaxWithheld = 5000 };
+        primaryW2.W2Box12EntryList.Add(new DbEntity.W2Box12Entry { Code = Box12CodeConstants.TT, Amount = 800 });
+
+        var taxReturn = new DbEntity.TaxReturn { TaxYear = 2026, FilingStatus = FilingStatusConstants.MarriedFilingJointly, CharitableCashGifts = 300 };
+        // Added in the "wrong" order on purpose: the engine input must come out primary first.
+        taxReturn.FilerList.Add(spouse);
+        taxReturn.FilerList.Add(primary);
+        taxReturn.W2List.Add(spouseW2);
+        taxReturn.W2List.Add(primaryW2);
+        taxReturn.DependentList.Add(new DbEntity.Dependent
+        {
+            FirstName = "Kid", DateOfBirth = Utc(2018, 3, 1), Relationship = DependentRelationshipConstants.Child,
+            MonthsLivedWithFiler = 12, HasWorkValidSsn = true,
+        });
+        return taxReturn;
+    }
+
+    [Fact]
+    public void ToEngineInput_orders_filers_and_w2s_primary_first_and_maps_every_field()
+    {
+        var input = JointReturn().ToEngineInput();
+
+        Assert.Equal(2026, input.TaxYear);
+        Assert.Equal(FilingStatusConstants.MarriedFilingJointly, input.FilingStatus);
+        Assert.Equal([FilerRoleConstants.Primary, FilerRoleConstants.Spouse], input.Filers.Select(f => f.Role));
+        Assert.True(input.Filers[0].IsBlind);
+        Assert.Equal(new DateOnly(1990, 6, 15), input.Filers[0].DateOfBirth);
+        Assert.Equal([FilerRoleConstants.Primary, FilerRoleConstants.Spouse], input.W2s.Select(w => w.FilerRole));
+        Assert.Equal(60000m, input.W2s[0].Box1Wages);
+        var entry = Assert.Single(input.W2s[0].Box12Entries);
+        Assert.Equal(Box12CodeConstants.TT, entry.Code);
+        Assert.Single(input.Dependents);
+        Assert.Equal(300m, input.CharitableCashGifts);
+    }
+
+    [Fact]
+    public void Input_hash_is_stable_and_changes_with_the_inputs_or_the_rules_version()
+    {
+        var first = JointReturn().ToEngineInput().ComputeInputHash("TaxYear2026");
+        var again = JointReturn().ToEngineInput().ComputeInputHash("TaxYear2026");
+        Assert.Equal(64, first.Length);
+        Assert.Equal(first, again);
+
+        var changed = JointReturn();
+        changed.W2List.First().Box1Wages += 1;
+        Assert.NotEqual(first, changed.ToEngineInput().ComputeInputHash("TaxYear2026"));
+        Assert.NotEqual(first, JointReturn().ToEngineInput().ComputeInputHash("TaxYear2027"));
+    }
+
+    [Fact]
+    public void Gate_answers_become_stops_with_the_forms_needed()
+    {
+        var answers = new DbEntity.EligibilityAnswers { HasOtherIncome = true, IsItemizing = true };
+
+        var stops = answers.ToStops();
+
+        Assert.Equal([GateReasonConstants.OtherIncome, GateReasonConstants.Itemizing], stops.Select(s => s.Reason));
+        Assert.All(stops, s => Assert.False(string.IsNullOrWhiteSpace(s.FormsNeeded)));
+        Assert.Empty(new DbEntity.EligibilityAnswers().ToStops());
+    }
+
+    [Theory]
+    [InlineData("123-45-6789", "123456789")]
+    [InlineData(" 9 0 0 ", "900")]
+    public void DigitsOnly_strips_everything_but_digits(string value, string expected)
+        => Assert.Equal(expected, value.DigitsOnly());
+}
