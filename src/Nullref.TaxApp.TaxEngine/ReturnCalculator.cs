@@ -20,6 +20,7 @@ public static class ReturnCalculator
         new Schedule1AStep(),
         new CharitableStep(),
         new TaxableIncomeStep(),
+        new CapitalLossCarryoverStep(),
         new TaxStep(),
         new DependentCareCreditStep(),
         new EducationCreditStep(),

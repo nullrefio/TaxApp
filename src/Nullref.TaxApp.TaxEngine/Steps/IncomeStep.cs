@@ -28,8 +28,14 @@ public sealed class IncomeStep : ICalculationStep
             docs.Dividends.Sum(d => d.QualifiedDividends), "Form 1099-DIV box 1b.");
         var ordinary = sheet.Set(LineIds.OrdinaryDividends, TaxFormConstants.Form1040, "Ordinary dividends",
             docs.Dividends.Sum(d => d.OrdinaryDividends), "Form 1099-DIV box 1a.");
-        var capitalGains = sheet.Set(LineIds.CapitalGainDistributions, TaxFormConstants.Form1040, "Capital gain distributions",
+        var distributions = sheet.Set(LineIds.CapitalGainDistributions, TaxFormConstants.Form1040, "Capital gain distributions",
             docs.Dividends.Sum(d => d.CapitalGainDistributions), "Form 1099-DIV box 2a. No Schedule D is needed when these are the only gains.");
+        var schedD = ScheduleDWorksheet.Compute(sheet, input, rules, distributions);
+        var capitalGains = sheet.Set(LineIds.CapitalGainOrLoss, TaxFormConstants.Form1040, "Capital gain or loss", schedD.CapitalGainOrLoss,
+            schedD.Filed ? "From Schedule D: sales, capital gain distributions and any carryover; a net loss is limited each year."
+                : "Capital gain distributions; no Schedule D is needed.");
+        sheet.Set(LineIds.NetCapitalGain, TaxFormConstants.Form1040, "Net capital gain taxed at capital gain rates", schedD.NetCapitalGain,
+            schedD.Filed ? "The smaller of Schedule D lines 15 and 16 when both are gains." : "Capital gain distributions.");
 
         var iraGross = sheet.Set(LineIds.IraGross, TaxFormConstants.Form1040, "IRA distributions",
             docs.Retirement.Where(r => r.IsIra).Sum(r => r.GrossDistribution), "Form 1099-R box 1 with the IRA box checked.");
@@ -76,7 +82,7 @@ public sealed class IncomeStep : ICalculationStep
             $"Total income minus adjustments of {StepHelpers.Money(adjustments)}.");
 
         var investment = sheet.Set(LineIds.InvestmentIncome, TaxFormConstants.Form1040, "Investment income",
-            interest + ordinary + capitalGains, "Interest, ordinary dividends and capital gain distributions.");
+            interest + ordinary + Math.Max(0m, capitalGains), "Interest, ordinary dividends and net capital gain.");
         if (investment > 0m && agi > rules.InvestmentIncome.NetInvestmentIncomeTaxThreshold.ForRates(input.FilingStatus))
             throw new RuleNotSupportedException(GateReasonConstants.InvestmentIncomeTax,
                 "Investment income with income over the threshold owes the Net Investment Income Tax (Form 8960).");

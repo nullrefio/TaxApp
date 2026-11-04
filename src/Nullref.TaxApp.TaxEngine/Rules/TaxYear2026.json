@@ -190,6 +190,7 @@
     },
     "fifteenRate": 0.15,
     "twentyRate": 0.20,
+    "lossLimit": 3000,
     "source": "IRC 1(h); Qualified Dividends and Capital Gain Tax Worksheet in the Form 1040 instructions"
   },
   "investmentIncome": {

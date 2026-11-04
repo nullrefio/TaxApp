@@ -60,4 +60,8 @@ public enum TaxFormConstants
     [Display(Name = "Form 8863")]
     [Description("Education credits")]
     Form8863 = 14,
+
+    [Display(Name = "Schedule D")]
+    [Description("Capital gains and losses")]
+    ScheduleD = 15,
 }

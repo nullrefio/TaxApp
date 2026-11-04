@@ -15,7 +15,7 @@ internal static class CapitalGainTaxWorksheet
 
         var l1 = Line(1, "taxable income", taxableIncome, "Form 1040 line 15.");
         var l2 = Line(2, "qualified dividends", qualifiedDividends, "Form 1040 line 3a.");
-        var l3 = Line(3, "capital gain distributions", capitalGainDistributions, "Form 1040 line 7 (no Schedule D).");
+        var l3 = Line(3, "net capital gain", capitalGainDistributions, "Capital gain distributions on Form 1040 line 7, or the smaller of Schedule D lines 15 and 16.");
         var l4 = Line(4, "lines 2 and 3 added", l2 + l3, "");
         var l5 = Line(5, "line 1 minus line 4", Math.Max(0m, l1 - l4), "Income taxed at ordinary rates; not below zero.");
         var l6 = Line(6, "top of the 0% rate", gains.ZeroRateMax.ForRates(status), "For the filing status.");

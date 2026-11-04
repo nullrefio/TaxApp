@@ -51,6 +51,6 @@ public sealed class PaymentsStep : ICalculationStep
         var docs = input.IncomeDocuments ?? IncomeDocumentsInput.None;
         return docs.Interest.Sum(i => i.FederalTaxWithheld) + docs.Dividends.Sum(d => d.FederalTaxWithheld)
             + docs.SocialSecurity.Sum(s => s.FederalTaxWithheld) + docs.Retirement.Sum(r => r.FederalTaxWithheld)
-            + docs.Unemployment.Sum(u => u.FederalTaxWithheld);
+            + docs.Unemployment.Sum(u => u.FederalTaxWithheld) + docs.SalesOrNone.Sum(s => s.FederalTaxWithheld);
     }
 }

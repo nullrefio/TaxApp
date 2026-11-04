@@ -12,11 +12,11 @@ public sealed class TaxStep : ICalculationStep
     public void Apply(ReturnWorksheet sheet, ReturnInput input, TaxYearRules rules)
     {
         var income = sheet.Get(LineIds.TaxableIncome);
-        var preferential = sheet.Get(LineIds.QualifiedDividends) + sheet.Get(LineIds.CapitalGainDistributions);
+        var preferential = sheet.Get(LineIds.QualifiedDividends) + sheet.Get(LineIds.NetCapitalGain);
         if (income > 0m && preferential > 0m)
         {
             var worksheetTax = CapitalGainTaxWorksheet.Compute(sheet, input.FilingStatus, rules, income,
-                sheet.Get(LineIds.QualifiedDividends), sheet.Get(LineIds.CapitalGainDistributions));
+                sheet.Get(LineIds.QualifiedDividends), sheet.Get(LineIds.NetCapitalGain));
             sheet.Set(LineIds.Tax, TaxFormConstants.Form1040, "Tax", worksheetTax,
                 $"Qualified Dividends and Capital Gain Tax Worksheet, {input.FilingStatus}, taxable income {StepHelpers.Money(income)}.");
             return;

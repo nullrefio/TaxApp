@@ -47,6 +47,21 @@ public sealed record RetirementDistributionInput(
 /// <summary>Form 1099-G box 1 and box 4.</summary>
 public sealed record UnemploymentInput(FilerRoleConstants Role, decimal Amount, decimal FederalTaxWithheld);
 
+/// <summary>One line of a Form 1099-B: a sale of stock, a fund or a bond. Only sales whose basis was reported to the IRS and that need no adjustment are supported.</summary>
+/// <param name="Proceeds">Box 1d.</param>
+/// <param name="CostBasis">Box 1e.</param>
+/// <param name="IsLongTerm">Held more than one year (box 2 long-term).</param>
+/// <param name="BasisReportedToIrs">Box 12 is checked: the basis was reported to the IRS.</param>
+/// <param name="HasAdjustments">A wash sale (box 1g) or any other adjustment.</param>
+public sealed record SaleInput(
+    FilerRoleConstants Role,
+    decimal Proceeds,
+    decimal CostBasis,
+    bool IsLongTerm,
+    decimal FederalTaxWithheld,
+    bool BasisReportedToIrs = true,
+    bool HasAdjustments = false);
+
 /// <param name="HasForeignAccountOrTrust">The answer to the Schedule B Part III questions; "yes" stops the return.</param>
 public sealed record IncomeDocumentsInput(
     IReadOnlyList<InterestInput> Interest,
@@ -54,11 +69,14 @@ public sealed record IncomeDocumentsInput(
     IReadOnlyList<SocialSecurityInput> SocialSecurity,
     IReadOnlyList<RetirementDistributionInput> Retirement,
     IReadOnlyList<UnemploymentInput> Unemployment,
-    bool HasForeignAccountOrTrust = false)
+    bool HasForeignAccountOrTrust = false,
+    IReadOnlyList<SaleInput>? Sales = null)
 {
     public static IncomeDocumentsInput None { get; } = new([], [], [], [], []);
 
     internal IEnumerable<FilerRoleConstants> Roles =>
         Interest.Select(i => i.Role).Concat(Dividends.Select(d => d.Role)).Concat(SocialSecurity.Select(s => s.Role))
-            .Concat(Retirement.Select(r => r.Role)).Concat(Unemployment.Select(u => u.Role));
+            .Concat(Retirement.Select(r => r.Role)).Concat(Unemployment.Select(u => u.Role)).Concat(SalesOrNone.Select(s => s.Role));
+
+    public IReadOnlyList<SaleInput> SalesOrNone => Sales ?? [];
 }

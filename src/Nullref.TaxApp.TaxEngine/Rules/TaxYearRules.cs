@@ -160,6 +160,9 @@ public sealed class CapitalGainRules
     public ByFilingStatus<decimal> FifteenRateMax { get; set; } = new();
     public decimal FifteenRate { get; set; }
     public decimal TwentyRate { get; set; }
+
+    /// <summary>The most a net capital loss can reduce income in one year ($3,000; half that when married filing separately).</summary>
+    public decimal LossLimit { get; set; }
     public string Source { get; set; } = string.Empty;
 }
 

@@ -96,6 +96,10 @@ public static class LineIds
     public const string SocialSecurityBenefits = "F1040.SocialSecurityBenefits";
     public const string TaxableSocialSecurity = "F1040.TaxableSocialSecurity";
     public const string CapitalGainDistributions = "F1040.CapitalGainDistributions";
+    public const string CapitalGainOrLoss = "F1040.CapitalGainOrLoss";
+    public const string NetCapitalGain = "F1040.NetCapitalGain";
+    public const string CapitalLossCarryoverShort = "SD.CarryoverShort";
+    public const string CapitalLossCarryoverLong = "SD.CarryoverLong";
     public const string Unemployment = "S1.Unemployment";
     public const string EarlyWithdrawalPenalty = "S1.EarlyWithdrawalPenalty";
     public const string EarlyDistributionTax = "S2.EarlyDistributionTax";
@@ -126,6 +130,9 @@ public static class LineIds
     public static string SocialSecurityWorksheet(int line) => $"WS.SSB.L{line}";
 
     /// <summary>A line of the Qualified Dividends and Capital Gain Tax Worksheet, for example <c>WS.QDCG.L25</c>.</summary>
+    /// <summary>A line of Schedule D, for example <c>SD.L16</c>.</summary>
+    public static string ScheduleD(int line) => $"SD.L{line}";
+
     public static string CapitalGainWorksheet(int line) => $"WS.QDCG.L{line}";
 
     public const string HsaDeduction = "F8889.HsaDeduction";

@@ -122,4 +122,8 @@ public enum GateReasonConstants
     [Display(Name = "Education credit for a student under 24")]
     [Description("A student under 24 may not get the refundable part of the American Opportunity Credit, which Form 8863 decides from support and parent questions")]
     EducationCreditStudentUnderTwentyFour = 29,
+
+    [Display(Name = "Stock sales need Form 8949")]
+    [Description("A sale whose basis was not reported to the IRS, or with a wash sale or other adjustment, needs Form 8949 and the full Schedule D")]
+    CapitalGainsNeedForm8949 = 30,
 }

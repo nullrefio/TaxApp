@@ -126,6 +126,7 @@ public static class TaxYearRulesValidator
         CheckByStatus(problems, "capitalGains.fifteenRateMax", gains.FifteenRateMax);
         Positive(problems, "capitalGains.fifteenRate", gains.FifteenRate);
         Positive(problems, "capitalGains.twentyRate", gains.TwentyRate);
+        Positive(problems, "capitalGains.lossLimit", gains.LossLimit);
 
         var investment = rules.InvestmentIncome;
         Require(problems, "investmentIncome.source", investment.Source);

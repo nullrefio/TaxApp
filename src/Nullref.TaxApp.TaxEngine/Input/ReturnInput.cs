@@ -13,7 +13,9 @@ public sealed record ReturnInput(
     IReadOnlyList<HsaInput>? HsaAccounts = null,
     IncomeDocumentsInput? IncomeDocuments = null,
     IReadOnlyList<RetirementSavingInput>? RetirementSavings = null,
-    decimal StudentLoanInterest = 0m);
+    decimal StudentLoanInterest = 0m,
+    decimal ShortTermCapitalLossCarryover = 0m,
+    decimal LongTermCapitalLossCarryover = 0m);
 
 /// <param name="IsFullTimeStudent">A full-time student for at least five months; they cannot take the Saver's Credit.</param>
 /// <param name="HasWorkValidSsn">The Social Security number is valid for work; the Earned Income Credit needs it for every filer.</param>
