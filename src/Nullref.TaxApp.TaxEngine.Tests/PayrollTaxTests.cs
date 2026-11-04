@@ -103,7 +103,6 @@ public class PayrollTaxTests
     [InlineData(Box12CodeConstants.B)]
     [InlineData(Box12CodeConstants.M)]
     [InlineData(Box12CodeConstants.N)]
-    [InlineData(Box12CodeConstants.W)]
     public void Box_12_codes_that_need_other_forms_still_stop(Box12CodeConstants code)
     {
         var ex = Assert.Throws<RuleNotSupportedException>(() =>

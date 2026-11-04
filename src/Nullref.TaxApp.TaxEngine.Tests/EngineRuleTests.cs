@@ -125,7 +125,7 @@ public class EngineRuleTests
             GateReasonConstants.W2AllocatedTips => w2 with { Box8AllocatedTips = 1 },
             GateReasonConstants.W2DependentCareBenefits => w2 with { Box10DependentCareBenefits = 1 },
             GateReasonConstants.W2StatutoryEmployee => w2 with { IsStatutoryEmployee = true },
-            GateReasonConstants.Box12CodeNotAllowed => w2 with { Box12Entries = [new Box12Input(Box12CodeConstants.W, 100)] },
+            GateReasonConstants.Box12CodeNotAllowed => w2 with { Box12Entries = [new Box12Input(Box12CodeConstants.A, 100)] },
             _ => w2
         } };
 

@@ -15,9 +15,9 @@ public sealed class TotalTaxStep : ICalculationStep
             sheet.Get(LineIds.NonrefundableCredit), "From Schedule 8812.");
 
         var tax = sheet.Get(LineIds.Tax);
-        var additional = sheet.Get(LineIds.AdditionalMedicareTax);
+        var additional = sheet.Get(LineIds.AdditionalMedicareTax) + sheet.Get(LineIds.HsaAdditionalTax);
         sheet.Set(LineIds.TotalTax, TaxFormConstants.Form1040, "Total tax",
             Math.Max(0m, tax - credits) + additional,
-            $"Tax {StepHelpers.Money(tax)} minus credits {StepHelpers.Money(credits)}, plus Additional Medicare Tax {StepHelpers.Money(additional)} (Schedule 2).");
+            $"Tax {StepHelpers.Money(tax)} minus credits {StepHelpers.Money(credits)}, plus additional taxes of {StepHelpers.Money(additional)} (Schedule 2: Additional Medicare Tax and the HSA distribution tax).");
     }
 }

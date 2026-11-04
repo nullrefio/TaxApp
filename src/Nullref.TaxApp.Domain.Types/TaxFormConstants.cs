@@ -28,4 +28,12 @@ public enum TaxFormConstants
     [Display(Name = "Form 8959")]
     [Description("Additional Medicare Tax")]
     Form8959 = 6,
+
+    [Display(Name = "Schedule 1")]
+    [Description("Additional income and adjustments to income")]
+    Schedule1 = 7,
+
+    [Display(Name = "Form 8889")]
+    [Description("Health savings accounts")]
+    Form8889 = 8,
 }

@@ -8,7 +8,9 @@ public sealed record ReturnInput(
     IReadOnlyList<DependentInput> Dependents,
     IReadOnlyList<W2Input> W2s,
     decimal CharitableCashGifts,
-    decimal EstimatedPayments = 0m);
+    decimal EstimatedPayments = 0m,
+    int? SpouseYearOfDeath = null,
+    IReadOnlyList<HsaInput>? HsaAccounts = null);
 
 /// <param name="CanBeClaimedAsDependent">Someone else can claim this person; they get the dependent standard deduction.</param>
 /// <param name="IsEligibleEducator">A K-12 teacher, instructor, counselor, principal or aide for at least 900 hours.</param>
@@ -26,6 +28,20 @@ public sealed record DependentInput(
     DependentRelationshipConstants Relationship,
     int MonthsLivedWithFiler,
     bool HasWorkValidSsn);
+
+/// <param name="MonthlyCoverage">Twelve entries, January first.</param>
+/// <param name="PersonalContributions">Contributions made outside payroll, including by others for this person.</param>
+/// <param name="Distributions">Form 1099-SA box 1 for normal distributions.</param>
+/// <param name="QualifiedExpensesPaid">Qualified medical expenses paid from those distributions.</param>
+/// <param name="FamilyLimitShare">This person's share (0 to 1) of the family limit when both spouses have an HSA and either has family coverage.</param>
+public sealed record HsaInput(
+    FilerRoleConstants Role,
+    IReadOnlyList<HsaCoverageConstants> MonthlyCoverage,
+    decimal PersonalContributions,
+    decimal Distributions,
+    decimal QualifiedExpensesPaid,
+    decimal FamilyLimitShare,
+    bool IsDisabled);
 
 public sealed record Box12Input(Box12CodeConstants Code, decimal Amount);
 

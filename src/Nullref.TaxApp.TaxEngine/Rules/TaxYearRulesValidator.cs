@@ -98,6 +98,21 @@ public static class TaxYearRulesValidator
         Positive(problems, "payrollTax.additionalMedicareRate", payroll.AdditionalMedicareRate);
         CheckByStatus(problems, "payrollTax.additionalMedicareThreshold", payroll.AdditionalMedicareThreshold);
 
+        Require(problems, "dependentStandardDeduction.source", rules.DependentStandardDeduction.Source);
+        Positive(problems, "dependentStandardDeduction.minimum", rules.DependentStandardDeduction.Minimum);
+        Positive(problems, "dependentStandardDeduction.earnedIncomeAddOn", rules.DependentStandardDeduction.EarnedIncomeAddOn);
+        Require(problems, "educatorExpenses.source", rules.EducatorExpenses.Source);
+        Positive(problems, "educatorExpenses.perEducator", rules.EducatorExpenses.PerEducator);
+
+        var hsa = rules.Hsa;
+        Require(problems, "hsa.source", hsa.Source);
+        Positive(problems, "hsa.selfOnlyLimit", hsa.SelfOnlyLimit);
+        Positive(problems, "hsa.familyLimit", hsa.FamilyLimit);
+        Positive(problems, "hsa.catchUpAmount", hsa.CatchUpAmount);
+        Positive(problems, "hsa.catchUpAge", hsa.CatchUpAge);
+        Positive(problems, "hsa.additionalTaxRate", hsa.AdditionalTaxRate);
+        Positive(problems, "hsa.additionalTaxExemptAge", hsa.AdditionalTaxExemptAge);
+
         Require(problems, "box12.source", rules.Box12.Source);
         if (rules.Box12.AllowedCodes.Count == 0) problems.Add("box12.allowedCodes is missing.");
         foreach (var code in rules.Box12.AllowedCodes)

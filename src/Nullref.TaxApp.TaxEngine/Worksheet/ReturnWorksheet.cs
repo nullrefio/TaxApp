@@ -43,6 +43,9 @@ public static class LineIds
     public const string Wages = "F1040.Wages";
     public const string TotalIncome = "F1040.TotalIncome";
     public const string AdjustedGrossIncome = "F1040.AdjustedGrossIncome";
+    public const string AdjustmentsToIncome = "F1040.AdjustmentsToIncome";
+    public const string EstimatedPayments = "F1040.EstimatedPayments";
+    public const string EducatorExpenses = "S1.EducatorExpenses";
     public const string StandardDeduction = "F1040.StandardDeduction";
     public const string Schedule1ADeduction = "F1040.Schedule1ADeduction";
     public const string CharitableDeduction = "F1040.CharitableDeduction";
@@ -81,4 +84,11 @@ public static class LineIds
     public const string AdditionalMedicareTaxWithheld = "F8959.AdditionalMedicareTaxWithheld";
 
     public const string ExcessSocialSecurity = "S3.ExcessSocialSecurity";
+
+    public const string HsaDeduction = "F8889.HsaDeduction";
+    public const string HsaTaxableDistributions = "F8889.TaxableDistributions";
+    public const string HsaAdditionalTax = "F8889.AdditionalTax";
+
+    /// <summary>A Form 8889 line for one person, for example <c>F8889.Primary.Limit</c>.</summary>
+    public static string Hsa(FilerRoleConstants role, string line) => $"F8889.{role}.{line}";
 }

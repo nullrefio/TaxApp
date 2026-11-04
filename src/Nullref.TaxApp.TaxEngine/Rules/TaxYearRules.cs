@@ -25,6 +25,25 @@ public sealed class TaxYearRules
     public Box12Rules Box12 { get; set; } = new();
     public DependentStandardDeductionRules DependentStandardDeduction { get; set; } = new();
     public EducatorExpenseRules EducatorExpenses { get; set; } = new();
+    public HsaRules Hsa { get; set; } = new();
+}
+
+/// <summary>Health savings account limits and the additional tax on distributions not used for medical expenses.</summary>
+public sealed class HsaRules
+{
+    public decimal SelfOnlyLimit { get; set; }
+    public decimal FamilyLimit { get; set; }
+
+    /// <summary>Extra contribution for an account holder at least <see cref="CatchUpAge"/> at the end of the year.</summary>
+    public decimal CatchUpAmount { get; set; }
+    public int CatchUpAge { get; set; }
+
+    /// <summary>Rate on distributions not used for qualified medical expenses.</summary>
+    public decimal AdditionalTaxRate { get; set; }
+
+    /// <summary>The additional tax does not apply from this age (or when disabled).</summary>
+    public int AdditionalTaxExemptAge { get; set; }
+    public string Source { get; set; } = string.Empty;
 }
 
 /// <summary>Standard deduction for a filer someone else can claim: the larger of the minimum or earned income plus the add-on, up to the regular amount.</summary>
@@ -54,6 +73,9 @@ public sealed class ByFilingStatus<T>
         FilingStatusConstants.Single => Single,
         FilingStatusConstants.MarriedFilingJointly => MarriedFilingJointly,
         FilingStatusConstants.HeadOfHousehold => HeadOfHousehold,
+        // Qualifying surviving spouse uses the joint standard deduction and rates (read directly where that is true);
+        // every other threshold, cap and phase-out in the law treats this status like an unmarried filer.
+        FilingStatusConstants.QualifyingSurvivingSpouse => Single,
         _ => throw new ReturnInputException($"Filing status {status} is not supported.")
     };
 }

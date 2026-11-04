@@ -14,6 +14,7 @@ public static class ReturnCalculator
     /// <summary>The steps in the order they run. A step only reads lines written by steps before it.</summary>
     public static IReadOnlyList<ICalculationStep> Steps { get; } =
     [
+        new HsaStep(),
         new IncomeStep(),
         new StandardDeductionStep(),
         new Schedule1AStep(),
@@ -49,7 +50,7 @@ public static class ReturnCalculator
     {
         var expectedFilers = input.FilingStatus switch
         {
-            FilingStatusConstants.Single or FilingStatusConstants.HeadOfHousehold => 1,
+            FilingStatusConstants.Single or FilingStatusConstants.HeadOfHousehold or FilingStatusConstants.QualifyingSurvivingSpouse => 1,
             FilingStatusConstants.MarriedFilingJointly => 2,
             _ => throw new ReturnInputException($"Filing status {input.FilingStatus} is not supported.")
         };
@@ -57,11 +58,25 @@ public static class ReturnCalculator
         if (input.Filers.Count != expectedFilers)
             throw new ReturnInputException($"{input.FilingStatus} needs {expectedFilers} filer(s) but {input.Filers.Count} were given.");
 
+        if (input.FilingStatus == FilingStatusConstants.QualifyingSurvivingSpouse)
+        {
+            if (input.SpouseYearOfDeath is null
+                || input.SpouseYearOfDeath != input.TaxYear - 1 && input.SpouseYearOfDeath != input.TaxYear - 2)
+                throw new ReturnInputException(
+                    $"A qualifying surviving spouse's spouse must have died in {input.TaxYear - 2} or {input.TaxYear - 1}.");
+
+            if (!input.Dependents.Any(d => d.Relationship is DependentRelationshipConstants.Child
+                    or DependentRelationshipConstants.Stepchild or DependentRelationshipConstants.FosterChild))
+                throw new ReturnInputException("A qualifying surviving spouse needs a dependent child, stepchild or foster child.");
+        }
+
         if (input.Filers.Any(f => f.CanBeClaimedAsDependent) && input.FilingStatus != FilingStatusConstants.Single)
             throw new RuleNotSupportedException(GateReasonConstants.ClaimableAsDependent,
                 "Someone who can be claimed as a dependent is supported only when filing as single.");
         if (input.EstimatedPayments < 0 || input.Filers.Any(f => f.EducatorExpenses < 0))
             throw new ReturnInputException("Amounts cannot be negative.");
+
+        ValidateHsa(input, rules);
 
         var roles = input.Filers.Select(f => f.Role).ToHashSet();
         foreach (var w2 in input.W2s)
@@ -87,6 +102,35 @@ public static class ReturnCalculator
                     throw new RuleNotSupportedException(GateReasonConstants.Box12CodeNotAllowed,
                         $"W-2 box 12 code {entry.Code} is not supported.");
             }
+        }
+    }
+
+    private static void ValidateHsa(ReturnInput input, TaxYearRules rules)
+    {
+        var accounts = input.HsaAccounts ?? [];
+        if (accounts.GroupBy(a => a.Role).Any(g => g.Count() > 1))
+            throw new ReturnInputException("Only one HSA per person is supported.");
+
+        foreach (var account in accounts)
+        {
+            if (input.Filers.All(f => f.Role != account.Role))
+                throw new ReturnInputException($"An HSA belongs to the {account.Role} filer, who is not on this return.");
+            if (account.MonthlyCoverage.Count != 12)
+                throw new ReturnInputException("An HSA needs coverage for each of the 12 months.");
+            if (account.PersonalContributions < 0 || account.Distributions < 0 || account.QualifiedExpensesPaid < 0)
+                throw new ReturnInputException("Amounts cannot be negative.");
+            if (account.FamilyLimitShare is < 0m or > 1m)
+                throw new ReturnInputException("The family limit share must be between 0 and 1.");
+        }
+
+        if (accounts.Count == 2 && Math.Abs(accounts[0].FamilyLimitShare + accounts[1].FamilyLimitShare - 1m) > 0.0001m)
+            throw new ReturnInputException("The two spouses' shares of the family limit must add up to 100%.");
+
+        // Box 12 code W means an HSA exists, so Form 8889 is required for that person.
+        foreach (var role in input.W2s.Where(w => w.Box12Entries.Any(e => e.Code == Box12CodeConstants.W)).Select(w => w.FilerRole).Distinct())
+        {
+            if (accounts.All(a => a.Role != role))
+                throw new ReturnInputException($"A W-2 for the {role} filer shows HSA contributions (box 12 code W); the HSA details are needed for Form 8889.");
         }
     }
 }

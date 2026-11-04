@@ -137,7 +137,25 @@
     "source": "2026 Social Security wage base from the SSA 2026 COLA announcement; rates from IRC 3101 and 3111; Form 8959 and Schedule 3 line 11 instructions"
   },
   "box12": {
-    "allowedCodes": [ "TP", "TT", "C", "D", "E", "F", "G", "S", "J", "P", "V", "Y", "AA", "BB", "DD", "EE" ],
-    "source": "General Instructions for Forms W-2 and W-3 (box 12). Elective deferral codes are already left out of box 1 or taxed as required; C, DD, J, P, V and Y are informational. A, B, M, N and W stay stopped until Schedule 2 and Form 8889 are supported."
+    "allowedCodes": [ "TP", "TT", "W", "C", "D", "E", "F", "G", "S", "J", "P", "V", "Y", "AA", "BB", "DD", "EE" ],
+    "source": "General Instructions for Forms W-2 and W-3 (box 12). Elective deferral codes are already left out of box 1 or taxed as required; C, DD, J, P, V and Y are informational. A, B, M, N stay stopped until Schedule 2 is supported. W (HSA) is allowed because Form 8889 is supported."
+  },
+  "dependentStandardDeduction": {
+    "minimum": 1350,
+    "earnedIncomeAddOn": 450,
+    "source": "Rev. Proc. 2025-32, standard deduction for dependents; Form 1040 instructions, Standard Deduction Worksheet for Dependents"
+  },
+  "educatorExpenses": {
+    "perEducator": 350,
+    "source": "IRC 62(a)(2)(D); Rev. Proc. 2025-32 (educator expense limit); Schedule 1 line 11"
+  },
+  "hsa": {
+    "selfOnlyLimit": 4400,
+    "familyLimit": 8750,
+    "catchUpAmount": 1000,
+    "catchUpAge": 55,
+    "additionalTaxRate": 0.20,
+    "additionalTaxExemptAge": 65,
+    "source": "Rev. Proc. 2025-19 (2026 HSA limits); Form 8889 and instructions; IRC 223(b), 223(f)(4)"
   }
 }

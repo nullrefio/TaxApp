@@ -70,4 +70,8 @@ public enum GateReasonConstants
     [Display(Name = "W-2 box 12 code not supported")]
     [Description("Codes W, A, B, M, N and any code not on the allow-list need Form 8889 or Schedule 2")]
     Box12CodeNotAllowed = 16,
+
+    [Display(Name = "HSA contributions over the limit")]
+    [Description("Excess HSA contributions need Form 5329")]
+    HsaContributionOverLimit = 17,
 }
