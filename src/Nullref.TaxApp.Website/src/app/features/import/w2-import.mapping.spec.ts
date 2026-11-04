@@ -54,10 +54,11 @@ describe('w2 import mapping', () => {
     expect(result).toEqual(['the employer name', 'your name', 'box 1 (wages)']);
   });
 
-  it('leaves informational box 12 codes out of the W-2 it creates', () => {
+  it('carries the supported box 12 codes and reports the rest as left out', () => {
     const fields = toW2Fields(parsed(), 'Primary');
-    expect(fields.box12Entries).toEqual([]);
-    expect(leftOutBox12(parsed())).toEqual(['D', 'DD']);
+    expect(fields.box12Entries.map((e) => e.code)).toEqual(['D', 'DD']);
+    expect(leftOutBox12(parsed())).toEqual([]);
+    expect(leftOutBox12(parsed({ box12Entries: [{ code: 'D', amount: 100 }, { code: 'H', amount: 50 }] }))).toEqual(['H']);
   });
 
   it('keeps box 12 codes the wizard knows', () => {

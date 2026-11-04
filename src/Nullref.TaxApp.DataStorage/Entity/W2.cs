@@ -1,9 +1,9 @@
 namespace Nullref.TaxApp.DataStorage.Entity;
 
 /// <summary>
-/// One W-2 per filer in version 1 (unique <see cref="FilerId"/>). Box numbers follow the paper form; box 9 is
-/// not on current forms, so there is no column for it. Boxes 8, 10 and 13 and any box 12 code outside the
-/// allow-list stop the wizard before a calculation is ever made.
+/// A W-2 for one filer; a person can have several (one per employer). Box numbers follow the paper form; box 9 is
+/// not on current forms, so there is no column for it. Boxes 8 and 10, the statutory employee box and any box 12 code
+/// outside the year's allow-list (rules data) stop the wizard before a calculation is ever made.
 /// </summary>
 public class W2 : AuditableEntityBase
 {
@@ -22,8 +22,7 @@ public class W2 : AuditableEntityBase
     public Guid TaxReturnId { get; set; }
 
     [Required]
-    // One W-2 per filer in v1; phase 6 (two W-2s per person) drops the uniqueness.
-    [Indexed(isUnique: true)]
+    [Indexed]
     public Guid FilerId { get; set; }
 
     [Required]
@@ -72,6 +71,10 @@ public class W2 : AuditableEntityBase
     /// <summary>Box 13 statutory employee.</summary>
     [Required]
     public bool IsStatutoryEmployee { get; set; }
+
+    /// <summary>Box 13 retirement plan: the employer offered a plan to this person. Decides whether an IRA contribution is deductible.</summary>
+    [Required]
+    public bool IsRetirementPlan { get; set; }
 
     /// <summary>Box 14b tipped occupation code, needed with box 12 code TP.</summary>
     [MaxLength(MaxLengthValues.Box14bOccupationCode)]

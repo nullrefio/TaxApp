@@ -2,6 +2,7 @@ using Nullref.Common.ModelBases.Exceptions;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Models;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Services;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Utilities;
+using Nullref.TaxApp.TaxEngine.Rules;
 
 namespace Nullref.TaxApp.DataStorage.Services.Core.Features.W2.Services;
 
@@ -19,25 +20,26 @@ public interface IW2Service
 
 /// <summary>
 /// W-2 entry. The gate's W-2 checks run here: allocated tips, dependent care benefits, statutory employee and
-/// unsupported box 12 codes stop the entry with the reason, so the wizard never holds a W-2 the engine would refuse.
+/// box 12 codes outside the tax year's allow-list stop the entry with the reason, so the wizard never holds a W-2 the
+/// engine would refuse. A person can have several W-2s.
 /// </summary>
 [ScopedLifetime]
 public class W2Service : ReturnServiceBase, IW2Service
 {
-    public W2Service(IServiceConfiguration serviceConfiguration) : base(serviceConfiguration)
+    private readonly ITaxYearRulesProvider _rulesProvider;
+
+    public W2Service(IServiceConfiguration serviceConfiguration, ITaxYearRulesProvider rulesProvider) : base(serviceConfiguration)
     {
+        _rulesProvider = rulesProvider.ThrowIfArgumentNull();
     }
 
     public async Task<W2Model> Create(Guid taxReturnId, W2WriteModel model)
     {
         model.Validate();
-        ThrowIfStopped(model);
 
         var entity = await LoadOwned(taxReturnId);
+        ThrowIfStopped(model, _rulesProvider.Get(entity.TaxYear));
         var filer = FindFiler(entity, model.FilerRole);
-
-        if (entity.W2List.Any(w => w.FilerId == filer.Id))
-            throw new EntityExistsException("This filer already has a W-2. Edit it instead.");
 
         var w2 = new DbEntity.W2 { TaxReturnId = entity.Id, FilerId = filer.Id };
         Apply(w2, model);
@@ -53,9 +55,9 @@ public class W2Service : ReturnServiceBase, IW2Service
     public async Task<W2Model> Update(Guid taxReturnId, Guid w2Id, W2WriteModel model)
     {
         model.Validate();
-        ThrowIfStopped(model);
 
         var entity = await LoadOwned(taxReturnId);
+        ThrowIfStopped(model, _rulesProvider.Get(entity.TaxYear));
         var w2 = entity.W2List.FirstOrDefault(w => w.Id == w2Id) ?? throw new EntityNotFoundException(nameof(_context.W2));
         var filer = entity.FilerList.First(f => f.Id == w2.FilerId);
 
@@ -106,6 +108,7 @@ public class W2Service : ReturnServiceBase, IW2Service
         w2.Box8AllocatedTips = model.Box8AllocatedTips;
         w2.Box10DependentCareBenefits = model.Box10DependentCareBenefits;
         w2.IsStatutoryEmployee = model.IsStatutoryEmployee;
+        w2.IsRetirementPlan = model.IsRetirementPlan;
         w2.Box14bOccupationCode = model.Box14bOccupationCode.EmptyIsNull();
 
         foreach (var entry in model.Box12Entries)
@@ -113,12 +116,12 @@ public class W2Service : ReturnServiceBase, IW2Service
     }
 
     /// <summary>The W-2 rows of the eligibility gate, plus the inline sanity checks the wizard shows.</summary>
-    internal static void ThrowIfStopped(W2WriteModel model)
+    internal static void ThrowIfStopped(W2WriteModel model, TaxYearRules rules)
     {
         if (model.Box8AllocatedTips > 0) Stop(GateReasonConstants.W2AllocatedTips);
         if (model.Box10DependentCareBenefits > 0) Stop(GateReasonConstants.W2DependentCareBenefits);
         if (model.IsStatutoryEmployee) Stop(GateReasonConstants.W2StatutoryEmployee);
-        if (model.Box12Entries.Any(e => e.Code is not (Box12CodeConstants.TP or Box12CodeConstants.TT)))
+        if (model.Box12Entries.Any(e => !rules.Box12.IsAllowed(e.Code)))
             Stop(GateReasonConstants.Box12CodeNotAllowed);
 
         if (model.Box2FederalTaxWithheld > model.Box1Wages)

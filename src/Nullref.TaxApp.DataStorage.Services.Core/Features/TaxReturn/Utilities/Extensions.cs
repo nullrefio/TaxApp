@@ -80,6 +80,7 @@ public static class Extensions
             Box8AllocatedTips = item.Box8AllocatedTips,
             Box10DependentCareBenefits = item.Box10DependentCareBenefits,
             IsStatutoryEmployee = item.IsStatutoryEmployee,
+            IsRetirementPlan = item.IsRetirementPlan,
             Box14bOccupationCode = item.Box14bOccupationCode,
             Box12Entries = item.W2Box12EntryList.OrderBy(e => e.Code).Select(e => new Box12Model { Code = e.Code, Amount = e.Amount }).ToList(),
         };

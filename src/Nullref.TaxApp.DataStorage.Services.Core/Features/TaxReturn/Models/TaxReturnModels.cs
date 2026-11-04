@@ -312,6 +312,7 @@ public class W2Model : AbstractValidatableModel, IModel
     [Required] public decimal Box8AllocatedTips { get; internal set; }
     [Required] public decimal Box10DependentCareBenefits { get; internal set; }
     [Required] public bool IsStatutoryEmployee { get; internal set; }
+    [Required] public bool IsRetirementPlan { get; internal set; }
     public string? Box14bOccupationCode { get; internal set; }
 
     [Required]
@@ -343,6 +344,7 @@ public class W2WriteModel : AbstractValidatableModel, IModel
     [Required][Range(0, 100_000_000)] public decimal Box8AllocatedTips { get; set; }
     [Required][Range(0, 100_000_000)] public decimal Box10DependentCareBenefits { get; set; }
     [Required] public bool IsStatutoryEmployee { get; set; }
+    [Required] public bool IsRetirementPlan { get; set; }
 
     [MaxLength(DbEntity.W2.MaxLengthValues.Box14bOccupationCode)]
     [AutoTrim]

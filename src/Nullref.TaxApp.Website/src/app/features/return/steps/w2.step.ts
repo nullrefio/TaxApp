@@ -17,7 +17,9 @@ import { formatDollars } from '@shared/utilities/money';
 import { applyProblem } from '@shared/components/field-errors';
 import { checkW2 } from './w2-checks';
 
-const box12Codes: Box12Code[] = ['TP', 'TT', 'A', 'B', 'M', 'N', 'W'];
+const box12Codes: Box12Code[] = [
+  'D', 'E', 'F', 'G', 'S', 'AA', 'BB', 'EE', 'TP', 'TT', 'C', 'DD', 'J', 'P', 'V', 'Y', 'A', 'B', 'M', 'N', 'W',
+];
 
 const boxes = [
   { name: 'box1Wages', label: 'Box 1 Wages, tips, other compensation' },
@@ -54,7 +56,7 @@ const entryGroup = (fb: FormBuilder['nonNullable'], code: Box12Code = 'TP', amou
         </div>
       } @empty {
         <p class="muted">
-          Enter one W-2 for each person on the return. Each person can have one W-2 in this wizard.
+          Enter a W-2 for each job on the return. If someone worked for two employers, add both.
         </p>
       }
     </section>
@@ -149,6 +151,12 @@ const entryGroup = (fb: FormBuilder['nonNullable'], code: Box12Code = 'TP', amou
               employee is checked</label
             >
           </div>
+          <div class="field">
+            <label
+              ><input type="checkbox" role="switch" formControlName="isRetirementPlan" /> Box 13 Retirement
+              plan is checked</label
+            >
+          </div>
         </div>
 
         @for (check of checks(); track check.message) {
@@ -181,7 +189,7 @@ const entryGroup = (fb: FormBuilder['nonNullable'], code: Box12Code = 'TP', amou
         </div>
       </form>
     } @else {
-      <button type="button" (click)="startNew()" [disabled]="!canAdd()">Add a W-2</button>
+      <button type="button" (click)="startNew()">Add a W-2</button>
     }
 
     <app-step-actions
@@ -207,7 +215,6 @@ export class W2Step {
   protected readonly joint = computed(
     () => this.store.taxReturn()?.filingStatus === 'MarriedFilingJointly',
   );
-  protected readonly canAdd = computed(() => this.w2s().length < (this.joint() ? 2 : 1));
 
   protected readonly form = this.fb.group({
     filerRole: ['Primary' as FilerRole],
@@ -223,6 +230,7 @@ export class W2Step {
     box8AllocatedTips: [0, [Validators.required, Validators.min(0)]],
     box10DependentCareBenefits: [0, [Validators.required, Validators.min(0)]],
     isStatutoryEmployee: false,
+    isRetirementPlan: false,
     box14bOccupationCode: [''],
     box12Entries: new FormArray<ReturnType<typeof entryGroup>>([]),
   });
@@ -258,8 +266,7 @@ export class W2Step {
   protected startNew(): void {
     this.form.reset();
     this.box12.clear();
-    const used = new Set(this.w2s().map((w) => w.filerRole));
-    this.form.controls.filerRole.setValue(used.has('Primary') ? 'Spouse' : 'Primary');
+    this.form.controls.filerRole.setValue('Primary');
     this.editingId.set(null);
     this.editing.set(true);
   }

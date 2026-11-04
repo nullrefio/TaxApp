@@ -9,8 +9,10 @@ import {
 } from '@core/api/api.types';
 import { usStates } from '@shared/utilities/states';
 
-/** Box 12 codes the wizard has an entry for. Anything else (D, DD and so on) is for the person's records and is left out. */
-const supportedBox12: readonly Box12Code[] = ['A', 'B', 'M', 'N', 'W', 'TP', 'TT'];
+/** Box 12 codes the wizard has an entry for. Anything else is for the person's records and is left out. */
+const supportedBox12: readonly Box12Code[] = [
+  'A', 'B', 'M', 'N', 'W', 'TP', 'TT', 'C', 'D', 'E', 'F', 'G', 'S', 'J', 'P', 'V', 'Y', 'AA', 'BB', 'DD', 'EE',
+];
 
 /** Codes that stop the wizard because the return would need a form this site cannot prepare (Form 8889, Schedule 2). */
 const blockingBox12: readonly string[] = ['A', 'B', 'M', 'N', 'W'];
@@ -72,6 +74,7 @@ export function toW2Fields(parsed: ParsedW2, role: FilerRole): W2Fields {
     box8AllocatedTips: parsed.box8AllocatedTips,
     box10DependentCareBenefits: parsed.box10DependentCareBenefits,
     isStatutoryEmployee: parsed.isStatutoryEmployee,
+    isRetirementPlan: parsed.hasRetirementPlan,
     box14bOccupationCode: null,
     box12Entries: parsed.box12Entries
       .filter((e) => isSupportedCode(e.code))

@@ -12,7 +12,28 @@ export type DependentRelationship =
   | 'DescendantOfChildOrSibling'
   | 'Parent'
   | 'OtherRelative';
-export type Box12Code = 'A' | 'B' | 'M' | 'N' | 'W' | 'TP' | 'TT';
+export type Box12Code =
+  | 'A'
+  | 'B'
+  | 'M'
+  | 'N'
+  | 'W'
+  | 'TP'
+  | 'TT'
+  | 'C'
+  | 'D'
+  | 'E'
+  | 'F'
+  | 'G'
+  | 'S'
+  | 'J'
+  | 'P'
+  | 'V'
+  | 'Y'
+  | 'AA'
+  | 'BB'
+  | 'DD'
+  | 'EE';
 export type TaxForm = 'Form1040' | 'Schedule1A' | 'Schedule8812';
 
 export interface ListItems<T> {
@@ -114,6 +135,8 @@ export interface W2Fields {
   box8AllocatedTips: number;
   box10DependentCareBenefits: number;
   isStatutoryEmployee: boolean;
+  /** Box 13 retirement plan. */
+  isRetirementPlan: boolean;
   box14bOccupationCode?: string | null;
   box12Entries: Box12Entry[];
 }

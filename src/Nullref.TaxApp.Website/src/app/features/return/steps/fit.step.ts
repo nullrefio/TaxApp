@@ -19,10 +19,6 @@ const groups: { title: string; checks: Check[] }[] = [
         label:
           'I had other income: interest, dividends, unemployment, Social Security, retirement withdrawals, 1099-NEC or 1099-K, rental, crypto or gambling.',
       },
-      {
-        key: 'hasMultipleW2PerPerson',
-        label: 'One person on this return had more than one W-2 from different employers.',
-      },
     ],
   },
   {

@@ -23,7 +23,7 @@ public static class GateExtensions
     {
         var reasons = new List<GateReasonConstants>();
         if (a.HasOtherIncome) reasons.Add(GateReasonConstants.OtherIncome);
-        if (a.HasMultipleW2PerPerson) reasons.Add(GateReasonConstants.MultipleW2PerPerson);
+        // HasMultipleW2PerPerson no longer stops a return: several W-2s per person are supported (excess Social Security, Schedule 3).
         if (a.CanBeClaimedAsDependent) reasons.Add(GateReasonConstants.ClaimableAsDependent);
         if (a.IsMarriedFilingSeparatelyOrSurvivingSpouse) reasons.Add(GateReasonConstants.MarriedFilingSeparatelyOrSurvivingSpouse);
         if (a.IsNotResidentAllYear) reasons.Add(GateReasonConstants.NotResidentAllYear);
