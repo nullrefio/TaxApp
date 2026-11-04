@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, isDevMode, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -48,8 +48,10 @@ export class SignInPage {
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required],
+    // Dev builds prefill the seeded demo account (MockDataSeeder: demo2 has a saved return; demo1 is empty).
+    // Production builds start blank.
+    email: [isDevMode() ? 'demo2@example.com' : '', [Validators.required, Validators.email]],
+    password: [isDevMode() ? 'DemoPassword-123' : '', Validators.required],
   });
 
   protected submit(): void {
