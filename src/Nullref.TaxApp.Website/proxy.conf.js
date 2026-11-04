@@ -4,5 +4,4 @@ const target = process.env.TAXAPP_API_URL ?? 'http://localhost:5290';
 
 module.exports = {
   '/api': { target, secure: false, changeOrigin: false },
-  '/swagger': { target, secure: false },
 };
