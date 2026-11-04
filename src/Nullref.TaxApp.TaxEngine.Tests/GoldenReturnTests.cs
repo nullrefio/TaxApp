@@ -242,4 +242,45 @@ public class GoldenReturnTests
         // Tax (row midpoint 20,925): 1,240 + 12% x 8,525 = 2,263.
         Expect(sheet, 20900, 2263, 0, 0, 2263, 737, 0);
     }
+
+    [Fact]
+    public void G23_Single_traditional_IRA_deduction()
+    {
+        var input = Return(FilingStatusConstants.Single, [Filer()], [W2(FilerRoleConstants.Primary, 60000, 5000)]) with
+        {
+            RetirementSavings = [new RetirementSavingInput(FilerRoleConstants.Primary, 5000, 0, 0)],
+        };
+        var sheet = Calculate(input);
+        // No workplace plan, so the 5,000 is fully deductible: AGI 55,000, taxable 38,900.
+        // Tax (row midpoint 38,925): 1,240 + 12% x 26,525 = 4,423. AGI is above the Saver's Credit limit of 40,250.
+        Expect(sheet, 38900, 4423, 0, 0, 4423, 577, 0);
+    }
+
+    [Fact]
+    public void G24_Head_of_household_care_credit_and_child_tax_credit()
+    {
+        var input = Return(FilingStatusConstants.HeadOfHousehold, [Filer()],
+            [W2(FilerRoleConstants.Primary, 60000, 6000)], [Child(2021) with { DependentCareExpenses = 3000 }]);
+        var sheet = Calculate(input);
+        // AGI 60,000: the rate fell from 50% to its 35% floor at 43,000 and the second step-down only starts above 75,000; 3,000 x 35% = 1,050.
+        // Taxable 60,000 - 24,150 = 35,850; tax (row midpoint 35,875): 1,770 + 12% x 18,175 = 3,951. Child tax credit 2,200.
+        // Total tax 3,951 - 1,050 - 2,200 = 701; refund 6,000 - 701 = 5,299. Earned Income Credit is 0 at 60,000.
+        Assert.Equal(1050, sheet.Get(LineIds.DependentCareCredit));
+        Expect(sheet, 35850, 3951, 2200, 0, 701, 5299, 0);
+    }
+
+    [Fact]
+    public void G25_Single_savers_credit_limited_by_tax()
+    {
+        var input = Return(FilingStatusConstants.Single, [Filer()], [W2(FilerRoleConstants.Primary, 20000, 1000)]) with
+        {
+            RetirementSavings = [new RetirementSavingInput(FilerRoleConstants.Primary, 0, 1000, 0)],
+        };
+        var sheet = Calculate(input);
+        // AGI 20,000 is in the 50% tier (up to 24,250): 500, but tax on taxable 3,900 (row midpoint 3,925 x 10%) is only 393.
+        Assert.Equal(393, sheet.Get(LineIds.Tax));
+        Assert.Equal(393, sheet.Get(LineIds.SaversCredit));
+        Assert.Equal(0, sheet.Get(LineIds.TotalTax));
+        Assert.Equal(1000, sheet.Get(LineIds.Refund));
+    }
 }

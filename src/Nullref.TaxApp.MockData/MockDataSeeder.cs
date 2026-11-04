@@ -166,6 +166,7 @@ public static class MockDataSeeder
             if (document is null) continue;
             AddW2(context, taxReturn, filer, document);
             if (role == FilerRoleConstants.Primary) AddIncomeDocuments(context, taxReturn, filer, index);
+            if (role == FilerRoleConstants.Primary && index % 7 == 0) filer.TraditionalIraContribution = 2000m;
         }
 
         foreach (var dependent in primaryPerson.Dependents)
@@ -185,7 +186,7 @@ public static class MockDataSeeder
         }
     }
 
-    /// <summary>Examples of the other income documents: every third return has a bank interest form, every fifth a long-term stock sale.</summary>
+    /// <summary>Examples of the other income documents: every third return has a bank interest form, every fifth a long-term stock sale, every seventh a traditional IRA contribution.</summary>
     private static void AddIncomeDocuments(DataContext context, TaxReturn taxReturn, Filer filer, int index)
     {
         if (index % 3 == 0)
