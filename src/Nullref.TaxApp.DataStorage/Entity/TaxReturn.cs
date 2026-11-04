@@ -52,6 +52,9 @@ public class TaxReturn : AuditableEntityBase
     [Precision(12, 2)]
     public decimal EstimatedPayments { get; set; }
 
+    /// <summary>Year the spouse died; set only for a qualifying surviving spouse, who must have lost a spouse in one of the two previous years.</summary>
+    public int? SpouseYearOfDeath { get; set; }
+
     [Required]
     [MaxLength(MaxLengthValues.AddressLine1)]
     public string AddressLine1 { get; set; } = string.Empty;

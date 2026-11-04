@@ -30,6 +30,10 @@ public class UpdateTaxReturnModel : AbstractValidatableModel, IModel
     [Range(0, 100_000_000)]
     public decimal EstimatedPayments { get; set; }
 
+    /// <summary>Required with the qualifying surviving spouse status: the year the spouse died.</summary>
+    [Range(2000, 2100)]
+    public int? SpouseYearOfDeath { get; set; }
+
     [MaxLength(DbEntity.TaxReturn.MaxLengthValues.AddressLine1)]
     [AutoTrim]
     public string? AddressLine1 { get; set; }
@@ -90,6 +94,8 @@ public class TaxReturnModel : TaxReturnListModel
 
     [Required]
     public decimal EstimatedPayments { get; internal set; }
+
+    public int? SpouseYearOfDeath { get; internal set; }
 
     public string? AddressLine1 { get; internal set; }
     public string? AddressLine2 { get; internal set; }

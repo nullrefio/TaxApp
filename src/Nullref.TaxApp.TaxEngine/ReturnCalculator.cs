@@ -57,6 +57,12 @@ public static class ReturnCalculator
         if (input.Filers.Count != expectedFilers)
             throw new ReturnInputException($"{input.FilingStatus} needs {expectedFilers} filer(s) but {input.Filers.Count} were given.");
 
+        if (input.Filers.Any(f => f.CanBeClaimedAsDependent) && input.FilingStatus != FilingStatusConstants.Single)
+            throw new RuleNotSupportedException(GateReasonConstants.ClaimableAsDependent,
+                "Someone who can be claimed as a dependent is supported only when filing as single.");
+        if (input.EstimatedPayments < 0 || input.Filers.Any(f => f.EducatorExpenses < 0))
+            throw new ReturnInputException("Amounts cannot be negative.");
+
         var roles = input.Filers.Select(f => f.Role).ToHashSet();
         foreach (var w2 in input.W2s)
         {

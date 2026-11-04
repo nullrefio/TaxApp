@@ -31,7 +31,8 @@ public static class Extensions
                     w.IsStatutoryEmployee, w.Box14bOccupationCode,
                     w.W2Box12EntryList.OrderBy(e => e.Code).Select(e => new Box12Input(e.Code, e.Amount)).ToList())).ToList(),
             item.CharitableCashGifts,
-            item.EstimatedPayments);
+            item.EstimatedPayments,
+            item.SpouseYearOfDeath);
     }
 
     /// <summary>A SHA-256 over the engine input and the rules version; a different value means the saved calculation is stale.</summary>

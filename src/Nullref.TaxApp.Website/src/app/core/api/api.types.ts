@@ -1,7 +1,12 @@
 // Hand-written mirror of the API models in Services.Core. Replace with the generated client (src/app/api) once
 // swagger.json is committed: see AGENTS.md. Enums travel as names; dates as yyyy-MM-dd.
 
-export type FilingStatus = 'Unknown' | 'Single' | 'MarriedFilingJointly' | 'HeadOfHousehold';
+export type FilingStatus =
+  | 'Unknown'
+  | 'Single'
+  | 'MarriedFilingJointly'
+  | 'HeadOfHousehold'
+  | 'QualifyingSurvivingSpouse';
 export type ReturnStatus = 'Draft' | 'Ready' | 'Printed';
 export type FilerRole = 'Primary' | 'Spouse';
 export type DependentRelationship =
@@ -160,6 +165,7 @@ export interface TaxReturn extends TaxReturnSummary {
   eligibility: EligibilityAnswers;
   charitableCashGifts: number;
   estimatedPayments: number;
+  spouseYearOfDeath?: number | null;
   addressLine1?: string | null;
   addressLine2?: string | null;
   city?: string | null;
@@ -174,6 +180,7 @@ export interface UpdateTaxReturn {
   filingStatus: FilingStatus;
   charitableCashGifts: number;
   estimatedPayments: number;
+  spouseYearOfDeath?: number | null;
   addressLine1?: string | null;
   addressLine2?: string | null;
   city?: string | null;

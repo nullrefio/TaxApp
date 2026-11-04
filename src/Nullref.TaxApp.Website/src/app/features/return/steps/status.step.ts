@@ -11,6 +11,8 @@ const reasons: Record<FilingStatus, string> = {
     'You were married on December 31 and are filing one return with your spouse.',
   HeadOfHousehold:
     'You are unmarried, have a dependent, and paid more than half the cost of keeping up your home.',
+  QualifyingSurvivingSpouse:
+    'Your spouse died in one of the last two years and you have a dependent child living with you. You use the joint tax rates and standard deduction.',
 };
 
 const names: Record<FilingStatus, string> = {
@@ -18,6 +20,7 @@ const names: Record<FilingStatus, string> = {
   Single: 'Single',
   MarriedFilingJointly: 'Married filing jointly',
   HeadOfHousehold: 'Head of household',
+  QualifyingSurvivingSpouse: 'Qualifying surviving spouse',
 };
 
 @Component({

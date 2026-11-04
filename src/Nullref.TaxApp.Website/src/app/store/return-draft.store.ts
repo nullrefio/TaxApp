@@ -91,11 +91,15 @@ export class ReturnDraftStore {
     filingStatus: UpdateTaxReturn['filingStatus'],
     filers: FilerWrite[],
     dependents: DependentWrite[],
+    spouseYearOfDeath: number | null = null,
   ): Promise<boolean> {
     const current = this.requireReturn();
     return this.run(async () => {
       await firstValueFrom(
-        this.api.updateTaxReturn(current.taxReturnId, this.toUpdate(current, { filingStatus })),
+        this.api.updateTaxReturn(
+          current.taxReturnId,
+          this.toUpdate(current, { filingStatus, spouseYearOfDeath }),
+        ),
       );
       await firstValueFrom(this.api.updateFilers(current.taxReturnId, filers));
 
@@ -246,6 +250,7 @@ export class ReturnDraftStore {
       filingStatus: current.filingStatus,
       charitableCashGifts: current.charitableCashGifts,
       estimatedPayments: current.estimatedPayments,
+      spouseYearOfDeath: current.spouseYearOfDeath ?? null,
       addressLine1: current.addressLine1 ?? null,
       addressLine2: current.addressLine2 ?? null,
       city: current.city ?? null,

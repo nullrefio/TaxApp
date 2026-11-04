@@ -11,7 +11,17 @@ public sealed class StandardDeductionStep : ICalculationStep
 
     public void Apply(ReturnWorksheet sheet, ReturnInput input, TaxYearRules rules)
     {
-        var baseAmount = rules.StandardDeduction.For(input.FilingStatus);
+        var regular = rules.StandardDeduction.For(input.FilingStatus);
+        var baseAmount = regular;
+        var dependentNote = "";
+        if (input.Filers.Any(f => f.CanBeClaimedAsDependent))
+        {
+            var dependent = rules.DependentStandardDeduction;
+            var earned = input.W2s.Sum(x => x.Box1Wages);
+            baseAmount = Math.Min(regular, Math.Max(dependent.Minimum, earned + dependent.EarnedIncomeAddOn));
+            dependentNote = $" Dependent filer: the larger of {StepHelpers.Money(dependent.Minimum)} or earned income " +
+                $"{StepHelpers.Money(earned)} plus {StepHelpers.Money(dependent.EarnedIncomeAddOn)}, up to {StepHelpers.Money(regular)}.";
+        }
         var seniors = input.Filers.Count(f => StepHelpers.IsSenior(f, input.TaxYear, rules));
         var blind = input.Filers.Count(f => f.IsBlind);
         var perCondition = StepHelpers.IsMarried(input.FilingStatus)
@@ -21,6 +31,6 @@ public sealed class StandardDeductionStep : ICalculationStep
         sheet.Set(LineIds.StandardDeduction, TaxFormConstants.Form1040, "Standard deduction",
             baseAmount + perCondition * (seniors + blind),
             $"Base {StepHelpers.Money(baseAmount)} for {input.FilingStatus}, plus {StepHelpers.Money(perCondition)} for each of " +
-            $"{seniors} filer(s) age 65 or older and {blind} filer(s) who are blind.");
+            $"{seniors} filer(s) age 65 or older and {blind} filer(s) who are blind." + dependentNote);
     }
 }

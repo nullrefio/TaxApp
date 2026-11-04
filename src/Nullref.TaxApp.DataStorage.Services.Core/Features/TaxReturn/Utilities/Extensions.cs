@@ -26,6 +26,7 @@ public static class Extensions
             Eligibility = item.EligibilityAnswers.ToModel(),
             CharitableCashGifts = item.CharitableCashGifts,
             EstimatedPayments = item.EstimatedPayments,
+            SpouseYearOfDeath = item.SpouseYearOfDeath,
             AddressLine1 = item.AddressLine1.EmptyIsNull(),
             AddressLine2 = item.AddressLine2,
             City = item.City.EmptyIsNull(),

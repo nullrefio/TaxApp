@@ -98,6 +98,7 @@ internal static class PacketDataBuilder
             FilingStatusConstants.Single => HeaderKeys.FilingStatusSingle,
             FilingStatusConstants.MarriedFilingJointly => HeaderKeys.FilingStatusJoint,
             FilingStatusConstants.HeadOfHousehold => HeaderKeys.FilingStatusHeadOfHousehold,
+            FilingStatusConstants.QualifyingSurvivingSpouse => HeaderKeys.FilingStatusQualifyingSurvivingSpouse,
             _ => throw new InvalidOperationException("The filing status is not set."),
         });
     }

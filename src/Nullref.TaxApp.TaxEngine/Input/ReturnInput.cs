@@ -7,9 +7,19 @@ public sealed record ReturnInput(
     IReadOnlyList<FilerInput> Filers,
     IReadOnlyList<DependentInput> Dependents,
     IReadOnlyList<W2Input> W2s,
-    decimal CharitableCashGifts);
+    decimal CharitableCashGifts,
+    decimal EstimatedPayments = 0m);
 
-public sealed record FilerInput(FilerRoleConstants Role, DateOnly DateOfBirth, bool IsBlind);
+/// <param name="CanBeClaimedAsDependent">Someone else can claim this person; they get the dependent standard deduction.</param>
+/// <param name="IsEligibleEducator">A K-12 teacher, instructor, counselor, principal or aide for at least 900 hours.</param>
+/// <param name="EducatorExpenses">Unreimbursed classroom expenses paid by an eligible educator.</param>
+public sealed record FilerInput(
+    FilerRoleConstants Role,
+    DateOnly DateOfBirth,
+    bool IsBlind,
+    bool CanBeClaimedAsDependent = false,
+    bool IsEligibleEducator = false,
+    decimal EducatorExpenses = 0m);
 
 public sealed record DependentInput(
     DateOnly DateOfBirth,

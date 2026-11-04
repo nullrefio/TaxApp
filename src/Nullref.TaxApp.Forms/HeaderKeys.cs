@@ -22,6 +22,7 @@ public static class HeaderKeys
     public const string FilingStatusSingle = "Header.FilingStatus.Single";
     public const string FilingStatusJoint = "Header.FilingStatus.MarriedFilingJointly";
     public const string FilingStatusHeadOfHousehold = "Header.FilingStatus.HeadOfHousehold";
+    public const string FilingStatusQualifyingSurvivingSpouse = "Header.FilingStatus.QualifyingSurvivingSpouse";
 
     /// <summary>The 1040 lists up to four dependents; the rest are not printed and the filer is told in the mailing instructions.</summary>
     public const int MaxDependentsPrinted = 4;

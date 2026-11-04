@@ -84,7 +84,12 @@ public class TaxReturnService : ReturnServiceBase, ITaxReturnService
 
         var entity = await LoadOwned(taxReturnId);
 
+        if (model.FilingStatus == FilingStatusConstants.QualifyingSurvivingSpouse
+            && model.SpouseYearOfDeath != entity.TaxYear - 1 && model.SpouseYearOfDeath != entity.TaxYear - 2)
+            ModelErrorCollection.ThrowError($"A qualifying surviving spouse's spouse must have died in {entity.TaxYear - 2} or {entity.TaxYear - 1}.");
+
         entity.FilingStatus = model.FilingStatus;
+        entity.SpouseYearOfDeath = model.FilingStatus == FilingStatusConstants.QualifyingSurvivingSpouse ? model.SpouseYearOfDeath : null;
         entity.CharitableCashGifts = model.CharitableCashGifts;
         entity.EstimatedPayments = model.EstimatedPayments;
         entity.AddressLine1 = model.AddressLine1 ?? string.Empty;

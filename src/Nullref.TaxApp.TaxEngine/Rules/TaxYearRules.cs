@@ -23,6 +23,23 @@ public sealed class TaxYearRules
     public CharitableRules Charitable { get; set; } = new();
     public PayrollTaxRules PayrollTax { get; set; } = new();
     public Box12Rules Box12 { get; set; } = new();
+    public DependentStandardDeductionRules DependentStandardDeduction { get; set; } = new();
+    public EducatorExpenseRules EducatorExpenses { get; set; } = new();
+}
+
+/// <summary>Standard deduction for a filer someone else can claim: the larger of the minimum or earned income plus the add-on, up to the regular amount.</summary>
+public sealed class DependentStandardDeductionRules
+{
+    public decimal Minimum { get; set; }
+    public decimal EarnedIncomeAddOn { get; set; }
+    public string Source { get; set; } = string.Empty;
+}
+
+public sealed class EducatorExpenseRules
+{
+    /// <summary>The most each eligible educator can deduct; both spouses can each take it on a joint return.</summary>
+    public decimal PerEducator { get; set; }
+    public string Source { get; set; } = string.Empty;
 }
 
 public sealed class ByFilingStatus<T>

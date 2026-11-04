@@ -16,8 +16,10 @@ export function deriveFilingStatus(
   married: boolean,
   dependentCount: number,
   paidMoreThanHalf: boolean,
+  spouseYearOfDeath: number | null = null,
 ): FilingStatus {
   if (married) return 'MarriedFilingJointly';
+  if (spouseYearOfDeath !== null && dependentCount > 0) return 'QualifyingSurvivingSpouse';
   return dependentCount > 0 && paidMoreThanHalf ? 'HeadOfHousehold' : 'Single';
 }
 
@@ -149,6 +151,19 @@ type DependentGroup = ReturnType<typeof dependentGroup>;
 
         @if (!married() && dependents.length > 0) {
           <div class="field">
+            <label for="spouseDied">Did your spouse die in {{ deathYears()[0] }} or {{ deathYears()[1] }}?</label>
+            <select id="spouseDied" formControlName="spouseDiedYear">
+              <option value="">No</option>
+              @for (year of deathYears(); track year) {
+                <option [value]="year">Yes, in {{ year }}</option>
+              }
+            </select>
+            <span class="hint"
+              >With a dependent child who lived with you all year and whose home you paid for, you can file as a
+              qualifying surviving spouse.</span
+            >
+          </div>
+          <div class="field">
             <label
               ><input type="checkbox" role="switch" formControlName="paidMoreThanHalf" /> I paid more than half
               the cost of keeping up my home</label
@@ -221,10 +236,16 @@ export class HouseholdStep {
   protected readonly form = this.fb.group({
     married: false,
     paidMoreThanHalf: false,
+    spouseDiedYear: '',
     primary: personGroup(this.fb),
     spouse: personGroup(this.fb),
     dependents: new FormArray<DependentGroup>([]),
   });
+
+  protected deathYears(): number[] {
+    const year = this.store.taxReturn()?.taxYear ?? new Date().getFullYear();
+    return [year - 2, year - 1];
+  }
 
   protected get dependents() {
     return this.form.controls.dependents;
@@ -242,6 +263,7 @@ export class HouseholdStep {
       this.form.patchValue({
         married: saved.filingStatus === 'MarriedFilingJointly',
         paidMoreThanHalf: saved.filingStatus === 'HeadOfHousehold',
+        spouseDiedYear: saved.spouseYearOfDeath ? String(saved.spouseYearOfDeath) : '',
         primary: primary
           ? {
               firstName: primary.firstName,
@@ -295,10 +317,12 @@ export class HouseholdStep {
 
   protected async next(): Promise<void> {
     const value = this.form.getRawValue();
+    const spouseYearOfDeath = value.spouseDiedYear ? Number(value.spouseDiedYear) : null;
     const status = deriveFilingStatus(
       value.married,
       value.dependents.length,
       value.paidMoreThanHalf,
+      spouseYearOfDeath,
     );
     const taxReturn = this.store.taxReturn()!;
     const existing = (role: 'Primary' | 'Spouse') => taxReturn.filers.find((f) => f.role === role);
@@ -321,7 +345,7 @@ export class HouseholdStep {
     ];
     const dependents: DependentWrite[] = value.dependents.map((d) => ({ ...d, ssn: null }));
 
-    if (await this.store.saveHousehold(status, filers, dependents))
+    if (await this.store.saveHousehold(status, filers, dependents, status === 'QualifyingSurvivingSpouse' ? spouseYearOfDeath : null))
       await this.router.navigate(['/return', taxReturn.taxReturnId, 'status']);
   }
 }
