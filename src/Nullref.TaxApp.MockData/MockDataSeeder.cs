@@ -165,6 +165,7 @@ public static class MockDataSeeder
             var document = personas.W2For(person, SeedTaxYear);
             if (document is null) continue;
             AddW2(context, taxReturn, filer, document);
+            if (role == FilerRoleConstants.Primary) AddIncomeDocuments(context, taxReturn, filer, index);
         }
 
         foreach (var dependent in primaryPerson.Dependents)
@@ -180,6 +181,37 @@ public static class MockDataSeeder
                 HasWorkValidSsn = true,
                 SsnEncrypted = protector.Protect(dependent.Ssn),
                 SsnLast4 = dependent.Ssn[^4..]
+            });
+        }
+    }
+
+    /// <summary>Examples of the other income documents: every third return has a bank interest form, every fifth a long-term stock sale.</summary>
+    private static void AddIncomeDocuments(DataContext context, TaxReturn taxReturn, Filer filer, int index)
+    {
+        if (index % 3 == 0)
+        {
+            context.IncomeDocument.Add(new IncomeDocument
+            {
+                TaxReturnId = taxReturn.Id,
+                FilerId = filer.Id,
+                Kind = IncomeDocumentKindConstants.Interest,
+                PayerName = "Demo Savings Bank",
+                TaxableInterest = 120m + index
+            });
+        }
+
+        if (index % 5 == 0)
+        {
+            context.IncomeDocument.Add(new IncomeDocument
+            {
+                TaxReturnId = taxReturn.Id,
+                FilerId = filer.Id,
+                Kind = IncomeDocumentKindConstants.Sale,
+                PayerName = "Demo Brokerage",
+                Proceeds = 6000m,
+                CostBasis = 4500m,
+                IsLongTerm = true,
+                BasisReportedToIrs = true
             });
         }
     }
