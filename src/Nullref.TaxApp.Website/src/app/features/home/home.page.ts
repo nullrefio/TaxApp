@@ -13,8 +13,8 @@ import { AuthService } from '@core/auth/auth.service';
         <p class="eyebrow">Federal tax year 2026 · W-2 income</p>
         <h1>Your W-2 tax return, done in minutes.</h1>
         <p class="lead">
-          Answer a few plain-English questions, enter the boxes from your W-2, and get a finished
-          federal return you can print, sign and mail. No upsells, no tax jargon.
+          Upload your W-2, answer a few plain-English questions, and get a finished federal return
+          you can print, sign and mail. No upsells, no tax jargon.
         </p>
         <div class="cta">
           @if (auth.isSignedIn()) {
@@ -90,8 +90,11 @@ import { AuthService } from '@core/auth/auth.service';
         <li>
           <span class="n">4</span>
           <div>
-            <h3>Enter your W-2s</h3>
-            <p>Copy the boxes from each W-2, one per job, and one per spouse if filing jointly.</p>
+            <h3>Add your W-2</h3>
+            <p>
+              Upload the W-2 PDF from your employer and we read the boxes for you to check, or type
+              them in yourself. Joint filers add one per spouse.
+            </p>
           </div>
         </li>
         <li>

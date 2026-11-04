@@ -13,6 +13,7 @@ import {
   Filer,
   FilerWrite,
   ListItems,
+  ParsedW2,
   TaxReturn,
   TaxReturnSummary,
   TaxYear,
@@ -78,6 +79,13 @@ export class TaxApiService {
   }
   resetPassword(token: string, newPassword: string) {
     return this.wrap(this.http.put<void>(`${base}/account/password-reset`, { token, newPassword }));
+  }
+
+  /** Uploads a W-2 PDF to be read. The API stores nothing; it returns what the document says. */
+  parseW2(file: File) {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    return this.wrap(this.http.post<ParsedW2>(`${base}/w2-import`, body));
   }
 
   getTaxYear(taxYear: number) {

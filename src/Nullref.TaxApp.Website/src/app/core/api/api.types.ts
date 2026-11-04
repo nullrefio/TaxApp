@@ -181,6 +181,42 @@ export interface TaxYear {
   childTaxCreditPerChild: number;
 }
 
+/** What the API read from an uploaded W-2 PDF. Nothing is saved until the person confirms. */
+export interface ParsedW2 {
+  taxYear?: number | null;
+  employee: {
+    firstName: string;
+    middleInitial?: string | null;
+    lastName: string;
+    ssn?: string | null;
+    ssnLast4?: string | null;
+    addressLine1?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+  };
+  employer: {
+    name: string;
+    ein?: string | null;
+    addressLine1?: string | null;
+    cityStateZip?: string | null;
+  };
+  box1Wages?: number | null;
+  box2FederalTaxWithheld?: number | null;
+  box3SocialSecurityWages?: number | null;
+  box4SocialSecurityTaxWithheld?: number | null;
+  box5MedicareWages?: number | null;
+  box6MedicareTaxWithheld?: number | null;
+  box7SocialSecurityTips: number;
+  box8AllocatedTips: number;
+  box10DependentCareBenefits: number;
+  box12Entries: { code: string; amount: number }[];
+  isStatutoryEmployee: boolean;
+  hasRetirementPlan: boolean;
+  hasThirdPartySickPay: boolean;
+  warnings: string[];
+}
+
 /** A 400 or 422 body: field errors keyed by property name, or a list of messages. */
 export interface ApiProblem {
   status: number;

@@ -21,10 +21,12 @@ Routes: `/sign-up`, `/sign-in`, `/reset-password`, `/returns`, `/return/:taxRetu
 - Subscriptions end with `takeUntilDestroyed`. Test doubles use `autoSpy`. Tests are Vitest, co-located `*.spec.ts`; Playwright e2e is in `e2e/`.
 - Dev server port is pinned to 4217 (`package.json`, `angular.json`, `playwright.config.ts`) and that origin is in the API's `Cors:AllowedOrigins`. The API port is read in `proxy.conf.js` (default 5290, override `TAXAPP_API_URL`).
 
+`features/import/` starts a return from a W-2 PDF: the page uploads it to `POST /api/v1/w2-import`, shows what was read, asks for the date of birth (a W-2 does not show it), then `W2ImportService` creates the return, filing status, filers and W-2s through the ordinary endpoints (deleting the half-built return if a step fails) and lands on the fit check. Up to two W-2s (joint). Box 12 codes without a wizard entry (D, DD) are left out; W-2s the wizard would stop on (codes A, B, M, N, W, box 8, 10, 13) are refused up front. Dependents, eligibility answers, extras and bank details are still asked in the wizard.
+
 ## Known gaps and verification status
 
 - **The API client is hand-written, not generated.** The plan calls for `ng-openapi-gen` from a committed `swagger.json`; neither exists yet because the API has not been built. To fix: run the API, `npm run generate`, commit `swagger.json` and `src/app/api`, then make `TaxApiService` delegate to the generated services (or delete it and update the store). `generate:check` fails on purpose until `swagger.json` exists, so `npm run verify` fails until then. Run the three steps separately meanwhile: `npm run lint`, `npm run test`, `npm run build`.
-- Built and tested in the cloud only: `ng build` (development and production), 19 Vitest tests and ESLint passed against Angular 22 / TypeScript 6 / Vitest 4. Nothing has been run against the real API, in a browser, or with Playwright.
+- Built and tested in the cloud only: `ng build` (development and production), 31 Vitest tests and ESLint passed against Angular 22 / TypeScript 6 / Vitest 4. Nothing has been run against the real API. The import flow was driven in headless Chromium against a stub API that used the real parser (upload, parse, create calls, landing on the fit step); the rest of the site was only screenshotted.
 - `.npmrc` sets `legacy-peer-deps` because the Angular 22 peer ranges conflict with `angular-eslint`/`ng-openapi-gen` at install time.
 - No `package-lock.json` is committed; the first `npm install` creates it.
 - The review step does not show the EITC warning (no API field carries it yet) and the print step does not show the IRS mailing address (it is on the last page of the PDF; there is no endpoint for the address).

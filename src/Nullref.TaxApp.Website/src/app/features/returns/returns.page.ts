@@ -41,9 +41,17 @@ const currentTaxYear = 2026;
         }
       }
       @if (loaded() && !hasCurrentYear()) {
-        <button class="primary" type="button" (click)="start()" [disabled]="busy()">
-          Start your {{ year }} return
-        </button>
+        <section class="card start">
+          <h2>Start your {{ year }} return</h2>
+          <p class="muted">
+            Upload your W-2 PDF and we fill in your return for you, or start with a blank return and
+            enter everything yourself.
+          </p>
+          <div class="start-actions">
+            <a routerLink="/import" class="btn primary">Start from my W-2</a>
+            <button type="button" (click)="start()" [disabled]="busy()">Start without a W-2</button>
+          </div>
+        </section>
       }
     </main>
   `,

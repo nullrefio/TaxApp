@@ -242,6 +242,11 @@ button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
+.start-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 .actions {
   display: flex;
   gap: 12px;

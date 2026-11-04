@@ -29,6 +29,11 @@ export const routes: Routes = [
       import('./features/auth/reset-password.page').then((m) => m.ResetPasswordPage),
   },
   {
+    path: 'import',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/import/import-w2.page').then((m) => m.ImportW2Page),
+  },
+  {
     path: 'returns',
     canActivate: [authGuard],
     loadComponent: () => import('./features/returns/returns.page').then((m) => m.ReturnsPage),
