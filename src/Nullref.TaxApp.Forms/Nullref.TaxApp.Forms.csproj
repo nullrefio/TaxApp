@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="PDFsharp" />
+    <PackageReference Include="PdfPig" />
   </ItemGroup>
 
   <ItemGroup>

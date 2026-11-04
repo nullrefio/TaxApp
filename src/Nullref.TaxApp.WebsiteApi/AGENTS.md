@@ -2,6 +2,8 @@
 
 ASP.NET host: `Program`, `Startup` (JSON with NodaTime, CORS allow-list, local JWT, rate-limit policy `auth`, security headers, secret protector, tax rules and form packet singletons), controllers that only call `_mediator.Send`, Swagger.
 
+`POST api/v1/w2-import` (`W2ImportController`, multipart `file`, 5 MB limit) returns the parsed W-2 for the website to confirm. The website then creates the return through the ordinary endpoints. `IW2Parser` is registered in `Startup`.
+
 ## Conventions
 
 - Controller action names follow `DefaultApiResponses` prefixes (`Get`, `Create`, `Update`, `Delete`, ...); `DefaultApiResponses.CheckControllerActions` enforces it but no test calls it yet.

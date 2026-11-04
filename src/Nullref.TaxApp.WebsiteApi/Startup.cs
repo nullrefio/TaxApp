@@ -11,6 +11,7 @@ using Nullref.Common.DependencyInjection;
 using Nullref.EFCore.Extensions;
 using Nullref.TaxApp.DataStorage.Services.Core;
 using Nullref.TaxApp.Forms;
+using Nullref.TaxApp.Forms.W2Import;
 using Nullref.TaxApp.Infrastructure.Security;
 using Nullref.TaxApp.TaxEngine.Rules;
 using Nullref.TaxApp.WebsiteApi.Controllers;
@@ -93,6 +94,8 @@ public sealed class Startup
         services.AddSingleton<IFormTemplateProvider, EmbeddedFormTemplateProvider>();
         services.AddSingleton(sp => WhereToFile.LoadEmbedded(2026));
         services.AddSingleton<PacketBuilder>();
+        // Reads uploaded W-2 PDFs so a return can be started from one. Stateless; nothing is stored.
+        services.AddSingleton<IW2Parser, W2PdfParser>();
 
         // Local JWT auth: tokens are minted by the account service with this same signing key, issuer
         // and audience.

@@ -48,7 +48,11 @@ has rules for 2026 alone.
 - Box 2 is an approximate annualised federal withholding using the filing status's standard deduction and brackets. It is **not** the tax engine's
   output and will not match a computed refund. The 2026 thresholds should be double-checked before you rely on them.
 
-## Getting a W-2 PDF into the system (not built yet)
+## Getting a W-2 PDF into the system
+
+Built: `W2PdfParser` in `src/Nullref.TaxApp.Forms/W2Import` reads these PDFs (its tests compare every one with `manifest.json`), `POST /api/v1/w2-import` exposes it, and 
+the website's **Start from my W-2** button (Your returns page, `/import`) uploads a PDF, shows what was read, asks for a date of birth, and creates the return. 
+The 2025 PDFs parse fine but the site refuses them, as it has rules for 2026 only. The notes below are the design it follows.
 
 The PDFs have a real text layer, so no OCR is needed for these. A parser should:
 
@@ -60,5 +64,4 @@ The PDFs have a real text layer, so no OCR is needed for these. A parser should:
 4. Treat the file as untrusted input: size and page limits, PDF only, no storage of the file after parsing, and no logging of SSNs.
 5. Test it against `manifest.json`: every PDF has an expected value for every box.
 
-Scanned or photographed W-2s need OCR and are a separate, later step. Suggested order: a `W2Parser` class with unit tests over this folder, then an upload
-endpoint, then an "Upload your W-2" button on the W-2 step.
+Scanned or photographed W-2s need OCR and are refused with a clear message. Not built: uploading a W-2 from inside an existing return's W-2 step, and OCR.
