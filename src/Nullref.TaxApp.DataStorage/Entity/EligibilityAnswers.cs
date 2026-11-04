@@ -25,4 +25,7 @@ public class EligibilityAnswers
     public bool IsItemizing { get; set; }
     public bool HasNewVehicleLoanInterest { get; set; }
     public bool HasEstimatedPaymentsOrAppliedRefund { get; set; }
+
+    /// <summary>Schedule B Part III: a foreign financial account or foreign trust. "Yes" stops the return (FBAR).</summary>
+    public bool HasForeignAccountOrTrust { get; set; }
 }

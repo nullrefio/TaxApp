@@ -13,7 +13,8 @@ public static class ReturnQueryExtensions
             .AsSplitQuery()
             .Include(x => x.FilerList)
             .Include(x => x.DependentList)
-            .Include(x => x.W2List).ThenInclude(w => w.W2Box12EntryList);
+            .Include(x => x.W2List).ThenInclude(w => w.W2Box12EntryList)
+            .Include(x => x.IncomeDocumentList);
 
     public static IQueryable<DbEntity.TaxReturn> WithDeletionIncludes(this IQueryable<DbEntity.TaxReturn> query)
         => query.WithTaxReturnIncludes().Include(x => x.ReturnCalculationList);
@@ -30,6 +31,7 @@ public static class ReturnQueryExtensions
                 context.W2Box12Entry.RemoveRange(w2.W2Box12EntryList);
 
             context.W2.RemoveRange(taxReturn.W2List);
+            context.IncomeDocument.RemoveRange(taxReturn.IncomeDocumentList);
             context.Dependent.RemoveRange(taxReturn.DependentList);
             context.Filer.RemoveRange(taxReturn.FilerList);
             context.ReturnCalculation.RemoveRange(taxReturn.ReturnCalculationList);

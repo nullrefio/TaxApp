@@ -11,6 +11,7 @@ using Nullref.TaxApp.DataStorage.Services.Core.Features.Eligibility.Commands;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.Filer.Commands;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.Form.Queries;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Commands;
+using Nullref.TaxApp.DataStorage.Services.Core.Features.IncomeDocument.Commands;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.W2.Commands;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Models;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Queries;
@@ -116,6 +117,31 @@ public class TaxReturnController(IMediator mediator) : AppControllerBase(mediato
         [FromRoute][Required] Guid w2Id)
     {
         await _mediator.Send(new DeleteW2Command(taxReturnId, w2Id));
+        return NoContent();
+    }
+
+    [SwaggerOperation(Summary = "Adds a 1099-INT, 1099-DIV, SSA-1099, 1099-R or 1099-G for a filer")]
+    [HttpPost("{taxReturnId:guid}/income-document")]
+    public async Task<ActionResult<IncomeDocumentModel>> CreateIncomeDocument(
+        [FromRoute][Required] Guid taxReturnId,
+        [FromBody][Required] IncomeDocumentWriteModel model)
+        => Ok(await _mediator.Send(new CreateIncomeDocumentCommand(taxReturnId, model)));
+
+    [SwaggerOperation(Summary = "Replaces an income document")]
+    [HttpPut("{taxReturnId:guid}/income-document/{incomeDocumentId:guid}")]
+    public async Task<ActionResult<IncomeDocumentModel>> UpdateIncomeDocument(
+        [FromRoute][Required] Guid taxReturnId,
+        [FromRoute][Required] Guid incomeDocumentId,
+        [FromBody][Required] IncomeDocumentWriteModel model)
+        => Ok(await _mediator.Send(new UpdateIncomeDocumentCommand(taxReturnId, incomeDocumentId, model)));
+
+    [SwaggerOperation(Summary = "Removes an income document")]
+    [HttpDelete("{taxReturnId:guid}/income-document/{incomeDocumentId:guid}")]
+    public async Task<ActionResult> DeleteIncomeDocument(
+        [FromRoute][Required] Guid taxReturnId,
+        [FromRoute][Required] Guid incomeDocumentId)
+    {
+        await _mediator.Send(new DeleteIncomeDocumentCommand(taxReturnId, incomeDocumentId));
         return NoContent();
     }
 

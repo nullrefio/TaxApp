@@ -38,7 +38,27 @@ public static class Extensions
                     f.Role,
                     f.HsaMonthlyCoverage.Select(c => (HsaCoverageConstants)(c - '0')).ToList(),
                     f.HsaPersonalContributions, f.HsaDistributions, f.HsaQualifiedExpensesPaid,
-                    f.HsaFamilyLimitShare, f.HsaIsDisabled)).ToList());
+                    f.HsaFamilyLimitShare, f.HsaIsDisabled)).ToList(),
+            item.ToIncomeDocuments(rolesById));
+    }
+
+    private static IncomeDocumentsInput ToIncomeDocuments(this DbEntity.TaxReturn item, Dictionary<Guid, FilerRoleConstants> rolesById)
+    {
+        var documents = item.IncomeDocumentList.OrderBy(d => rolesById[d.FilerId]).ThenBy(d => d.PayerName).ToList();
+        IEnumerable<DbEntity.IncomeDocument> Of(IncomeDocumentKindConstants kind) => documents.Where(d => d.Kind == kind);
+
+        return new IncomeDocumentsInput(
+            Of(IncomeDocumentKindConstants.Interest)
+                .Select(d => new InterestInput(rolesById[d.FilerId], d.TaxableInterest, d.TaxExemptInterest, d.EarlyWithdrawalPenalty, d.FederalTaxWithheld)).ToList(),
+            Of(IncomeDocumentKindConstants.Dividends)
+                .Select(d => new DividendInput(rolesById[d.FilerId], d.OrdinaryDividends, d.QualifiedDividends, d.CapitalGainDistributions, d.FederalTaxWithheld)).ToList(),
+            Of(IncomeDocumentKindConstants.SocialSecurity)
+                .Select(d => new SocialSecurityInput(rolesById[d.FilerId], d.NetBenefits, d.FederalTaxWithheld)).ToList(),
+            Of(IncomeDocumentKindConstants.Retirement)
+                .Select(d => new RetirementDistributionInput(rolesById[d.FilerId], d.IsIra, d.GrossDistribution, d.TaxableAmount, d.FederalTaxWithheld, d.DistributionCode)).ToList(),
+            Of(IncomeDocumentKindConstants.Unemployment)
+                .Select(d => new UnemploymentInput(rolesById[d.FilerId], d.UnemploymentAmount, d.FederalTaxWithheld)).ToList(),
+            item.EligibilityAnswers.HasForeignAccountOrTrust);
     }
 
     /// <summary>A SHA-256 over the engine input and the rules version; a different value means the saved calculation is stale.</summary>

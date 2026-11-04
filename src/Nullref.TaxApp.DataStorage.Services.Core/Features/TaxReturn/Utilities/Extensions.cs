@@ -36,6 +36,8 @@ public static class Extensions
             Filers = item.FilerList.OrderBy(f => f.Role).Select(f => f.ToModel()).ToList(),
             Dependents = item.DependentList.OrderBy(d => d.DateOfBirth).Select(d => d.ToModel()).ToList(),
             W2s = item.W2List.OrderBy(w => rolesById.GetValueOrDefault(w.FilerId)).Select(w => w.ToModel(rolesById.GetValueOrDefault(w.FilerId))).ToList(),
+            IncomeDocuments = item.IncomeDocumentList.OrderBy(d => d.Kind).ThenBy(d => d.PayerName)
+                .Select(d => d.ToModel(rolesById.GetValueOrDefault(d.FilerId))).ToList(),
         };
     }
 
@@ -77,6 +79,28 @@ public static class Extensions
             MonthsLivedWithFiler = item.MonthsLivedWithFiler,
             HasWorkValidSsn = item.HasWorkValidSsn,
             SsnLast4 = item.SsnLast4,
+        };
+
+    public static IncomeDocumentModel ToModel(this DbEntity.IncomeDocument item, FilerRoleConstants filerRole)
+        => new()
+        {
+            IncomeDocumentId = item.Id,
+            FilerRole = filerRole,
+            Kind = item.Kind,
+            PayerName = item.PayerName,
+            FederalTaxWithheld = item.FederalTaxWithheld,
+            TaxableInterest = item.TaxableInterest,
+            TaxExemptInterest = item.TaxExemptInterest,
+            EarlyWithdrawalPenalty = item.EarlyWithdrawalPenalty,
+            OrdinaryDividends = item.OrdinaryDividends,
+            QualifiedDividends = item.QualifiedDividends,
+            CapitalGainDistributions = item.CapitalGainDistributions,
+            NetBenefits = item.NetBenefits,
+            IsIra = item.IsIra,
+            GrossDistribution = item.GrossDistribution,
+            TaxableAmount = item.TaxableAmount,
+            DistributionCode = item.DistributionCode,
+            UnemploymentAmount = item.UnemploymentAmount,
         };
 
     public static W2Model ToModel(this DbEntity.W2 item, FilerRoleConstants filerRole)

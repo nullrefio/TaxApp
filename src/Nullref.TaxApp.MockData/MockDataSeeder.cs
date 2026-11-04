@@ -78,6 +78,7 @@ public static class MockDataSeeder
     {
         logger?.LogInformation("Purging existing data...");
         context.ReturnCalculation.ExecuteDelete();
+        context.IncomeDocument.ExecuteDelete();
         context.W2Box12Entry.ExecuteDelete();
         context.W2.ExecuteDelete();
         context.Dependent.ExecuteDelete();

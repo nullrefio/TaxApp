@@ -22,6 +22,7 @@ public class DataContext : Nullref.EFCore.Extensions.ContextBase
     public virtual DbSet<Dependent> Dependent { get; protected set; } = null!;
     public virtual DbSet<W2> W2 { get; protected set; } = null!;
     public virtual DbSet<W2Box12Entry> W2Box12Entry { get; protected set; } = null!;
+    public virtual DbSet<IncomeDocument> IncomeDocument { get; protected set; } = null!;
     public virtual DbSet<ReturnCalculation> ReturnCalculation { get; protected set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

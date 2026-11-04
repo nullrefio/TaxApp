@@ -85,5 +85,6 @@ public class TaxReturn : AuditableEntityBase
     public virtual ICollection<Filer> FilerList { get; set; } = [];
     public virtual ICollection<Dependent> DependentList { get; set; } = [];
     public virtual ICollection<W2> W2List { get; set; } = [];
+    public virtual ICollection<IncomeDocument> IncomeDocumentList { get; set; } = [];
     public virtual ICollection<ReturnCalculation> ReturnCalculationList { get; set; } = [];
 }

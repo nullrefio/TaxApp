@@ -136,6 +136,37 @@ public class CalculationExtensionsTests
     }
 
     [Fact]
+    public void ToEngineInput_maps_income_documents_by_kind_and_the_foreign_account_answer()
+    {
+        var taxReturn = JointReturn();
+        var primary = taxReturn.FilerList.Single(f => f.Role == FilerRoleConstants.Primary);
+        taxReturn.EligibilityAnswers.HasForeignAccountOrTrust = true;
+        taxReturn.IncomeDocumentList.Add(new DbEntity.IncomeDocument
+        {
+            FilerId = primary.Id, Kind = IncomeDocumentKindConstants.Interest, PayerName = "Bank",
+            TaxableInterest = 120m, TaxExemptInterest = 10m, EarlyWithdrawalPenalty = 5m, FederalTaxWithheld = 2m,
+        });
+        taxReturn.IncomeDocumentList.Add(new DbEntity.IncomeDocument
+        {
+            FilerId = primary.Id, Kind = IncomeDocumentKindConstants.Retirement, PayerName = "Pension",
+            IsIra = true, GrossDistribution = 900m, TaxableAmount = 800m,
+            DistributionCode = RetirementDistributionCodeConstants.EarlyNoException,
+        });
+
+        var documents = taxReturn.ToEngineInput().IncomeDocuments!;
+
+        var interest = Assert.Single(documents.Interest);
+        Assert.Equal(FilerRoleConstants.Primary, interest.Role);
+        Assert.Equal(120m, interest.TaxableInterest);
+        Assert.Equal(5m, interest.EarlyWithdrawalPenalty);
+        var retirement = Assert.Single(documents.Retirement);
+        Assert.True(retirement.IsIra);
+        Assert.Equal(RetirementDistributionCodeConstants.EarlyNoException, retirement.Code);
+        Assert.Empty(documents.Dividends);
+        Assert.True(documents.HasForeignAccountOrTrust);
+    }
+
+    [Fact]
     public void Retired_gate_answers_no_longer_stop_a_return()
     {
         var answers = new DbEntity.EligibilityAnswers

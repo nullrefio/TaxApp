@@ -114,6 +114,9 @@ public class TaxReturnModel : TaxReturnListModel
 
     [Required]
     public List<W2Model> W2s { get; internal set; } = [];
+
+    [Required]
+    public List<IncomeDocumentModel> IncomeDocuments { get; internal set; } = [];
 }
 
 /// <summary>The twelve gate checkboxes. Any true value stops the return.</summary>
@@ -131,6 +134,7 @@ public class EligibilityAnswersModel : AbstractValidatableModel, IModel
     public bool IsItemizing { get; set; }
     public bool HasNewVehicleLoanInterest { get; set; }
     public bool HasEstimatedPaymentsOrAppliedRefund { get; set; }
+    public bool HasForeignAccountOrTrust { get; set; }
 }
 
 [ReadOnly(true)]
@@ -419,4 +423,74 @@ public class W2WriteModel : AbstractValidatableModel, IModel
 
     [MaxLength(4)]
     public List<Box12WriteModel> Box12Entries { get; set; } = [];
+}
+
+[ReadOnly(true)]
+public class IncomeDocumentModel : AbstractValidatableModel, IModel
+{
+    [Required] public Guid IncomeDocumentId { get; internal set; }
+    [Required] public FilerRoleConstants FilerRole { get; internal set; }
+    [Required] public IncomeDocumentKindConstants Kind { get; internal set; }
+    [Required] public string PayerName { get; internal set; } = string.Empty;
+    [Required] public decimal FederalTaxWithheld { get; internal set; }
+    [Required] public decimal TaxableInterest { get; internal set; }
+    [Required] public decimal TaxExemptInterest { get; internal set; }
+    [Required] public decimal EarlyWithdrawalPenalty { get; internal set; }
+    [Required] public decimal OrdinaryDividends { get; internal set; }
+    [Required] public decimal QualifiedDividends { get; internal set; }
+    [Required] public decimal CapitalGainDistributions { get; internal set; }
+    [Required] public decimal NetBenefits { get; internal set; }
+    [Required] public bool IsIra { get; internal set; }
+    [Required] public decimal GrossDistribution { get; internal set; }
+    [Required] public decimal TaxableAmount { get; internal set; }
+    [Required] public RetirementDistributionCodeConstants DistributionCode { get; internal set; }
+    [Required] public decimal UnemploymentAmount { get; internal set; }
+}
+
+/// <summary>One income document. Only the boxes of the chosen kind are used; the rest are ignored.</summary>
+public class IncomeDocumentWriteModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [EnumDataType(typeof(FilerRoleConstants))]
+    public FilerRoleConstants FilerRole { get; set; }
+
+    [Required]
+    [EnumDataType(typeof(IncomeDocumentKindConstants))]
+    public IncomeDocumentKindConstants Kind { get; set; }
+
+    [Required]
+    [MaxLength(DbEntity.IncomeDocument.MaxLengthValues.PayerName)]
+    [AutoTrim]
+    public string PayerName { get; set; } = string.Empty;
+
+    [Required][Range(0, 100_000_000)] public decimal FederalTaxWithheld { get; set; }
+
+    [Required][Range(0, 100_000_000)] public decimal TaxableInterest { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal TaxExemptInterest { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal EarlyWithdrawalPenalty { get; set; }
+
+    [Required][Range(0, 100_000_000)] public decimal OrdinaryDividends { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal QualifiedDividends { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal CapitalGainDistributions { get; set; }
+
+    /// <summary>1099-DIV box 5. Not stored; any amount stops the return (Form 8995).</summary>
+    [Required][Range(0, 100_000_000)] public decimal Section199ADividends { get; set; }
+
+    /// <summary>1099-DIV box 7. Not stored; any amount stops the return (foreign tax credit).</summary>
+    [Required][Range(0, 100_000_000)] public decimal ForeignTaxPaid { get; set; }
+
+    [Required][Range(0, 100_000_000)] public decimal NetBenefits { get; set; }
+
+    /// <summary>Not stored; true stops the return (Publication 915 lump-sum election).</summary>
+    [Required] public bool IncludesPriorYearLumpSum { get; set; }
+
+    [Required] public bool IsIra { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal GrossDistribution { get; set; }
+    [Required][Range(0, 100_000_000)] public decimal TaxableAmount { get; set; }
+
+    [Required]
+    [EnumDataType(typeof(RetirementDistributionCodeConstants))]
+    public RetirementDistributionCodeConstants DistributionCode { get; set; }
+
+    [Required][Range(0, 100_000_000)] public decimal UnemploymentAmount { get; set; }
 }

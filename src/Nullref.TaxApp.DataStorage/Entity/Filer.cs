@@ -99,4 +99,5 @@ public class Filer : AuditableEntityBase
     // Navigation properties
     public virtual TaxReturn TaxReturn { get; set; } = null!;
     public virtual ICollection<W2> W2List { get; set; } = [];
+    public virtual ICollection<IncomeDocument> IncomeDocumentList { get; set; } = [];
 }

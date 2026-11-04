@@ -32,7 +32,7 @@ public abstract class ReturnServiceBase : ServiceBase
         return _secretProtector.Protect(digits);
     }
 
-    /// <summary>Removes a filer and the W-2 that belongs to them.</summary>
+    /// <summary>Removes a filer and the W-2s and income documents that belong to them.</summary>
     protected void RemoveFiler(DbEntity.TaxReturn entity, DbEntity.Filer? filer)
     {
         if (filer is null) return;
@@ -42,6 +42,9 @@ public abstract class ReturnServiceBase : ServiceBase
             _context.W2Box12Entry.RemoveRange(w2.W2Box12EntryList);
             _context.W2.Remove(w2);
         }
+
+        foreach (var document in entity.IncomeDocumentList.Where(d => d.FilerId == filer.Id).ToList())
+            _context.IncomeDocument.Remove(document);
 
         _context.Filer.Remove(filer);
     }

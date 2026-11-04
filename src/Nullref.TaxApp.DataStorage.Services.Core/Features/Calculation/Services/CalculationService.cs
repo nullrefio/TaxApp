@@ -50,8 +50,8 @@ public class CalculationService : ReturnServiceBase, ICalculationService
         if (stops.Count > 0)
             ModelErrorCollection.ThrowError($"{stops[0].Title}: {stops[0].FormsNeeded}.");
 
-        if (entity.W2List.Count == 0)
-            ModelErrorCollection.ThrowError("Enter at least one W-2 before calculating.");
+        if (entity.W2List.Count == 0 && entity.IncomeDocumentList.Count == 0)
+            ModelErrorCollection.ThrowError("Enter at least one W-2 or income document before calculating.");
 
         var rules = GetRules(entity.TaxYear);
         var input = entity.ToEngineInput();

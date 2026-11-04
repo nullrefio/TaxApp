@@ -34,6 +34,7 @@ public static class GateExtensions
         if (a.HasEducationCredit) reasons.Add(GateReasonConstants.EducationCredit);
         if (a.IsItemizing) reasons.Add(GateReasonConstants.Itemizing);
         if (a.HasNewVehicleLoanInterest) reasons.Add(GateReasonConstants.NewVehicleLoanInterest);
+        if (a.HasForeignAccountOrTrust) reasons.Add(GateReasonConstants.ForeignAccountOrTrust);
         return reasons.Select(r => r.ToStop()).ToList();
     }
 
@@ -52,6 +53,7 @@ public static class GateExtensions
             IsItemizing = m.IsItemizing,
             HasNewVehicleLoanInterest = m.HasNewVehicleLoanInterest,
             HasEstimatedPaymentsOrAppliedRefund = m.HasEstimatedPaymentsOrAppliedRefund,
+            HasForeignAccountOrTrust = m.HasForeignAccountOrTrust,
         };
 
     public static EligibilityAnswersModel ToModel(this DbEntity.EligibilityAnswers a)
@@ -69,5 +71,6 @@ public static class GateExtensions
             IsItemizing = a.IsItemizing,
             HasNewVehicleLoanInterest = a.HasNewVehicleLoanInterest,
             HasEstimatedPaymentsOrAppliedRefund = a.HasEstimatedPaymentsOrAppliedRefund,
+            HasForeignAccountOrTrust = a.HasForeignAccountOrTrust,
         };
 }
