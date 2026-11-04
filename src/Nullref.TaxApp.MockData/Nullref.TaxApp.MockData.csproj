@@ -17,6 +17,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The demo people and their W-2s live in mock-returns/ beside the mock W-2 PDFs, so the seeder and the PDFs cannot drift apart. -->
+    <EmbeddedResource Include="..\..\mock-returns\personas.json" LogicalName="mock-returns.personas.json" />
+    <EmbeddedResource Include="..\..\mock-returns\manifest.json" LogicalName="mock-returns.manifest.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
       <_Parameter1>$(AssemblyName).Tests</_Parameter1>
     </AssemblyAttribute>

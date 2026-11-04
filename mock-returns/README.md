@@ -8,9 +8,16 @@ stamped "MOCK DATA FOR TESTING".
 | Folder / file | What it is |
 |---|---|
 | `2025/`, `2026/` | `<user>-<primary\|spouse>-<lastname>-W2-<year>.pdf`, 15 per year. Page 1 is Copy B (federal), page 2 is Copy 2 (state/local) |
-| `manifest.json` | Ground truth for every PDF: employee, employer and every box value. Use it as the expected result in parser tests |
-| `personas.json` | Who each demo user is: profession, employer, 2025 salary, filing status, state |
+| `manifest.json` | Ground truth for every PDF: employee, employer and every box value. Expected result for parser tests, and the W-2 amounts the seeder uses |
+| `personas.json` | Who each demo user is: name, date of birth, SSN, address, profession, employer, filing status, dependents. Read by the seeder |
 | `generate_w2s.py` | Regenerates all of the above (`pip install reportlab`, then `python generate_w2s.py`). Output is deterministic |
+
+## The seeder uses these files
+
+`MockDataSeeder` (in `src/Nullref.TaxApp.MockData`) embeds `personas.json` and `manifest.json` and builds each demo return from them for tax year
+**2026**: the same names, SSNs, address, dependents, employer, and boxes 1 to 6 as the PDF a demo user would upload. Change the people in
+`generate_w2s.py`, rerun it, then reseed the database. Do not edit the JSON by hand. The 2025 PDFs exist for upload testing only, because the app
+has rules for 2026 alone.
 
 ## The people
 
@@ -32,10 +39,10 @@ stamped "MOCK DATA FOR TESTING".
 
 ## How realistic the numbers are
 
-- Box 1 = gross pay minus section 125 health premiums, 401(k) deferrals (code D) and employer HSA (code W).
+- Box 1 = gross pay minus section 125 health premiums and 401(k) deferrals (code D).
 - Boxes 3 and 5 exclude only the section 125 premiums. Box 3 is capped at the Social Security wage base
   ($176,100 for 2025, $184,500 for 2026).
-- Boxes 4 and 6 are 6.2% and 1.45%. Box 12 uses D, DD (employer health cost) and W. Box 13 retirement-plan is ticked when there is a 401(k).
+- Boxes 4 and 6 are 6.2% and 1.45%. Box 12 uses D (401(k)) and DD (employer health cost). Neither is stored by the app, so a parser should drop them. Employer HSA (code W) is left out on purpose: the app stops on it. Box 13 retirement-plan is ticked when there is a 401(k).
 - Boxes 15 to 17 (state), box 14 (CO FAMLI, OR statewide transit tax, OR paid leave) and boxes 18 to 20 (Columbus city tax) follow each state's
   rough rates. TX and FL have no state tax, so those boxes are blank.
 - Box 2 is an approximate annualised federal withholding using the filing status's standard deduction and brackets. It is **not** the tax engine's

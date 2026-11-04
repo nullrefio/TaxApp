@@ -57,7 +57,7 @@ PERSONAS = [
       salary=88_000, k401=0.05, sec125=2_400, dd=9_600, hsa=0),
     P(user="demo3", role="primary", status="mfj", state="CO", first="Jordan", mi="T", last="Brennan",
       job="Software Engineer", employer="Summit Analytics Inc", emp_addr=("1700 Lincoln St Ste 900", "Denver, CO 80203"),
-      salary=142_000, k401=0.08, sec125=3_600, dd=21_800, hsa=1_000),
+      salary=142_000, k401=0.08, sec125=3_600, dd=21_800, hsa=0),
     P(user="demo3", role="spouse", status="mfj", state="CO", first="Morgan", mi="K", last="Brennan",
       job="Elementary School Teacher", employer="Front Range Public Schools", emp_addr=("900 Education Way", "Aurora, CO 80012"),
       salary=61_000, k401=0.0, sec125=1_800, dd=21_800, hsa=0),
@@ -84,7 +84,7 @@ PERSONAS = [
       salary=87_000, k401=0.06, sec125=2_500, dd=19_600, hsa=0),
     P(user="demo9", role="spouse", status="mfj", state="OH", first="Emerson", mi="P", last="Haddad",
       job="Staff Pharmacist", employer="Olentangy Pharmacy Group", emp_addr=("1450 Olentangy River Rd", "Columbus, OH 43212"),
-      salary=128_000, k401=0.04, sec125=2_900, dd=19_600, hsa=1_200),
+      salary=128_000, k401=0.04, sec125=2_900, dd=19_600, hsa=0),
     P(user="demo10", role="primary", status="hoh", state="OR", first="Dakota", mi="E", last="Ito",
       job="Paramedic", employer="Multnomah Valley EMS", emp_addr=("3030 SE Division St", "Portland, OR 97202"),
       salary=67_000, k401=0.05, sec125=2_000, dd=12_700, hsa=0),
@@ -98,6 +98,25 @@ PERSONAS = [
       job="Graphic Designer", employer="Tinyhouse Studio Inc", emp_addr=("2112 E Cesar Chavez St", "Austin, TX 78702"),
       salary=68_000, k401=0.0, sec125=0, dd=0, hsa=0),
 ]
+
+
+# One child per non-single household (kept on the primary persona's user id). SSNs start with 9.
+DEPENDENTS = {
+    "demo3": [("Mia", "2018-04-12")], "demo4": [("Noah", "2015-09-03")], "demo6": [("Leo", "2019-01-22")],
+    "demo7": [("Ivy", "2016-06-30")], "demo9": [("Eli", "2017-11-05")], "demo10": [("Ruby", "2014-03-18")],
+    "demo12": [("Sam", "2020-08-09")],
+}
+
+
+def household_address(user):
+    """The primary filer's address; a spouse shares it."""
+    n = next(i for i, q in enumerate(PERSONAS) if q["user"] == user and q["role"] == "primary") + 1
+    return f"{100 + n * 7} Demo Street"
+
+
+def date_of_birth(idx):
+    n = idx + 1
+    return f"{1970 + (n * 7) % 28}-{1 + (n * 5) % 12:02d}-{1 + (n * 11) % 28:02d}"
 
 
 def money(v):
@@ -156,7 +175,8 @@ def build_w2(idx, p, year):
         "employee": {
             "ssn": f"9{n + 70:02d}-{10 + n:02d}-{4000 + n * 113:04d}",
             "firstName": p["first"], "middleInitial": p["mi"], "lastName": p["last"],
-            "addressLine1": f"{100 + n * 7} Demo Street", "cityStateZip": f"{PLACES[st][0]}, {st} {PLACES[st][1]}",
+            "dateOfBirth": date_of_birth(idx),
+            "addressLine1": household_address(p["user"]), "cityStateZip": f"{PLACES[st][0]}, {st} {PLACES[st][1]}",
         },
         "employer": {
             "ein": f"9{n % 10}-{1000000 + n * 70321:07d}"[:10],
@@ -319,8 +339,25 @@ def main():
             manifest.append({"file": rel, "user": f"{p['user']}@example.com", "role": p["role"],
                              "filingStatus": p["status"], "profession": p["job"], **w2})
     (HERE / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    (HERE / "personas.json").write_text(json.dumps(
-        [{**p, "email": f"{p['user']}@example.com", "emp_addr": list(p["emp_addr"])} for p in PERSONAS], indent=2), encoding="utf-8")
+    personas = []
+    for idx, p in enumerate(PERSONAS):
+        e = build_w2(idx, p, YEARS[0])["employee"]
+        city, postal = PLACES[p["state"]]
+        entry = {
+            "email": f"{p['user']}@example.com", "role": p["role"], "filingStatus": p["status"],
+            "profession": p["job"], "salary2025": p["salary"],
+            "firstName": e["firstName"], "middleInitial": e["middleInitial"], "lastName": e["lastName"],
+            "dateOfBirth": e["dateOfBirth"], "ssn": e["ssn"].replace("-", ""),
+            "addressLine1": e["addressLine1"], "city": city, "state": p["state"], "postalCode": postal,
+            "employerName": p["employer"],
+            "dependents": [],
+        }
+        if p["role"] == "primary":
+            entry["dependents"] = [
+                {"firstName": f, "lastName": p["last"], "dateOfBirth": d, "ssn": f"9{80 + k + idx:02d}{10 + idx:02d}{5000 + idx * 31 + k:04d}"}
+                for k, (f, d) in enumerate(DEPENDENTS.get(p["user"], []))]
+        personas.append(entry)
+    (HERE / "personas.json").write_text(json.dumps(personas, indent=2), encoding="utf-8")
     print(f"wrote {len(manifest)} PDFs")
 
 

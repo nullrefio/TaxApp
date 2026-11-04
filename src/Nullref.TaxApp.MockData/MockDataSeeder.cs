@@ -1,22 +1,26 @@
 namespace Nullref.TaxApp.MockData;
 
 /// <summary>
-/// Builds the demo dataset: demo accounts that share one documented password, each with a saved
-/// return (single, married filing jointly, head of household) and its W-2s, so a freshly seeded
-/// database never drops a demo user onto an empty dashboard.
+/// Builds the demo dataset: demo accounts that share one documented password, each holding a saved return with its
+/// W-2s, so a freshly seeded database never drops a demo user onto an empty dashboard.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>All mock data lives in this project only.</b> Nothing outside here should generate or
-/// depend on synthetic rows.
+/// <b>All mock data lives in this project and in <c>mock-returns/</c>.</b> Nothing outside should generate or depend on
+/// synthetic rows.
 /// </para>
 /// <para>
-/// Everything is driven by one seeded mulberry32 generator, so a reseeded database holds the same
-/// names, amounts and SSNs every time (ids and timestamps aside).
+/// The people, jobs, employers and W-2 amounts come from <c>mock-returns/personas.json</c> and <c>manifest.json</c>
+/// (embedded here, see <see cref="MockPersonas"/>), the same files that describe the mock W-2 PDFs. A seeded return therefore matches the
+/// PDF a demo user would upload for the same tax year: same names, SSNs, employer and boxes 1 to 6.
 /// </para>
 /// <para>
 /// <b>Seeded SSNs start with 9.</b> The IRS never issues an SSN beginning with 9 (those are ITIN
 /// territory), so a seeded number can never be a real person's.
+/// </para>
+/// <para>
+/// Box 12 codes the app has no entry for (D, DD and so on) are informational and are not stored, exactly as a user
+/// would leave them out of the W-2 step.
 /// </para>
 /// </remarks>
 public static class MockDataSeeder
@@ -25,6 +29,8 @@ public static class MockDataSeeder
     public const string DemoEmailDomain = "example.com";
     public const int DefaultAccountCount = 12;
     public const int SmallTestAccountCount = 3;
+
+    /// <summary>The tax year the seeded returns are for. Only years the rules provider knows can be opened.</summary>
     public const int SeedTaxYear = 2026;
 
     /// <summary>
@@ -35,26 +41,6 @@ public static class MockDataSeeder
     public const string DemoKeyId = "demo";
     public static readonly string DemoKeyBase64 = Convert.ToBase64String(
         System.Text.Encoding.UTF8.GetBytes("demo-key-not-a-secret-32-bytes!!"));
-
-    private const int RandomSeed = 20251101;
-
-    private static readonly string[] FirstNames =
-        ["Avery", "Jordan", "Riley", "Casey", "Morgan", "Taylor", "Quinn", "Rowan", "Harper", "Emerson", "Dakota", "Sage"];
-
-    private static readonly string[] LastNames =
-        ["Alvarez", "Brennan", "Chen", "Dubois", "Eriksen", "Fofana", "Gupta", "Haddad", "Ito", "Jensen", "Kowalski", "Lindqvist"];
-
-    private static readonly string[] Employers =
-        ["Northwind Logistics", "Contoso Health", "Fabrikam Foods", "Tailspin Aerospace", "Adventure Works", "Litware Labs"];
-
-    private static readonly (string City, UsStateConstants State, string Postal)[] Places =
-    [
-        ("Austin", UsStateConstants.TX, "78701"),
-        ("Denver", UsStateConstants.CO, "80202"),
-        ("Columbus", UsStateConstants.OH, "43215"),
-        ("Tampa", UsStateConstants.FL, "33602"),
-        ("Portland", UsStateConstants.OR, "97201"),
-    ];
 
     public static void Seed(
         DataContext context,
@@ -79,7 +65,7 @@ public static class MockDataSeeder
             });
 
             var count = smallTest ? SmallTestAccountCount : DefaultAccountCount;
-            AddAccounts(context, protector, count, logger);
+            AddAccounts(context, protector, MockPersonas.Load(), count, logger);
         }
         finally
         {
@@ -102,18 +88,18 @@ public static class MockDataSeeder
         context.ChangeTracker.Clear();
     }
 
-    private static void AddAccounts(DataContext context, SecretProtector protector, int count, ILogger? logger)
+    private static void AddAccounts(DataContext context, SecretProtector protector, MockPersonas personas, int count, ILogger? logger)
     {
-        var random = new Mulberry32(RandomSeed);
         // One hash for every demo account: PBKDF2 at 210,000 iterations per account would make a reseed
         // slow for no benefit, and they all share the documented password anyway.
         var passwordHash = PasswordHasher.Hash(DemoPassword);
 
         for (var i = 1; i <= count; i++)
         {
+            var email = $"demo{i}@{DemoEmailDomain}";
             var account = new UserAccount
             {
-                Email = $"demo{i}@{DemoEmailDomain}",
+                Email = email,
                 PasswordHash = passwordHash,
                 IsEmailVerified = true
             };
@@ -122,24 +108,35 @@ public static class MockDataSeeder
             // Account 1 is deliberately empty: the first-day experience of a new user.
             if (i == 1) continue;
 
-            var shape = (i - 2) % 3;
-            AddReturn(context, protector, random, account, shape, i);
+            var people = personas.PeopleFor(email);
+            if (people.Count == 0)
+            {
+                logger?.LogWarning("No persona for {Email}; seeded it without a return.", email);
+                continue;
+            }
+
+            AddReturn(context, protector, personas, account, people, i);
         }
 
         context.SaveChanges();
         logger?.LogInformation("Seeded {Count} accounts.", count);
     }
 
-    private static void AddReturn(DataContext context, SecretProtector protector, Mulberry32 random, UserAccount account, int shape, int index)
+    private static void AddReturn(
+        DataContext context,
+        SecretProtector protector,
+        MockPersonas personas,
+        UserAccount account,
+        IReadOnlyList<MockPerson> people,
+        int index)
     {
-        var place = Places[random.Next(Places.Length)];
-        var lastName = LastNames[random.Next(LastNames.Length)];
-
-        var filingStatus = shape switch
+        var primaryPerson = people[0];
+        var filingStatus = primaryPerson.FilingStatus switch
         {
-            0 => FilingStatusConstants.Single,
-            1 => FilingStatusConstants.MarriedFilingJointly,
-            _ => FilingStatusConstants.HeadOfHousehold
+            "single" => FilingStatusConstants.Single,
+            "mfj" => FilingStatusConstants.MarriedFilingJointly,
+            "hoh" => FilingStatusConstants.HeadOfHousehold,
+            var other => throw new InvalidOperationException($"Unknown filing status '{other}' for {primaryPerson.Email}.")
         };
 
         var taxReturn = new TaxReturn
@@ -148,113 +145,90 @@ public static class MockDataSeeder
             TaxYear = SeedTaxYear,
             Status = index % 4 == 0 ? TaxReturnStatusConstants.Ready : TaxReturnStatusConstants.Draft,
             FilingStatus = filingStatus,
-            AddressLine1 = $"{100 + random.Next(900)} Demo Street",
-            City = place.City,
-            State = place.State,
-            PostalCode = place.Postal,
+            AddressLine1 = primaryPerson.AddressLine1,
+            City = primaryPerson.City,
+            State = Enum.Parse<UsStateConstants>(primaryPerson.State),
+            PostalCode = primaryPerson.PostalCode,
+            // Not a real bank: the routing number is an obviously invalid sample and the account number is derived from the demo index.
             RoutingNumberEncrypted = protector.Protect("110000000"),
-            AccountNumberEncrypted = protector.Protect($"{random.Next(100000, 999999)}"),
+            AccountNumberEncrypted = protector.Protect($"{100000 + index * 7919}"),
             CharitableCashGifts = filingStatus == FilingStatusConstants.Single ? 0m : 250m
         };
         context.TaxReturn.Add(taxReturn);
 
-        var primary = AddFiler(context, protector, random, taxReturn, FilerRoleConstants.Primary, lastName);
-        AddW2(context, random, taxReturn, primary, withBox12: shape == 0);
-
-        if (filingStatus == FilingStatusConstants.MarriedFilingJointly)
+        foreach (var person in people)
         {
-            var spouse = AddFiler(context, protector, random, taxReturn, FilerRoleConstants.Spouse, lastName);
-            AddW2(context, random, taxReturn, spouse, withBox12: false);
+            var role = person.Role == "spouse" ? FilerRoleConstants.Spouse : FilerRoleConstants.Primary;
+            var filer = AddFiler(context, protector, taxReturn, person, role);
+
+            var document = personas.W2For(person, SeedTaxYear);
+            if (document is null) continue;
+            AddW2(context, taxReturn, filer, document);
         }
 
-        if (filingStatus != FilingStatusConstants.Single)
+        foreach (var dependent in primaryPerson.Dependents)
         {
-            var ssn = NextSsn(random);
             context.Dependent.Add(new Dependent
             {
                 TaxReturnId = taxReturn.Id,
-                FirstName = FirstNames[random.Next(FirstNames.Length)],
-                LastName = lastName,
-                DateOfBirth = new DateTime(2016 + random.Next(6), 1 + random.Next(12), 1 + random.Next(28), 0, 0, 0, DateTimeKind.Utc),
+                FirstName = dependent.FirstName,
+                LastName = dependent.LastName,
+                DateOfBirth = ToUtc(dependent.DateOfBirth),
                 Relationship = DependentRelationshipConstants.Child,
                 MonthsLivedWithFiler = 12,
                 HasWorkValidSsn = true,
-                SsnEncrypted = protector.Protect(ssn),
-                SsnLast4 = ssn[^4..]
+                SsnEncrypted = protector.Protect(dependent.Ssn),
+                SsnLast4 = dependent.Ssn[^4..]
             });
         }
     }
 
-    private static Filer AddFiler(DataContext context, SecretProtector protector, Mulberry32 random, TaxReturn taxReturn, FilerRoleConstants role, string lastName)
+    private static Filer AddFiler(DataContext context, SecretProtector protector, TaxReturn taxReturn, MockPerson person, FilerRoleConstants role)
     {
-        var ssn = NextSsn(random);
         var filer = new Filer
         {
             TaxReturnId = taxReturn.Id,
             Role = role,
-            FirstName = FirstNames[random.Next(FirstNames.Length)],
-            LastName = lastName,
-            DateOfBirth = new DateTime(1970 + random.Next(30), 1 + random.Next(12), 1 + random.Next(28), 0, 0, 0, DateTimeKind.Utc),
-            SsnEncrypted = protector.Protect(ssn),
-            SsnLast4 = ssn[^4..],
-            Occupation = "Analyst"
+            FirstName = person.FirstName,
+            LastName = person.LastName,
+            DateOfBirth = ToUtc(person.DateOfBirth),
+            SsnEncrypted = protector.Protect(person.Ssn),
+            SsnLast4 = person.Ssn[^4..],
+            Occupation = person.Profession
         };
         context.Filer.Add(filer);
         return filer;
     }
 
-    private static void AddW2(DataContext context, Mulberry32 random, TaxReturn taxReturn, Filer filer, bool withBox12)
+    private static void AddW2(DataContext context, TaxReturn taxReturn, Filer filer, MockW2Document document)
     {
-        var wages = random.Next(30, 140) * 1000m + random.Next(0, 100);
+        var boxes = document.Boxes;
         var w2 = new W2
         {
             TaxReturnId = taxReturn.Id,
             FilerId = filer.Id,
-            EmployerName = Employers[random.Next(Employers.Length)],
-            EmployerEin = $"9{random.Next(0, 10)}-{random.Next(1000000, 9999999)}",
-            Box1Wages = wages,
-            Box2FederalTaxWithheld = Math.Round(wages * 0.11m, 2),
-            Box3SocialSecurityWages = wages,
-            Box4SocialSecurityTaxWithheld = Math.Round(wages * 0.062m, 2),
-            Box5MedicareWages = wages,
-            Box6MedicareTaxWithheld = Math.Round(wages * 0.0145m, 2)
+            EmployerName = document.Employer.Name,
+            EmployerEin = document.Employer.Ein,
+            Box1Wages = boxes.Box1,
+            Box2FederalTaxWithheld = boxes.Box2,
+            Box3SocialSecurityWages = boxes.Box3,
+            Box4SocialSecurityTaxWithheld = boxes.Box4,
+            Box5MedicareWages = boxes.Box5,
+            Box6MedicareTaxWithheld = boxes.Box6
         };
         context.W2.Add(w2);
 
-        if (withBox12)
+        foreach (var entry in boxes.Box12)
         {
-            context.W2Box12Entry.Add(new W2Box12Entry
-            {
-                W2Id = w2.Id,
-                Code = Box12CodeConstants.W,
-                Amount = 1200m
-            });
+            // Only codes the app has an entry for. D and DD (401(k), employer health cost) have none and are left out.
+            if (!Enum.TryParse<Box12CodeConstants>(entry.Code, ignoreCase: true, out var code)
+                || code == Box12CodeConstants.Unknown
+                || !Enum.IsDefined(code))
+                continue;
+
+            context.W2Box12Entry.Add(new W2Box12Entry { W2Id = w2.Id, Code = code, Amount = entry.Amount });
         }
     }
 
-    /// <summary>A syntactically valid SSN whose area number starts with 9 — never issued to a real person.</summary>
-    private static string NextSsn(Mulberry32 random)
-        => $"9{random.Next(10, 99)}-{random.Next(10, 99)}-{random.Next(1000, 9999)}".Replace("-", string.Empty);
-
-    /// <summary>Small deterministic generator (mulberry32) so reseeds are reproducible.</summary>
-    internal sealed class Mulberry32(int seed)
-    {
-        private uint _state = unchecked((uint)seed);
-
-        public uint NextUInt()
-        {
-            unchecked
-            {
-                _state += 0x6D2B79F5;
-                var z = _state;
-                z = (z ^ (z >> 15)) * (z | 1);
-                z ^= z + (z ^ (z >> 7)) * (z | 61);
-                return z ^ (z >> 14);
-            }
-        }
-
-        public int Next(int maxExclusive) => (int)(NextUInt() % (uint)maxExclusive);
-
-        public int Next(int minInclusive, int maxExclusive) => minInclusive + Next(maxExclusive - minInclusive);
-    }
+    private static DateTime ToUtc(DateOnly date) => new(date.Year, date.Month, date.Day, 0, 0, 0, DateTimeKind.Utc);
 }
