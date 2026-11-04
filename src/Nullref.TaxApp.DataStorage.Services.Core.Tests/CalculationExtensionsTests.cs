@@ -110,6 +110,32 @@ public class CalculationExtensionsTests
     }
 
     [Fact]
+    public void ToEngineInput_maps_hsa_details_only_for_filers_who_have_one()
+    {
+        var taxReturn = JointReturn();
+        var primary = taxReturn.FilerList.Single(f => f.Role == FilerRoleConstants.Primary);
+        primary.HasHsa = true;
+        primary.HsaMonthlyCoverage = "111111222222";
+        primary.HsaPersonalContributions = 1200m;
+        primary.HsaDistributions = 500m;
+        primary.HsaQualifiedExpensesPaid = 300m;
+        primary.HsaFamilyLimitShare = 0.5m;
+        primary.HsaIsDisabled = true;
+
+        var input = taxReturn.ToEngineInput();
+
+        var hsa = Assert.Single(input.HsaAccounts!);
+        Assert.Equal(FilerRoleConstants.Primary, hsa.Role);
+        Assert.Equal(12, hsa.MonthlyCoverage.Count);
+        Assert.Equal(HsaCoverageConstants.SelfOnly, hsa.MonthlyCoverage[0]);
+        Assert.Equal(HsaCoverageConstants.Family, hsa.MonthlyCoverage[11]);
+        Assert.Equal(1200m, hsa.PersonalContributions);
+        Assert.Equal(500m, hsa.Distributions);
+        Assert.Equal(300m, hsa.QualifiedExpensesPaid);
+        Assert.True(hsa.IsDisabled);
+    }
+
+    [Fact]
     public void Retired_gate_answers_no_longer_stop_a_return()
     {
         var answers = new DbEntity.EligibilityAnswers
