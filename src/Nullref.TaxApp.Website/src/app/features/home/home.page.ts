@@ -179,8 +179,8 @@ import { AuthService } from '@core/auth/auth.service';
       flex-wrap: wrap;
     }
     .big {
-      padding: 12px 24px;
-      font-size: 1.05rem;
+      padding: 8px 18px;
+      font-size: 0.95rem;
     }
     .proof {
       list-style: none;

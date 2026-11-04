@@ -61,7 +61,7 @@ type DependentGroup = ReturnType<typeof dependentGroup>;
         <h2>Household</h2>
         <div class="field">
           <label
-            ><input type="checkbox" formControlName="married" /> I was married on December 31,
+            ><input type="checkbox" role="switch" formControlName="married" /> I was married on December 31,
             {{ store.taxReturn()?.taxYear }} and we are filing jointly</label
           >
         </div>
@@ -132,7 +132,7 @@ type DependentGroup = ReturnType<typeof dependentGroup>;
               </div>
               <div class="field">
                 <label
-                  ><input type="checkbox" formControlName="hasWorkValidSsn" /> Has a Social Security
+                  ><input type="checkbox" role="switch" formControlName="hasWorkValidSsn" /> Has a Social Security
                   number valid for work</label
                 >
               </div>
@@ -147,7 +147,7 @@ type DependentGroup = ReturnType<typeof dependentGroup>;
         @if (!married() && dependents.length > 0) {
           <div class="field">
             <label
-              ><input type="checkbox" formControlName="paidMoreThanHalf" /> I paid more than half
+              ><input type="checkbox" role="switch" formControlName="paidMoreThanHalf" /> I paid more than half
               the cost of keeping up my home</label
             >
             <span class="hint"
@@ -181,7 +181,7 @@ type DependentGroup = ReturnType<typeof dependentGroup>;
           </div>
         </div>
         <div class="field">
-          <label><input type="checkbox" formControlName="isBlind" /> Legally blind</label>
+          <label><input type="checkbox" role="switch" formControlName="isBlind" /> Legally blind</label>
         </div>
       </div>
     </ng-template>

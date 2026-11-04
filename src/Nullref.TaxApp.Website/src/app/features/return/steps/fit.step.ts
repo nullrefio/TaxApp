@@ -86,7 +86,7 @@ const groups: { title: string; checks: Check[] }[] = [
               @for (check of group.checks; track check.key) {
                 <li>
                   <label
-                    ><input type="checkbox" [formControlName]="check.key" />
+                    ><input type="checkbox" role="switch" [formControlName]="check.key" />
                     {{ check.label }}</label
                   >
                 </li>

@@ -145,7 +145,7 @@ const entryGroup = (fb: FormBuilder['nonNullable'], code: Box12Code = 'TP', amou
           </div>
           <div class="field">
             <label
-              ><input type="checkbox" formControlName="isStatutoryEmployee" /> Box 13 Statutory
+              ><input type="checkbox" role="switch" formControlName="isStatutoryEmployee" /> Box 13 Statutory
               employee is checked</label
             >
           </div>
