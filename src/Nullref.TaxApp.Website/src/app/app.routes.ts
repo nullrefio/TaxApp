@@ -11,6 +11,11 @@ const step = (name: string, load: () => Promise<unknown>) => ({
 
 export const routes: Routes = [
   {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
+  },
+  {
     path: 'sign-up',
     loadComponent: () => import('./features/auth/sign-up.page').then((m) => m.SignUpPage),
   },
@@ -46,6 +51,5 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'fit' },
     ],
   },
-  { path: '', pathMatch: 'full', redirectTo: 'returns' },
-  { path: '**', redirectTo: 'returns' },
+  { path: '**', redirectTo: '' },
 ];
