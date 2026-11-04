@@ -42,6 +42,8 @@ const personGroup = (fb: FormBuilder['nonNullable']) =>
     canBeClaimedAsDependent: false,
     isEligibleEducator: false,
     educatorExpenses: [0, [Validators.min(0), Validators.max(100_000_000)]],
+    isFullTimeStudent: false,
+    hasWorkValidSsn: true,
   });
 
 const dependentGroup = (fb: FormBuilder['nonNullable']) =>
@@ -52,6 +54,9 @@ const dependentGroup = (fb: FormBuilder['nonNullable']) =>
     relationship: ['Child' as DependentRelationship, Validators.required],
     monthsLivedWithFiler: [12, [Validators.required, Validators.min(0), Validators.max(12)]],
     hasWorkValidSsn: true,
+    isFullTimeStudent: false,
+    isPermanentlyDisabled: false,
+    couldBeClaimedByOther: false,
   });
 
 type DependentGroup = ReturnType<typeof dependentGroup>;
@@ -141,6 +146,25 @@ type DependentGroup = ReturnType<typeof dependentGroup>;
                   number valid for work</label
                 >
               </div>
+              <div class="field">
+                <label
+                  ><input type="checkbox" role="switch" formControlName="isFullTimeStudent" /> Full-time
+                  student for at least five months</label
+                >
+              </div>
+              <div class="field">
+                <label
+                  ><input type="checkbox" role="switch" formControlName="isPermanentlyDisabled" /> Permanently
+                  and totally disabled</label
+                >
+              </div>
+              <div class="field">
+                <label
+                  ><input type="checkbox" role="switch" formControlName="couldBeClaimedByOther" /> Someone else
+                  could also claim this child, for example a parent who lives in the same home</label
+                >
+                <span class="hint">The Earned Income Credit tie-breaker rules are not supported here.</span>
+              </div>
               <button type="button" class="danger" (click)="removeDependent(i)">
                 Remove dependent
               </button>
@@ -221,6 +245,19 @@ type DependentGroup = ReturnType<typeof dependentGroup>;
             <span class="hint">Up to $350 per educator is deducted.</span>
           </div>
         }
+        <div class="field">
+          <label
+            ><input type="checkbox" role="switch" formControlName="isFullTimeStudent" /> Full-time student
+            for at least five months of the year</label
+          >
+        </div>
+        <div class="field">
+          <label
+            ><input type="checkbox" role="switch" formControlName="hasWorkValidSsn" /> Has a Social Security
+            number valid for work</label
+          >
+          <span class="hint">The Earned Income Credit needs this for everyone on the return.</span>
+        </div>
       </div>
     </ng-template>
   `,
@@ -273,6 +310,8 @@ export class HouseholdStep {
               canBeClaimedAsDependent: primary.canBeClaimedAsDependent,
               isEligibleEducator: primary.isEligibleEducator,
               educatorExpenses: primary.educatorExpenses,
+              isFullTimeStudent: primary.isFullTimeStudent,
+              hasWorkValidSsn: primary.hasWorkValidSsn,
             }
           : {},
         spouse: spouse
@@ -284,6 +323,8 @@ export class HouseholdStep {
               canBeClaimedAsDependent: spouse.canBeClaimedAsDependent,
               isEligibleEducator: spouse.isEligibleEducator,
               educatorExpenses: spouse.educatorExpenses,
+              isFullTimeStudent: spouse.isFullTimeStudent,
+              hasWorkValidSsn: spouse.hasWorkValidSsn,
             }
           : {},
       });
@@ -336,6 +377,11 @@ export class HouseholdStep {
       canBeClaimedAsDependent: p.canBeClaimedAsDependent,
       isEligibleEducator: p.isEligibleEducator,
       educatorExpenses: p.isEligibleEducator ? p.educatorExpenses : 0,
+      isFullTimeStudent: p.isFullTimeStudent,
+      hasWorkValidSsn: p.hasWorkValidSsn,
+      traditionalIraContribution: existing(role)?.traditionalIraContribution ?? 0,
+      rothIraContribution: existing(role)?.rothIraContribution ?? 0,
+      retirementDistributionsTestingPeriod: existing(role)?.retirementDistributionsTestingPeriod ?? 0,
       hsa: existing(role)?.hsa ?? null,
       occupation: existing(role)?.occupation ?? null,
       ssn: null,

@@ -106,6 +106,11 @@ export interface Filer {
   canBeClaimedAsDependent: boolean;
   isEligibleEducator: boolean;
   educatorExpenses: number;
+  isFullTimeStudent: boolean;
+  hasWorkValidSsn: boolean;
+  traditionalIraContribution: number;
+  rothIraContribution: number;
+  retirementDistributionsTestingPeriod: number;
   hsa?: Hsa | null;
   occupation?: string | null;
   ssnLast4?: string | null;
@@ -119,6 +124,11 @@ export interface FilerWrite {
   canBeClaimedAsDependent: boolean;
   isEligibleEducator: boolean;
   educatorExpenses: number;
+  isFullTimeStudent: boolean;
+  hasWorkValidSsn: boolean;
+  traditionalIraContribution: number;
+  rothIraContribution: number;
+  retirementDistributionsTestingPeriod: number;
   hsa?: HsaWrite | null;
   occupation?: string | null;
   ssn?: string | null;
@@ -131,6 +141,9 @@ export interface Dependent {
   relationship: DependentRelationship;
   monthsLivedWithFiler: number;
   hasWorkValidSsn: boolean;
+  isFullTimeStudent: boolean;
+  isPermanentlyDisabled: boolean;
+  couldBeClaimedByOther: boolean;
   ssnLast4?: string | null;
 }
 export interface DependentWrite {
@@ -140,6 +153,9 @@ export interface DependentWrite {
   relationship: DependentRelationship;
   monthsLivedWithFiler: number;
   hasWorkValidSsn: boolean;
+  isFullTimeStudent: boolean;
+  isPermanentlyDisabled: boolean;
+  couldBeClaimedByOther: boolean;
   ssn?: string | null;
 }
 export interface Box12Entry {
@@ -215,6 +231,7 @@ export interface TaxReturn extends TaxReturnSummary {
   eligibility: EligibilityAnswers;
   charitableCashGifts: number;
   estimatedPayments: number;
+  studentLoanInterest: number;
   spouseYearOfDeath?: number | null;
   addressLine1?: string | null;
   addressLine2?: string | null;
@@ -231,6 +248,7 @@ export interface UpdateTaxReturn {
   filingStatus: FilingStatus;
   charitableCashGifts: number;
   estimatedPayments: number;
+  studentLoanInterest: number;
   spouseYearOfDeath?: number | null;
   addressLine1?: string | null;
   addressLine2?: string | null;

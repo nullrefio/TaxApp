@@ -8,7 +8,7 @@ import { formatDollars } from '@shared/utilities/money';
 import { hsaFromForm, hsaWarnings } from './hsa-checks';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const money = (name: string) => [Validators.required, Validators.min(0), Validators.max(100_000_000)];
+const money = () => [Validators.required, Validators.min(0), Validators.max(100_000_000)];
 
 /** Health savings account details (Form 8889), one block per person who has an HSA. */
 @Component({
@@ -138,9 +138,9 @@ export class HsaStep {
         months: new FormArray(
           Array.from({ length: 12 }, (_, i) => new FormControl<HsaCoverage>(hsa?.monthlyCoverage[i] ?? 'None', { nonNullable: true })),
         ),
-        personal: [hsa?.personalContributions ?? 0, money('personal')],
-        distributions: [hsa?.distributions ?? 0, money('distributions')],
-        expenses: [hsa?.qualifiedExpensesPaid ?? 0, money('expenses')],
+        personal: [hsa?.personalContributions ?? 0, money()],
+        distributions: [hsa?.distributions ?? 0, money()],
+        expenses: [hsa?.qualifiedExpensesPaid ?? 0, money()],
         disabled: [hsa?.isDisabled ?? false],
         share: [hsa?.familyLimitShare ?? 0.5, [Validators.required, Validators.min(0), Validators.max(1)]],
       });
@@ -192,6 +192,6 @@ export class HsaStep {
         : null;
     }
     if (await this.store.saveHsa(byRole))
-      await this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'extras']);
+      await this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'savings']);
   }
 }

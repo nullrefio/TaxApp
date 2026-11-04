@@ -47,7 +47,7 @@ import { formatDollars } from '@shared/utilities/money';
         </div>
       }
       <app-step-actions
-        [back]="['../hsa']"
+        [back]="['../savings']"
         [disabled]="form.invalid || store.saving()"
         (next)="next()"
       />

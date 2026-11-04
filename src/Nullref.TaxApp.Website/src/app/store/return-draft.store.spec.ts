@@ -16,6 +16,7 @@ const taxReturn = {
   incomeDocuments: [],
   charitableCashGifts: 0,
   estimatedPayments: 0,
+  studentLoanInterest: 0,
   state: 'Unknown',
 } as unknown as TaxReturn;
 const calc = (over: Partial<Calculation>): Calculation => ({
@@ -81,6 +82,11 @@ describe('ReturnDraftStore', () => {
           canBeClaimedAsDependent: false,
           isEligibleEducator: false,
           educatorExpenses: 0,
+          isFullTimeStudent: false,
+          hasWorkValidSsn: true,
+          traditionalIraContribution: 0,
+          rothIraContribution: 0,
+          retirementDistributionsTestingPeriod: 0,
         },
       ],
       dependents: [],

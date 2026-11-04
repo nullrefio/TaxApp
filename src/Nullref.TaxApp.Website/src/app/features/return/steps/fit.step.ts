@@ -47,7 +47,7 @@ const groups: { title: string; checks: Check[] }[] = [
     checks: [
       {
         key: 'hasAdjustmentsToIncome',
-        label: 'I want to claim an IRA or student loan interest adjustment.',
+        label: 'I have other adjustments to income, such as alimony paid, self-employed health insurance or moving expenses.',
       },
       { key: 'hasDependentCareCosts', label: 'I paid child or dependent care costs.' },
       { key: 'hasEducationCredit', label: 'I want to claim an education credit.' },

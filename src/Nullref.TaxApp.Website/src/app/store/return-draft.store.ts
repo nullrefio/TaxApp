@@ -6,6 +6,7 @@ import {
   DependentWrite,
   EligibilityAnswers,
   EligibilityResult,
+  Filer,
   FilerRole,
   FilerWrite,
   IncomeDocumentFields,
@@ -172,21 +173,42 @@ export class ReturnDraftStore {
   async saveHsa(hsaByRole: Partial<Record<FilerRole, HsaWrite | null>>): Promise<boolean> {
     const current = this.requireReturn();
     return this.run(async () => {
-      const filers: FilerWrite[] = current.filers.map((f) => ({
-        role: f.role,
-        firstName: f.firstName,
-        lastName: f.lastName,
-        dateOfBirth: f.dateOfBirth,
-        isBlind: f.isBlind,
-        canBeClaimedAsDependent: f.canBeClaimedAsDependent,
-        isEligibleEducator: f.isEligibleEducator,
-        educatorExpenses: f.educatorExpenses,
-        hsa: f.role in hsaByRole ? (hsaByRole[f.role] ?? null) : (f.hsa ?? null),
-        occupation: f.occupation ?? null,
-        ssn: null,
-      }));
+      const filers: FilerWrite[] = current.filers.map((f) =>
+        toFilerWrite(f, { hsa: f.role in hsaByRole ? (hsaByRole[f.role] ?? null) : (f.hsa ?? null) }),
+      );
       await firstValueFrom(this.api.updateFilers(current.taxReturnId, filers));
       await this.reload(current.taxReturnId);
+      await this.refreshCalculation(current.taxReturnId, true);
+      return true;
+    });
+  }
+
+  /** Saves IRA contributions and Saver's Credit distributions per person, then the student loan interest. */
+  async saveSavings(
+    byRole: Partial<Record<FilerRole, SavingsEntry>>,
+    studentLoanInterest: number,
+  ): Promise<boolean> {
+    const current = this.requireReturn();
+    return this.run(async () => {
+      const filers: FilerWrite[] = current.filers.map((f) => {
+        const entry = byRole[f.role];
+        return toFilerWrite(
+          f,
+          entry
+            ? {
+                traditionalIraContribution: entry.traditional,
+                rothIraContribution: entry.roth,
+                retirementDistributionsTestingPeriod: entry.distributions,
+              }
+            : {},
+        );
+      });
+      await firstValueFrom(this.api.updateFilers(current.taxReturnId, filers));
+      this.taxReturn.set(
+        await firstValueFrom(
+          this.api.updateTaxReturn(current.taxReturnId, this.toUpdate(current, { studentLoanInterest })),
+        ),
+      );
       await this.refreshCalculation(current.taxReturnId, true);
       return true;
     });
@@ -237,19 +259,9 @@ export class ReturnDraftStore {
   ): Promise<boolean> {
     const current = this.requireReturn();
     return this.run(async () => {
-      const filers: FilerWrite[] = current.filers.map((f) => ({
-        role: f.role,
-        firstName: f.firstName,
-        lastName: f.lastName,
-        dateOfBirth: f.dateOfBirth,
-        isBlind: f.isBlind,
-        canBeClaimedAsDependent: f.canBeClaimedAsDependent,
-        isEligibleEducator: f.isEligibleEducator,
-        educatorExpenses: f.educatorExpenses,
-        hsa: f.hsa ?? null,
-        occupation: f.occupation ?? null,
-        ssn: filerSsns[f.filerId] || null,
-      }));
+      const filers: FilerWrite[] = current.filers.map((f) =>
+        toFilerWrite(f, { ssn: filerSsns[f.filerId] || null }),
+      );
       await firstValueFrom(this.api.updateFilers(current.taxReturnId, filers));
       for (const d of current.dependents) {
         const ssn = dependentSsns[d.dependentId];
@@ -262,6 +274,9 @@ export class ReturnDraftStore {
             relationship: d.relationship,
             monthsLivedWithFiler: d.monthsLivedWithFiler,
             hasWorkValidSsn: d.hasWorkValidSsn,
+            isFullTimeStudent: d.isFullTimeStudent,
+            isPermanentlyDisabled: d.isPermanentlyDisabled,
+            couldBeClaimedByOther: d.couldBeClaimedByOther,
             ssn,
           }),
         );
@@ -300,6 +315,7 @@ export class ReturnDraftStore {
       filingStatus: current.filingStatus,
       charitableCashGifts: current.charitableCashGifts,
       estimatedPayments: current.estimatedPayments,
+      studentLoanInterest: current.studentLoanInterest,
       spouseYearOfDeath: current.spouseYearOfDeath ?? null,
       addressLine1: current.addressLine1 ?? null,
       addressLine2: current.addressLine2 ?? null,
@@ -352,4 +368,33 @@ export class ReturnDraftStore {
       this.saving.set(false);
     }
   }
+}
+
+export interface SavingsEntry {
+  traditional: number;
+  roth: number;
+  distributions: number;
+}
+
+/** A saved filer as a write model; every field the person did not just change is carried over. */
+function toFilerWrite(f: Filer, overrides: Partial<FilerWrite> = {}): FilerWrite {
+  return {
+    role: f.role,
+    firstName: f.firstName,
+    lastName: f.lastName,
+    dateOfBirth: f.dateOfBirth,
+    isBlind: f.isBlind,
+    canBeClaimedAsDependent: f.canBeClaimedAsDependent,
+    isEligibleEducator: f.isEligibleEducator,
+    educatorExpenses: f.educatorExpenses,
+    isFullTimeStudent: f.isFullTimeStudent,
+    hasWorkValidSsn: f.hasWorkValidSsn,
+    traditionalIraContribution: f.traditionalIraContribution,
+    rothIraContribution: f.rothIraContribution,
+    retirementDistributionsTestingPeriod: f.retirementDistributionsTestingPeriod,
+    hsa: f.hsa ?? null,
+    occupation: f.occupation ?? null,
+    ssn: null,
+    ...overrides,
+  };
 }
