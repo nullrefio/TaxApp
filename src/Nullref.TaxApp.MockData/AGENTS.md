@@ -14,3 +14,7 @@ The people, employers and W-2 amounts are not generated here: `MockPersonas` rea
 Not run against Postgres. The persona loader was compiled and run against the real JSON files, but the seeder itself has not been compiled or run, and the embedded-resource path in the csproj is unverified.
 
 See `../AGENTS.md` for the solution-wide layout, dependency order and gaps.
+
+## Phase 2 examples
+
+Beyond W-2s the seeder adds, by account index: bank interest (every 3rd), a long-term stock sale (5th), an HSA (6th) and a traditional IRA contribution (7th).

@@ -283,4 +283,52 @@ public class GoldenReturnTests
         Assert.Equal(0, sheet.Get(LineIds.TotalTax));
         Assert.Equal(1000, sheet.Get(LineIds.Refund));
     }
+
+    [Fact]
+    public void G26_Single_HSA_with_payroll_deduction_and_a_partly_unqualified_withdrawal()
+    {
+        var months = Enumerable.Range(0, 12).Select(_ => HsaCoverageConstants.SelfOnly).ToList();
+        var input = Return(FilingStatusConstants.Single, [Filer()],
+            [W2(FilerRoleConstants.Primary, 60000, 6000, new Box12Input(Box12CodeConstants.W, 1000))]) with
+        {
+            HsaAccounts = [new HsaInput(FilerRoleConstants.Primary, months, 1000, 800, 500, 1m, false)],
+        };
+        var sheet = Calculate(input);
+        // Limit 4,400, payroll 1,000 plus personal 1,000: both fit, so 1,000 is deducted. Withdrawals 800 less qualified expenses 500 = 300 taxable.
+        // Income 60,300, AGI 59,300, taxable 43,200. Tax (row midpoint 43,225): 1,240 + 12% x 30,825 = 4,939. Extra 20% on 300 = 60. Total tax 4,999.
+        Assert.Equal(1000, sheet.Get(LineIds.HsaDeduction));
+        Expect(sheet, 43200, 4939, 0, 0, 4999, 1001, 0);
+    }
+
+    [Fact]
+    public void G27_Single_retiree_with_Social_Security_pension_and_senior_deduction()
+    {
+        var input = Return(FilingStatusConstants.Single, [Filer(birthYear: 1955)], []) with
+        {
+            IncomeDocuments = new IncomeDocumentsInput([], [], [new SocialSecurityInput(FilerRoleConstants.Primary, 24000, 0)],
+                [new RetirementDistributionInput(FilerRoleConstants.Primary, false, 30000, 30000, 2500, RetirementDistributionCodeConstants.Normal)], [], false),
+        };
+        var sheet = Calculate(input);
+        // Provisional income = pension 30,000 + half the benefits 12,000 = 42,000.
+        // 50% tier: 4,500 (half of 34,000 - 25,000); 85% above 34,000: 0.85 x 8,000 = 6,800; total 11,300, under the 85% cap of 20,400.
+        // Income 30,000 + 11,300 = 41,300. Deductions: 16,100 + 2,050 (65 or older) + 6,000 (senior) = 24,150. Taxable 17,150.
+        // Tax (row midpoint 17,175): 1,240 + 12% x 4,775 = 1,813. Refund 2,500 - 1,813 = 687.
+        Assert.Equal(11300, sheet.Get(LineIds.TaxableSocialSecurity));
+        Expect(sheet, 17150, 1813, 0, 0, 1813, 687, 0);
+    }
+
+    [Fact]
+    public void G28_Joint_with_a_student_and_the_American_opportunity_credit()
+    {
+        var input = Return(FilingStatusConstants.MarriedFilingJointly, Couple(),
+            [W2(FilerRoleConstants.Primary, 100000, 8000), W2(FilerRoleConstants.Spouse, 0, 0)],
+            [Child(2007) with { Education = new EducationInput(4000, 0, true) }]);
+        var sheet = Calculate(input);
+        // AOTC: 2,000 + 25% x 2,000 = 2,500, 40% (1,000) refundable. Taxable 100,000 - 32,200 = 67,800.
+        // Tax (row midpoint 67,825): 2,480 + 12% x 43,025 = 7,643. The 19-year-old student is not a child tax credit child, so the credit
+        // for other dependents (500) applies. Total tax 7,643 - 1,500 (non-refundable AOTC) - 500 = 5,643; payments 8,000 + 1,000; refund 3,357.
+        Assert.Equal(2500, sheet.Get(LineIds.EducationAotc));
+        Assert.Equal(1000, sheet.Get(LineIds.EducationRefundableAotc));
+        Expect(sheet, 67800, 7643, 500, 0, 5643, 3357, 0);
+    }
 }

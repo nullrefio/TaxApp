@@ -13,3 +13,7 @@ EF Core 10 / Npgsql data layer: eight entities (`TaxReturn`, `Filer`, `Dependent
 No migration exists yet; the schema has not been created in Postgres.
 
 See `../AGENTS.md` for the solution-wide layout, dependency order and gaps.
+
+## Phase 2 entities
+
+`IncomeDocument` (kinds Interest, Dividends, SocialSecurity, Retirement, Unemployment, Sale) holds one row per tax form; the Sale columns are `Proceeds`, `CostBasis`, `IsLongTerm`, `BasisReportedToIrs` (default true) and `HasAdjustments`. `Filer` gained the HSA, IRA, student and `HasWorkValidSsn` (default true) columns; `Dependent` gained student, disability, `CouldBeClaimedByOther`, education and `DependentCareExpenses`; `TaxReturn` gained `StudentLoanInterest`, `EstimatedPayments`, `SpouseYearOfDeath` and the two capital loss carryovers. One migration covering all of this is still to be added.

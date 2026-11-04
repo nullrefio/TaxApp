@@ -32,3 +32,7 @@ Routes: `/sign-up`, `/sign-in`, `/reset-password`, `/returns`, `/return/:taxRetu
 - The `hsa` step (Form 8889 details per person: monthly coverage, own contributions, withdrawals) is required when a W-2 shows code W for someone with no HSA saved (`needsHsaDetails`), otherwise optional. It warns when the own contribution equals the code W amount.
 - The review step does not show the EITC warning (no API field carries it yet) and the print step does not show the IRS mailing address (it is on the last page of the PDF; there is no endpoint for the address).
 - The sign-up and reset flows depend on a real mail provider for password reset (see the API's `LoggingAccountMailer`).
+
+## Phase 2 wizard
+
+Steps are fit, household, status, w2, income, hsa, savings, credits, extras, review, print. Each step with logic has a pure `*-checks.ts` file and a spec (`hsa-checks`, `savings-checks`, `credits-checks`, `income-checks`). The income step has one card per document kind including Sale; Extras holds charitable gifts, estimated payments and capital loss carryovers. Types in `core/api/api.types.ts` mirror the API models by hand.
