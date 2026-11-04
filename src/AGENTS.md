@@ -20,7 +20,8 @@ A wizard for simple W-2-only US federal returns that produces a printable Form 1
 | `Nullref.TaxApp.Forms` | Written: `PacketBuilder` (fills IRS AcroForm PDFs with PDFsharp, appends the mailing sheet, all in memory), `FieldMap`/`FieldMap2026.json` (**status "unmapped": no field names yet**), `HeaderKeys`, `WhereToFile` (**"unpopulated": no IRS addresses yet**), `FormTemplates` (templates are embedded from `Templates\2026\`, **no IRS PDFs installed**). A missing template, map entry or PDF field throws instead of printing blank |
 | `Nullref.TaxApp.Forms.Tests` | Written: 8 tests against a generated fixture AcroForm (passed in the cloud build) |
 | `Nullref.TaxApp.Website` | Written: Angular 22 app, all seven wizard steps, auth, `ReturnDraftStore`. **Hand-written API client** (generation needs a built API); builds, lints and 19 unit tests pass in the cloud. See its `AGENTS.md` |
-| `Nullref.TaxApp.DataStorage.Services.Core.Tests` | Written but **never compiled**: pure-logic tests only (`PacketDataBuilder`, `ToEngineInput`, input hash, gate stops). Database-backed service tests, the convention tests and the first migration are not started |
+| `Nullref.TaxApp.DataStorage.Services.Core.Tests` | Written but **never compiled**: pure-logic tests only (`PacketDataBuilder`, `ToEngineInput`, input hash, gate stops). Database-backed service tests and the first migration are not started |
+| `Nullref.TaxApp.WebsiteApi.ValidatorTests` | Written but **never compiled**: eight plain-reflection convention tests (deviation from FluentReflection, see its `AGENTS.md`) |
 
 Dependency order: Domain.Types <- Infrastructure <- DataStorage <- DataStorage.Services.Core <- WebsiteApi, with TaxEngine (Domain.Types only) <- Services.Core, Migrations <- DataStorage.
 

@@ -13,6 +13,7 @@
   <Project Path="Nullref.TaxApp.Infrastructure/Nullref.TaxApp.Infrastructure.csproj" />
   <Project Path="Nullref.TaxApp.TaxEngine.Tests/Nullref.TaxApp.TaxEngine.Tests.csproj" />
   <Project Path="Nullref.TaxApp.TaxEngine/Nullref.TaxApp.TaxEngine.csproj" />
+  <Project Path="Nullref.TaxApp.WebsiteApi.ValidatorTests/Nullref.TaxApp.WebsiteApi.ValidatorTests.csproj" />
   <Project Path="Nullref.TaxApp.WebsiteApi/Nullref.TaxApp.WebsiteApi.csproj" />
   <Project Path="Nullref.TaxApp.MockData.TestHarness/Nullref.TaxApp.MockData.TestHarness.csproj" />
   <Project Path="Nullref.TaxApp.MockData/Nullref.TaxApp.MockData.csproj" />
