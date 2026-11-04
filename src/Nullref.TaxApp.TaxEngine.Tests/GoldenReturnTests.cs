@@ -119,4 +119,92 @@ public class GoldenReturnTests
         Assert.Equal(7125, sheet.Get(LineIds.AdditionalChildTaxCreditLimit));
         Expect(sheet, 17800, 1783, 1783, 4817, 0, 6817, 0);
     }
+
+    private static FilerInput[] Couple() => [Filer(FilerRoleConstants.Primary), Filer(FilerRoleConstants.Spouse)];
+
+    [Fact]
+    public void G11_Single_just_under_100k_uses_tax_table()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer()], [W2(FilerRoleConstants.Primary, 99999, 12000)]));
+        Expect(sheet, 83899, 13165, 0, 0, 13165, 0, 1165);
+    }
+
+    [Fact]
+    public void G12_Single_taxable_income_exactly_100k_uses_schedule()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer()], [W2(FilerRoleConstants.Primary, 116100, 20000)]));
+        Expect(sheet, 100000, 16712, 0, 0, 16712, 3288, 0);
+    }
+
+    [Fact]
+    public void G13_Joint_other_dependent_credit()
+    {
+        var adultChild = new DependentInput(new DateOnly(2005, 3, 1), DependentRelationshipConstants.Child, 12, true);
+        var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly, Couple(),
+            [W2(FilerRoleConstants.Primary, 80000, 6000), W2(FilerRoleConstants.Spouse, 0, 0)], [adultChild]));
+        Assert.Equal(500, sheet.Get(LineIds.NonrefundableCredit));
+        Expect(sheet, 47800, 5243, 500, 0, 4743, 1257, 0);
+    }
+
+    [Fact]
+    public void G14_Tips_deduction_capped_at_25000()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer()],
+            [W2WithOccupation(FilerRoleConstants.Primary, 70000, 7000, "001", new Box12Input(Box12CodeConstants.TP, 30000))]));
+        Assert.Equal(25000, sheet.Get(LineIds.TipsDeduction));
+        Expect(sheet, 28900, 3223, 0, 0, 3223, 3777, 0);
+    }
+
+    [Fact]
+    public void G15_Joint_overtime_deduction_capped_at_25000()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly, Couple(),
+            [W2(FilerRoleConstants.Primary, 120000, 10000, new Box12Input(Box12CodeConstants.TT, 30000)), W2(FilerRoleConstants.Spouse, 0, 0)]));
+        Assert.Equal(25000, sheet.Get(LineIds.OvertimeDeduction));
+        Expect(sheet, 62800, 7043, 0, 0, 7043, 2957, 0);
+    }
+
+    [Fact]
+    public void G16_Joint_charitable_gifts_capped_at_2000()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly, Couple(),
+            [W2(FilerRoleConstants.Primary, 70000, 5000), W2(FilerRoleConstants.Spouse, 0, 0)], gifts: 5000));
+        Assert.Equal(2000, sheet.Get(LineIds.CharitableDeduction));
+        Expect(sheet, 35800, 3803, 0, 0, 3803, 1197, 0);
+    }
+
+    [Fact]
+    public void G17_Single_senior_deduction_phases_out()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer(birthYear: 1958)],
+            [W2(FilerRoleConstants.Primary, 100000, 12000)]));
+        Assert.Equal(18150, sheet.Get(LineIds.StandardDeduction));
+        Assert.Equal(4500, sheet.Get(LineIds.SeniorDeduction));
+        Expect(sheet, 77350, 11735, 0, 0, 11735, 265, 0);
+    }
+
+    [Fact]
+    public void G18_Head_of_household_two_children_partly_refundable()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.HeadOfHousehold, [Filer()],
+            [W2(FilerRoleConstants.Primary, 45000, 3000)], [Child(2017), Child(2020)]));
+        Expect(sheet, 20850, 2151, 2151, 2249, 0, 5249, 0);
+    }
+
+    [Fact]
+    public void G19_Single_blind_under_65()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.Single, [Filer(blind: true)], [W2(FilerRoleConstants.Primary, 30000, 2000)]));
+        Assert.Equal(18150, sheet.Get(LineIds.StandardDeduction));
+        Expect(sheet, 11850, 1188, 0, 0, 1188, 812, 0);
+    }
+
+    [Fact]
+    public void G20_Joint_four_children_refundable_limited_by_earned_income()
+    {
+        var sheet = Calculate(Return(FilingStatusConstants.MarriedFilingJointly, Couple(),
+            [W2(FilerRoleConstants.Primary, 20000, 0), W2(FilerRoleConstants.Spouse, 0, 0)],
+            [Child(2012), Child(2015), Child(2018), Child(2021)]));
+        Expect(sheet, 0, 0, 0, 2625, 0, 2625, 0);
+    }
 }

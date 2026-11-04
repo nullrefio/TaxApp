@@ -10,6 +10,6 @@ Pure calculation engine, no I/O: `ReturnCalculator.Calculate(ReturnInput, TaxYea
 
 ## Known gaps and verification status
 
-Verified in the cloud: 35 tests pass. The 2026 figures are still marked draft and need a second person's hand check.
+Verified in the cloud: 45 tests pass. The 2026 figures are still marked draft and need a second person's hand check.
 
 See `../AGENTS.md` for the solution-wide layout, dependency order and gaps.
