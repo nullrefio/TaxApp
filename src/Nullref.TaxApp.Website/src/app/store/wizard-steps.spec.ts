@@ -51,7 +51,15 @@ describe('wizard steps', () => {
   it('asks for a W-2 once the household is saved, then goes to review', () => {
     const household = base({ filingStatus: 'Single', filers: [filer] });
     expect(firstUnfinishedStep(household, false)).toBe('w2');
-    expect(firstUnfinishedStep({ ...household, w2s: [{} as never] }, false)).toBe('review');
+    expect(firstUnfinishedStep({ ...household, w2s: [{ box12Entries: [] } as never] }, false)).toBe('review');
+  });
+
+  it('asks for HSA details when a W-2 shows code W and that person has none', () => {
+    const household = base({ filingStatus: 'Single', filers: [filer] });
+    const w2 = { filerRole: 'Primary', box12Entries: [{ code: 'W', amount: 500 }] } as never;
+    expect(firstUnfinishedStep({ ...household, w2s: [w2] }, false)).toBe('hsa');
+    const hsa = { monthlyCoverage: Array(12).fill('SelfOnly') } as never;
+    expect(firstUnfinishedStep({ ...household, filers: [{ ...filer, hsa }], w2s: [w2] }, false)).toBe('review');
   });
 
   it('keeps later steps closed until their inputs exist', () => {
@@ -63,11 +71,12 @@ describe('wizard steps', () => {
     const withHousehold = base({ filingStatus: 'Single', filers: [filer] });
     expect(isStepOpen('w2', withHousehold, false)).toBe(true);
     expect(isStepOpen('review', withHousehold, false)).toBe(false);
-    expect(isStepOpen('print', { ...withHousehold, w2s: [{} as never] }, false)).toBe(true);
+    expect(isStepOpen('print', { ...withHousehold, w2s: [{ box12Entries: [] } as never] }, false)).toBe(true);
   });
 
   it('walks forward and back', () => {
     expect(nextStep('fit')).toBe('household');
+    expect(nextStep('w2')).toBe('hsa');
     expect(nextStep('print')).toBeNull();
     expect(previousStep('household')).toBe('fit');
     expect(previousStep('fit')).toBeNull();

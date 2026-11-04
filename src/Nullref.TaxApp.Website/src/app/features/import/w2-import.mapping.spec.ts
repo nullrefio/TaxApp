@@ -80,7 +80,7 @@ describe('w2 import mapping', () => {
 
   it('blocks W-2s the wizard would stop on', () => {
     expect(blockersInW2(parsed())).toEqual([]);
-    expect(blockersInW2(parsed({ box12Entries: [{ code: 'W', amount: 1000 }] }))[0]).toContain('code W');
+    expect(blockersInW2(parsed({ box12Entries: [{ code: 'A', amount: 1000 }] }))[0]).toContain('code A');
     expect(blockersInW2(parsed({ isStatutoryEmployee: true }))[0]).toContain('Statutory employee');
     expect(blockersInW2(parsed({ box8AllocatedTips: 50 }))[0]).toContain('Box 8');
     expect(blockersInW2(parsed({ box10DependentCareBenefits: 50 }))[0]).toContain('Box 10');

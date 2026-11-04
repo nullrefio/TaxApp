@@ -6,7 +6,9 @@ import {
   DependentWrite,
   EligibilityAnswers,
   EligibilityResult,
+  FilerRole,
   FilerWrite,
+  HsaWrite,
   TaxReturn,
   TaxYear,
   UpdateTaxReturn,
@@ -143,6 +145,30 @@ export class ReturnDraftStore {
     });
   }
 
+  /** Saves HSA details per person (null removes a person's HSA). The filers are written together. */
+  async saveHsa(hsaByRole: Partial<Record<FilerRole, HsaWrite | null>>): Promise<boolean> {
+    const current = this.requireReturn();
+    return this.run(async () => {
+      const filers: FilerWrite[] = current.filers.map((f) => ({
+        role: f.role,
+        firstName: f.firstName,
+        lastName: f.lastName,
+        dateOfBirth: f.dateOfBirth,
+        isBlind: f.isBlind,
+        canBeClaimedAsDependent: f.canBeClaimedAsDependent,
+        isEligibleEducator: f.isEligibleEducator,
+        educatorExpenses: f.educatorExpenses,
+        hsa: f.role in hsaByRole ? (hsaByRole[f.role] ?? null) : (f.hsa ?? null),
+        occupation: f.occupation ?? null,
+        ssn: null,
+      }));
+      await firstValueFrom(this.api.updateFilers(current.taxReturnId, filers));
+      await this.reload(current.taxReturnId);
+      await this.refreshCalculation(current.taxReturnId, true);
+      return true;
+    });
+  }
+
   async saveExtras(charitableCashGifts: number, estimatedPayments = 0): Promise<boolean> {
     const current = this.requireReturn();
     return this.run(async () => {
@@ -197,6 +223,7 @@ export class ReturnDraftStore {
         canBeClaimedAsDependent: f.canBeClaimedAsDependent,
         isEligibleEducator: f.isEligibleEducator,
         educatorExpenses: f.educatorExpenses,
+        hsa: f.hsa ?? null,
         occupation: f.occupation ?? null,
         ssn: filerSsns[f.filerId] || null,
       }));

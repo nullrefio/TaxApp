@@ -310,6 +310,6 @@ export class W2Step {
   }
 
   protected next(): void {
-    void this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'extras']);
+    void this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'hsa']);
   }
 }

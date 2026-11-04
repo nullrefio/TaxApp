@@ -5,7 +5,7 @@ export interface W2Check {
   message: string;
 }
 
-const blockedBox12: readonly Box12Code[] = ['A', 'B', 'M', 'N', 'W'];
+const blockedBox12: readonly Box12Code[] = ['A', 'B', 'M', 'N'];
 
 /**
  * Inline checks while the filer types a W-2. A stop means the wizard cannot file this return; a warning is a

@@ -5,6 +5,7 @@ export const wizardSteps = [
   'household',
   'status',
   'w2',
+  'hsa',
   'extras',
   'review',
   'print',
@@ -16,16 +17,27 @@ export const stepTitles: Record<WizardStep, string> = {
   household: 'Household',
   status: 'Filing status',
   w2: 'W-2s',
+  hsa: 'HSA',
   extras: 'Extras',
   review: 'Review',
   print: 'Print and mail',
 };
+
+/** True when a W-2 shows employer HSA money (box 12 code W) for a person who has no HSA details yet. */
+export function needsHsaDetails(taxReturn: TaxReturn): boolean {
+  return taxReturn.w2s.some(
+    (w) =>
+      w.box12Entries.some((e) => e.code === 'W') &&
+      !taxReturn.filers.find((f) => f.role === w.filerRole)?.hsa,
+  );
+}
 
 /** What a return needs before each step makes sense. A step is open when every earlier requirement is met. */
 export function firstUnfinishedStep(taxReturn: TaxReturn, eligibilityChecked: boolean): WizardStep {
   const hasHousehold = taxReturn.filingStatus !== 'Unknown' && taxReturn.filers.length > 0;
   if (!hasHousehold) return eligibilityChecked ? 'household' : 'fit';
   if (taxReturn.w2s.length === 0) return 'w2';
+  if (needsHsaDetails(taxReturn)) return 'hsa';
   return 'review';
 }
 
@@ -34,6 +46,7 @@ export function furthestOpenStep(taxReturn: TaxReturn, eligibilityChecked: boole
   const hasHousehold = taxReturn.filingStatus !== 'Unknown' && taxReturn.filers.length > 0;
   if (!hasHousehold) return eligibilityChecked ? 'household' : 'fit';
   if (taxReturn.w2s.length === 0) return 'w2';
+  if (needsHsaDetails(taxReturn)) return 'hsa';
   return 'print';
 }
 

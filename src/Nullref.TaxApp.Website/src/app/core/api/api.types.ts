@@ -84,6 +84,17 @@ export interface EligibilityResult {
   stops: GateStop[];
 }
 
+export type HsaCoverage = 'None' | 'SelfOnly' | 'Family';
+export interface HsaWrite {
+  /** Twelve entries, January first. */
+  monthlyCoverage: HsaCoverage[];
+  personalContributions: number;
+  distributions: number;
+  qualifiedExpensesPaid: number;
+  familyLimitShare: number;
+  isDisabled: boolean;
+}
+export type Hsa = HsaWrite;
 export interface Filer {
   filerId: string;
   role: FilerRole;
@@ -94,6 +105,7 @@ export interface Filer {
   canBeClaimedAsDependent: boolean;
   isEligibleEducator: boolean;
   educatorExpenses: number;
+  hsa?: Hsa | null;
   occupation?: string | null;
   ssnLast4?: string | null;
 }
@@ -106,6 +118,7 @@ export interface FilerWrite {
   canBeClaimedAsDependent: boolean;
   isEligibleEducator: boolean;
   educatorExpenses: number;
+  hsa?: HsaWrite | null;
   occupation?: string | null;
   ssn?: string | null;
 }

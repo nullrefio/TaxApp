@@ -15,7 +15,7 @@ const supportedBox12: readonly Box12Code[] = [
 ];
 
 /** Codes that stop the wizard because the return would need a form this site cannot prepare (Form 8889, Schedule 2). */
-const blockingBox12: readonly string[] = ['A', 'B', 'M', 'N', 'W'];
+const blockingBox12: readonly string[] = ['A', 'B', 'M', 'N'];
 
 const isSupportedCode = (code: string): code is Box12Code =>
   (supportedBox12 as readonly string[]).includes(code);

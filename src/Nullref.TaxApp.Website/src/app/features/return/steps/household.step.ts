@@ -336,6 +336,7 @@ export class HouseholdStep {
       canBeClaimedAsDependent: p.canBeClaimedAsDependent,
       isEligibleEducator: p.isEligibleEducator,
       educatorExpenses: p.isEligibleEducator ? p.educatorExpenses : 0,
+      hsa: existing(role)?.hsa ?? null,
       occupation: existing(role)?.occupation ?? null,
       ssn: null,
     });

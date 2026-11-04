@@ -24,7 +24,7 @@ describe('checkW2', () => {
       box8AllocatedTips: 1,
       box10DependentCareBenefits: 1,
       isStatutoryEmployee: true,
-      box12Entries: [{ code: 'W', amount: 100 }],
+      box12Entries: [{ code: 'A', amount: 100 }],
     });
     expect(checks.filter((c) => c.kind === 'stop')).toHaveLength(4);
   });
