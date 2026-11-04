@@ -20,10 +20,12 @@ public static class Extensions
             item.FilingStatus,
             item.FilerList.OrderBy(f => f.Role)
                 .Select(f => new FilerInput(f.Role, f.DateOfBirth.AsDateOnly(), f.IsBlind,
-                    f.CanBeClaimedAsDependent, f.IsEligibleEducator, f.EducatorExpenses, f.IsFullTimeStudent, f.HasWorkValidSsn)).ToList(),
+                    f.CanBeClaimedAsDependent, f.IsEligibleEducator, f.EducatorExpenses, f.IsFullTimeStudent, f.HasWorkValidSsn,
+                    ToEducation(f.EducationExpenses, f.EducationTaxFreeAssistance, f.EducationClaimsAotc))).ToList(),
             item.DependentList.OrderBy(d => d.DateOfBirth).ThenBy(d => d.FirstName)
                 .Select(d => new DependentInput(d.DateOfBirth.AsDateOnly(), d.Relationship, d.MonthsLivedWithFiler, d.HasWorkValidSsn,
-                    d.IsFullTimeStudent, d.IsPermanentlyDisabled, d.CouldBeClaimedByOther)).ToList(),
+                    d.IsFullTimeStudent, d.IsPermanentlyDisabled, d.CouldBeClaimedByOther,
+                    ToEducation(d.EducationExpenses, d.EducationTaxFreeAssistance, d.EducationClaimsAotc), d.DependentCareExpenses)).ToList(),
             item.W2List.OrderBy(w => rolesById[w.FilerId])
                 .Select(w => new W2Input(
                     rolesById[w.FilerId],
@@ -46,6 +48,9 @@ public static class Extensions
                 .Select(f => new RetirementSavingInput(f.Role, f.TraditionalIraContribution, f.RothIraContribution, f.RetirementDistributionsTestingPeriod)).ToList(),
             item.StudentLoanInterest);
     }
+
+    private static EducationInput? ToEducation(decimal expenses, decimal assistance, bool claimsAotc)
+        => expenses > 0m ? new EducationInput(expenses, assistance, claimsAotc) : null;
 
     private static IncomeDocumentsInput ToIncomeDocuments(this DbEntity.TaxReturn item, Dictionary<Guid, FilerRoleConstants> rolesById)
     {

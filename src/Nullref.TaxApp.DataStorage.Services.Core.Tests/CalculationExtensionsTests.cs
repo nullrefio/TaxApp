@@ -79,6 +79,30 @@ public class CalculationExtensionsTests
     }
 
     [Fact]
+    public void ToEngineInput_maps_education_and_dependent_care_only_when_there_are_expenses()
+    {
+        var taxReturn = JointReturn();
+        var primary = taxReturn.FilerList.Single(f => f.Role == FilerRoleConstants.Primary);
+        primary.EducationExpenses = 4000;
+        primary.EducationTaxFreeAssistance = 500;
+        primary.EducationClaimsAotc = true;
+        var kid = taxReturn.DependentList.Single();
+        kid.DependentCareExpenses = 2500;
+        kid.EducationTaxFreeAssistance = 900; // assistance without expenses means no education claim
+
+        var input = taxReturn.ToEngineInput();
+
+        var education = input.Filers[0].Education;
+        Assert.NotNull(education);
+        Assert.Equal(4000m, education!.QualifiedExpenses);
+        Assert.Equal(500m, education.TaxFreeAssistance);
+        Assert.True(education.ClaimsAotc);
+        Assert.Null(input.Filers[1].Education);
+        Assert.Equal(2500m, input.Dependents[0].DependentCareExpenses);
+        Assert.Null(input.Dependents[0].Education);
+    }
+
+    [Fact]
     public void Input_hash_is_stable_and_changes_with_the_inputs_or_the_rules_version()
     {
         var first = JointReturn().ToEngineInput().ComputeInputHash("TaxYear2026");

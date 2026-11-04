@@ -77,6 +77,20 @@ public class Filer : AuditableEntityBase
     [Precision(12, 2)]
     public decimal RetirementDistributionsTestingPeriod { get; set; }
 
+    /// <summary>Qualified tuition and related expenses paid for this person (Form 1098-T), for the education credits. 0 when there are none.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal EducationExpenses { get; set; }
+
+    /// <summary>Tax-free scholarships, grants and employer help that paid for those expenses.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal EducationTaxFreeAssistance { get; set; }
+
+    /// <summary>The student meets the American Opportunity Credit conditions; otherwise the Lifetime Learning Credit applies.</summary>
+    [Required]
+    public bool EducationClaimsAotc { get; set; }
+
     /// <summary>The person has a health savings account (Form 8889). The Hsa* columns below mean nothing when false.</summary>
     [Required]
     public bool HasHsa { get; set; }

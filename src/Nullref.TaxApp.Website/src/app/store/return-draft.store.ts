@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   ApiProblem,
   Calculation,
+  Dependent,
   DependentWrite,
   EligibilityAnswers,
   EligibilityResult,
@@ -214,6 +215,49 @@ export class ReturnDraftStore {
     });
   }
 
+  /** Saves education expenses per person and child care expenses per dependent. */
+  async saveCredits(
+    filerEducation: Partial<Record<FilerRole, EducationEntry>>,
+    dependents: Record<string, EducationEntry & { care: number }>,
+  ): Promise<boolean> {
+    const current = this.requireReturn();
+    return this.run(async () => {
+      const filers: FilerWrite[] = current.filers.map((f) => {
+        const e = filerEducation[f.role];
+        return toFilerWrite(
+          f,
+          e
+            ? {
+                educationExpenses: e.expenses,
+                educationTaxFreeAssistance: e.assistance,
+                educationClaimsAotc: e.claimsAotc,
+              }
+            : {},
+        );
+      });
+      await firstValueFrom(this.api.updateFilers(current.taxReturnId, filers));
+      for (const d of current.dependents) {
+        const e = dependents[d.dependentId];
+        if (!e) continue;
+        await firstValueFrom(
+          this.api.updateDependent(
+            current.taxReturnId,
+            d.dependentId,
+            toDependentWrite(d, {
+              educationExpenses: e.expenses,
+              educationTaxFreeAssistance: e.assistance,
+              educationClaimsAotc: e.claimsAotc,
+              dependentCareExpenses: e.care,
+            }),
+          ),
+        );
+      }
+      await this.reload(current.taxReturnId);
+      await this.refreshCalculation(current.taxReturnId, true);
+      return true;
+    });
+  }
+
   async saveExtras(charitableCashGifts: number, estimatedPayments = 0): Promise<boolean> {
     const current = this.requireReturn();
     return this.run(async () => {
@@ -267,18 +311,7 @@ export class ReturnDraftStore {
         const ssn = dependentSsns[d.dependentId];
         if (!ssn) continue;
         await firstValueFrom(
-          this.api.updateDependent(current.taxReturnId, d.dependentId, {
-            firstName: d.firstName,
-            lastName: d.lastName,
-            dateOfBirth: d.dateOfBirth,
-            relationship: d.relationship,
-            monthsLivedWithFiler: d.monthsLivedWithFiler,
-            hasWorkValidSsn: d.hasWorkValidSsn,
-            isFullTimeStudent: d.isFullTimeStudent,
-            isPermanentlyDisabled: d.isPermanentlyDisabled,
-            couldBeClaimedByOther: d.couldBeClaimedByOther,
-            ssn,
-          }),
+          this.api.updateDependent(current.taxReturnId, d.dependentId, toDependentWrite(d, { ssn })),
         );
       }
       await this.reload(current.taxReturnId);
@@ -370,6 +403,12 @@ export class ReturnDraftStore {
   }
 }
 
+export interface EducationEntry {
+  expenses: number;
+  assistance: number;
+  claimsAotc: boolean;
+}
+
 export interface SavingsEntry {
   traditional: number;
   roth: number;
@@ -392,8 +431,32 @@ function toFilerWrite(f: Filer, overrides: Partial<FilerWrite> = {}): FilerWrite
     traditionalIraContribution: f.traditionalIraContribution,
     rothIraContribution: f.rothIraContribution,
     retirementDistributionsTestingPeriod: f.retirementDistributionsTestingPeriod,
+    educationExpenses: f.educationExpenses,
+    educationTaxFreeAssistance: f.educationTaxFreeAssistance,
+    educationClaimsAotc: f.educationClaimsAotc,
     hsa: f.hsa ?? null,
     occupation: f.occupation ?? null,
+    ssn: null,
+    ...overrides,
+  };
+}
+
+/** A saved dependent as a write model, carrying over every field the person did not just change. */
+function toDependentWrite(d: Dependent, overrides: Partial<DependentWrite> = {}): DependentWrite {
+  return {
+    firstName: d.firstName,
+    lastName: d.lastName,
+    dateOfBirth: d.dateOfBirth,
+    relationship: d.relationship,
+    monthsLivedWithFiler: d.monthsLivedWithFiler,
+    hasWorkValidSsn: d.hasWorkValidSsn,
+    isFullTimeStudent: d.isFullTimeStudent,
+    isPermanentlyDisabled: d.isPermanentlyDisabled,
+    couldBeClaimedByOther: d.couldBeClaimedByOther,
+    educationExpenses: d.educationExpenses,
+    educationTaxFreeAssistance: d.educationTaxFreeAssistance,
+    educationClaimsAotc: d.educationClaimsAotc,
+    dependentCareExpenses: d.dependentCareExpenses,
     ssn: null,
     ...overrides,
   };

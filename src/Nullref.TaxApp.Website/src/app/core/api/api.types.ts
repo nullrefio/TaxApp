@@ -111,6 +111,9 @@ export interface Filer {
   traditionalIraContribution: number;
   rothIraContribution: number;
   retirementDistributionsTestingPeriod: number;
+  educationExpenses: number;
+  educationTaxFreeAssistance: number;
+  educationClaimsAotc: boolean;
   hsa?: Hsa | null;
   occupation?: string | null;
   ssnLast4?: string | null;
@@ -129,6 +132,9 @@ export interface FilerWrite {
   traditionalIraContribution: number;
   rothIraContribution: number;
   retirementDistributionsTestingPeriod: number;
+  educationExpenses: number;
+  educationTaxFreeAssistance: number;
+  educationClaimsAotc: boolean;
   hsa?: HsaWrite | null;
   occupation?: string | null;
   ssn?: string | null;
@@ -144,6 +150,10 @@ export interface Dependent {
   isFullTimeStudent: boolean;
   isPermanentlyDisabled: boolean;
   couldBeClaimedByOther: boolean;
+  educationExpenses: number;
+  educationTaxFreeAssistance: number;
+  educationClaimsAotc: boolean;
+  dependentCareExpenses: number;
   ssnLast4?: string | null;
 }
 export interface DependentWrite {
@@ -156,6 +166,10 @@ export interface DependentWrite {
   isFullTimeStudent: boolean;
   isPermanentlyDisabled: boolean;
   couldBeClaimedByOther: boolean;
+  educationExpenses: number;
+  educationTaxFreeAssistance: number;
+  educationClaimsAotc: boolean;
+  dependentCareExpenses: number;
   ssn?: string | null;
 }
 export interface Box12Entry {

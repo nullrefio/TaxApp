@@ -203,6 +203,9 @@ public class FilerModel : AbstractValidatableModel, IModel
     [Required] public decimal TraditionalIraContribution { get; internal set; }
     [Required] public decimal RothIraContribution { get; internal set; }
     [Required] public decimal RetirementDistributionsTestingPeriod { get; internal set; }
+    [Required] public decimal EducationExpenses { get; internal set; }
+    [Required] public decimal EducationTaxFreeAssistance { get; internal set; }
+    [Required] public bool EducationClaimsAotc { get; internal set; }
 
     public string? Occupation { get; internal set; }
 
@@ -289,6 +292,14 @@ public class FilerWriteModel : AbstractValidatableModel, IModel
     [Range(0, 100_000_000)]
     public decimal RetirementDistributionsTestingPeriod { get; set; }
 
+    [Range(0, 100_000_000)]
+    public decimal EducationExpenses { get; set; }
+
+    [Range(0, 100_000_000)]
+    public decimal EducationTaxFreeAssistance { get; set; }
+
+    public bool EducationClaimsAotc { get; set; }
+
     [MaxLength(DbEntity.Filer.MaxLengthValues.Occupation)]
     [AutoTrim]
     public string? Occupation { get; set; }
@@ -335,6 +346,10 @@ public class DependentModel : AbstractValidatableModel, IModel
     [Required] public bool IsFullTimeStudent { get; internal set; }
     [Required] public bool IsPermanentlyDisabled { get; internal set; }
     [Required] public bool CouldBeClaimedByOther { get; internal set; }
+    [Required] public decimal EducationExpenses { get; internal set; }
+    [Required] public decimal EducationTaxFreeAssistance { get; internal set; }
+    [Required] public bool EducationClaimsAotc { get; internal set; }
+    [Required] public decimal DependentCareExpenses { get; internal set; }
 
     public string? SsnLast4 { get; internal set; }
 }
@@ -368,6 +383,17 @@ public class DependentWriteModel : AbstractValidatableModel, IModel
     public bool IsFullTimeStudent { get; set; }
     public bool IsPermanentlyDisabled { get; set; }
     public bool CouldBeClaimedByOther { get; set; }
+
+    [Range(0, 100_000_000)]
+    public decimal EducationExpenses { get; set; }
+
+    [Range(0, 100_000_000)]
+    public decimal EducationTaxFreeAssistance { get; set; }
+
+    public bool EducationClaimsAotc { get; set; }
+
+    [Range(0, 100_000_000)]
+    public decimal DependentCareExpenses { get; set; }
 
     [RegularExpression(@"^(\d{9}|\d{3}-\d{2}-\d{4})$", ErrorMessage = "An SSN is 9 digits.")]
     public string? Ssn { get; set; }

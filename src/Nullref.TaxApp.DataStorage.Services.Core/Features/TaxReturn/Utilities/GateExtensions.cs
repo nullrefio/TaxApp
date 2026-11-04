@@ -30,8 +30,8 @@ public static class GateExtensions
         if (a.IsNotResidentAllYear) reasons.Add(GateReasonConstants.NotResidentAllYear);
         if (a.HasMarketplaceInsurance) reasons.Add(GateReasonConstants.MarketplaceInsurance);
         if (a.HasAdjustmentsToIncome) reasons.Add(GateReasonConstants.AdjustmentsToIncome);
-        if (a.HasDependentCareCosts) reasons.Add(GateReasonConstants.DependentCareCosts);
-        if (a.HasEducationCredit) reasons.Add(GateReasonConstants.EducationCredit);
+        // HasDependentCareCosts and HasEducationCredit no longer stop a return: the care credit (Form 2441) and the
+        // education credits (Form 8863) are supported. W-2 box 10 benefits still stop it, on the W-2.
         if (a.IsItemizing) reasons.Add(GateReasonConstants.Itemizing);
         if (a.HasNewVehicleLoanInterest) reasons.Add(GateReasonConstants.NewVehicleLoanInterest);
         if (a.HasForeignAccountOrTrust) reasons.Add(GateReasonConstants.ForeignAccountOrTrust);

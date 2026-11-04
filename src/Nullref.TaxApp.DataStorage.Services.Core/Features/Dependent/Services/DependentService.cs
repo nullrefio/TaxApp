@@ -80,6 +80,10 @@ public class DependentService : ReturnServiceBase, IDependentService
         dependent.IsFullTimeStudent = model.IsFullTimeStudent;
         dependent.IsPermanentlyDisabled = model.IsPermanentlyDisabled;
         dependent.CouldBeClaimedByOther = model.CouldBeClaimedByOther;
+        dependent.EducationExpenses = model.EducationExpenses;
+        dependent.EducationTaxFreeAssistance = model.EducationTaxFreeAssistance;
+        dependent.EducationClaimsAotc = model.EducationClaimsAotc;
+        dependent.DependentCareExpenses = model.DependentCareExpenses;
 
         if (!string.IsNullOrEmpty(model.Ssn))
         {

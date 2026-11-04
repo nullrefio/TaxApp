@@ -49,8 +49,6 @@ const groups: { title: string; checks: Check[] }[] = [
         key: 'hasAdjustmentsToIncome',
         label: 'I have other adjustments to income, such as alimony paid, self-employed health insurance or moving expenses.',
       },
-      { key: 'hasDependentCareCosts', label: 'I paid child or dependent care costs.' },
-      { key: 'hasEducationCredit', label: 'I want to claim an education credit.' },
       { key: 'isItemizing', label: 'I want to itemize deductions.' },
       {
         key: 'hasNewVehicleLoanInterest',

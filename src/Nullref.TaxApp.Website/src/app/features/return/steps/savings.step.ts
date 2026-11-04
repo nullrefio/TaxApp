@@ -96,6 +96,6 @@ export class SavingsStep {
     const byRole: Partial<Record<FilerRole, SavingsEntry>> = {};
     for (const p of this.people()) byRole[p.role] = p.form.getRawValue();
     if (await this.store.saveSavings(byRole, this.form.controls.loan.value))
-      await this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'extras']);
+      await this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'credits']);
   }
 }

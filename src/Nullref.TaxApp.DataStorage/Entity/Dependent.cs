@@ -56,6 +56,25 @@ public class Dependent : AuditableEntityBase
     [Required]
     public bool CouldBeClaimedByOther { get; set; }
 
+    /// <summary>Qualified tuition and related expenses paid for this person (Form 1098-T), for the education credits. 0 when there are none.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal EducationExpenses { get; set; }
+
+    /// <summary>Tax-free scholarships, grants and employer help that paid for those expenses.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal EducationTaxFreeAssistance { get; set; }
+
+    /// <summary>The student meets the American Opportunity Credit conditions; otherwise the Lifetime Learning Credit applies.</summary>
+    [Required]
+    public bool EducationClaimsAotc { get; set; }
+
+    /// <summary>Amount paid for this person's care so the filers could work (Form 2441). 0 when there is none.</summary>
+    [Required]
+    [Precision(12, 2)]
+    public decimal DependentCareExpenses { get; set; }
+
     [MaxLength(MaxLengthValues.SsnEncrypted)]
     public string? SsnEncrypted { get; set; }
 

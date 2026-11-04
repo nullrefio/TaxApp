@@ -57,6 +57,9 @@ export const routes: Routes = [
       step('savings', () =>
         import('./features/return/steps/savings.step').then((m) => m.SavingsStep),
       ),
+      step('credits', () =>
+        import('./features/return/steps/credits.step').then((m) => m.CreditsStep),
+      ),
       step('extras', () => import('./features/return/steps/extras.step').then((m) => m.ExtrasStep)),
       step('review', () => import('./features/return/steps/review.step').then((m) => m.ReviewStep)),
       step('print', () => import('./features/return/steps/print.step').then((m) => m.PrintStep)),

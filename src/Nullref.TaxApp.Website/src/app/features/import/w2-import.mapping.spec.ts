@@ -101,6 +101,9 @@ describe('w2 import mapping', () => {
       traditionalIraContribution: 0,
       rothIraContribution: 0,
       retirementDistributionsTestingPeriod: 0,
+      educationExpenses: 0,
+      educationTaxFreeAssistance: 0,
+      educationClaimsAotc: false,
     });
     const masked = parsed({ employee: { firstName: 'A', lastName: 'B', ssn: null, ssnLast4: '1234' } });
     expect(toFilerWrite(masked, 'Primary', '1985-06-01').ssn).toBeNull();

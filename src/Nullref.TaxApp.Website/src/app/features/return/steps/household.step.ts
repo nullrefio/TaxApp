@@ -57,6 +57,11 @@ const dependentGroup = (fb: FormBuilder['nonNullable']) =>
     isFullTimeStudent: false,
     isPermanentlyDisabled: false,
     couldBeClaimedByOther: false,
+    // Kept in the form so saving the household does not clear what the credits step stored.
+    educationExpenses: 0,
+    educationTaxFreeAssistance: 0,
+    educationClaimsAotc: false,
+    dependentCareExpenses: 0,
   });
 
 type DependentGroup = ReturnType<typeof dependentGroup>;
@@ -382,6 +387,9 @@ export class HouseholdStep {
       traditionalIraContribution: existing(role)?.traditionalIraContribution ?? 0,
       rothIraContribution: existing(role)?.rothIraContribution ?? 0,
       retirementDistributionsTestingPeriod: existing(role)?.retirementDistributionsTestingPeriod ?? 0,
+      educationExpenses: existing(role)?.educationExpenses ?? 0,
+      educationTaxFreeAssistance: existing(role)?.educationTaxFreeAssistance ?? 0,
+      educationClaimsAotc: existing(role)?.educationClaimsAotc ?? false,
       hsa: existing(role)?.hsa ?? null,
       occupation: existing(role)?.occupation ?? null,
       ssn: null,

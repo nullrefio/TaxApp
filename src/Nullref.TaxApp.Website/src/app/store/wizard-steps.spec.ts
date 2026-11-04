@@ -48,6 +48,9 @@ const filer = {
   traditionalIraContribution: 0,
   rothIraContribution: 0,
   retirementDistributionsTestingPeriod: 0,
+  educationExpenses: 0,
+  educationTaxFreeAssistance: 0,
+  educationClaimsAotc: false,
 };
 
 describe('wizard steps', () => {

@@ -59,6 +59,9 @@ public static class Extensions
             TraditionalIraContribution = item.TraditionalIraContribution,
             RothIraContribution = item.RothIraContribution,
             RetirementDistributionsTestingPeriod = item.RetirementDistributionsTestingPeriod,
+            EducationExpenses = item.EducationExpenses,
+            EducationTaxFreeAssistance = item.EducationTaxFreeAssistance,
+            EducationClaimsAotc = item.EducationClaimsAotc,
             Occupation = item.Occupation,
             Hsa = item.HasHsa
                 ? new HsaModel
@@ -87,6 +90,10 @@ public static class Extensions
             IsFullTimeStudent = item.IsFullTimeStudent,
             IsPermanentlyDisabled = item.IsPermanentlyDisabled,
             CouldBeClaimedByOther = item.CouldBeClaimedByOther,
+            EducationExpenses = item.EducationExpenses,
+            EducationTaxFreeAssistance = item.EducationTaxFreeAssistance,
+            EducationClaimsAotc = item.EducationClaimsAotc,
+            DependentCareExpenses = item.DependentCareExpenses,
             SsnLast4 = item.SsnLast4,
         };
 

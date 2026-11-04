@@ -97,6 +97,9 @@ export function toFilerWrite(parsed: ParsedW2, role: FilerRole, dateOfBirth: str
     traditionalIraContribution: 0,
     rothIraContribution: 0,
     retirementDistributionsTestingPeriod: 0,
+    educationExpenses: 0,
+    educationTaxFreeAssistance: 0,
+    educationClaimsAotc: false,
     occupation: null,
     // The SSN stays null when the W-2 masks it; the print step asks for it then.
     ssn: parsed.employee.ssn ?? null,
