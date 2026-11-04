@@ -109,7 +109,7 @@ const money = (name: string) => [Validators.required, Validators.min(0), Validat
         <div class="banner">The two shares of the family limit must add up to 1.</div>
       }
       <app-step-actions
-        [back]="['../w2']"
+        [back]="['../income']"
         [disabled]="invalid() || store.saving()"
         (next)="next()"
       />

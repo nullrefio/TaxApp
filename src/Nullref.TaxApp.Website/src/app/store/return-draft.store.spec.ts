@@ -13,6 +13,7 @@ const taxReturn = {
   filers: [],
   dependents: [],
   w2s: [],
+  incomeDocuments: [],
   charitableCashGifts: 0,
   estimatedPayments: 0,
   state: 'Unknown',

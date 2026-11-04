@@ -12,6 +12,8 @@ import {
   EligibilityResult,
   Filer,
   FilerWrite,
+  IncomeDocument,
+  IncomeDocumentFields,
   ListItems,
   ParsedW2,
   TaxReturn,
@@ -136,6 +138,18 @@ export class TaxApiService {
   }
   deleteW2(id: string, w2Id: string) {
     return this.wrap(this.http.delete<void>(`${base}/tax-return/${id}/w2/${w2Id}`));
+  }
+
+  createIncomeDocument(id: string, model: IncomeDocumentFields) {
+    return this.wrap(this.http.post<IncomeDocument>(`${base}/tax-return/${id}/income-document`, model));
+  }
+  updateIncomeDocument(id: string, documentId: string, model: IncomeDocumentFields) {
+    return this.wrap(
+      this.http.put<IncomeDocument>(`${base}/tax-return/${id}/income-document/${documentId}`, model),
+    );
+  }
+  deleteIncomeDocument(id: string, documentId: string) {
+    return this.wrap(this.http.delete<void>(`${base}/tax-return/${id}/income-document/${documentId}`));
   }
 
   createCalculation(id: string) {

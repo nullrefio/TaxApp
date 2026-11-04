@@ -8,6 +8,7 @@ import {
   EligibilityResult,
   FilerRole,
   FilerWrite,
+  IncomeDocumentFields,
   HsaWrite,
   TaxReturn,
   TaxYear,
@@ -15,7 +16,7 @@ import {
   W2Fields,
 } from '@core/api/api.types';
 import { TaxApiService } from '@core/api/tax-api.service';
-import { WizardStep, firstUnfinishedStep, isStepOpen } from './wizard-steps';
+import { WizardStep, firstUnfinishedStep, hasIncome, isStepOpen } from './wizard-steps';
 
 /**
  * The open return, in signals. Components read this store and call its methods; only the store calls the API.
@@ -66,7 +67,7 @@ export class ReturnDraftStore {
     this.taxReturn.set(loaded);
     if (this.rules()?.taxYear !== loaded.taxYear)
       this.rules.set(await firstValueFrom(this.api.getTaxYear(loaded.taxYear)));
-    if (loaded.w2s.length > 0) await this.refreshCalculation(loaded.taxReturnId, false);
+    if (hasIncome(loaded)) await this.refreshCalculation(loaded.taxReturnId, false);
   }
 
   clear(): void {
@@ -138,8 +139,30 @@ export class ReturnDraftStore {
     return this.run(async () => {
       await firstValueFrom(this.api.deleteW2(current.taxReturnId, w2Id));
       await this.reload(current.taxReturnId);
-      if (this.taxReturn()!.w2s.length > 0)
-        await this.refreshCalculation(current.taxReturnId, true);
+      if (hasIncome(this.taxReturn()!)) await this.refreshCalculation(current.taxReturnId, true);
+      else this.calculation.set(null);
+      return true;
+    });
+  }
+
+  async saveIncomeDocument(documentId: string | null, fields: IncomeDocumentFields): Promise<boolean> {
+    const current = this.requireReturn();
+    return this.run(async () => {
+      if (documentId)
+        await firstValueFrom(this.api.updateIncomeDocument(current.taxReturnId, documentId, fields));
+      else await firstValueFrom(this.api.createIncomeDocument(current.taxReturnId, fields));
+      await this.reload(current.taxReturnId);
+      await this.refreshCalculation(current.taxReturnId, true);
+      return true;
+    });
+  }
+
+  async deleteIncomeDocument(documentId: string): Promise<boolean> {
+    const current = this.requireReturn();
+    return this.run(async () => {
+      await firstValueFrom(this.api.deleteIncomeDocument(current.taxReturnId, documentId));
+      await this.reload(current.taxReturnId);
+      if (hasIncome(this.taxReturn()!)) await this.refreshCalculation(current.taxReturnId, true);
       else this.calculation.set(null);
       return true;
     });

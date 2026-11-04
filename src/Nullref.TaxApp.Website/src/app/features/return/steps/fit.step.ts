@@ -17,7 +17,11 @@ const groups: { title: string; checks: Check[] }[] = [
       {
         key: 'hasOtherIncome',
         label:
-          'I had other income: interest, dividends, unemployment, Social Security, retirement withdrawals, 1099-NEC or 1099-K, rental, crypto or gambling.',
+          'I had other income: self-employment, 1099-NEC or 1099-K, rental, stock sales, crypto or gambling.',
+      },
+      {
+        key: 'hasForeignAccountOrTrust',
+        label: 'I have a financial account in another country, or a foreign trust.',
       },
     ],
   },
@@ -43,7 +47,7 @@ const groups: { title: string; checks: Check[] }[] = [
     checks: [
       {
         key: 'hasAdjustmentsToIncome',
-        label: 'I want to claim an HSA, IRA or student loan interest adjustment.',
+        label: 'I want to claim an IRA or student loan interest adjustment.',
       },
       { key: 'hasDependentCareCosts', label: 'I paid child or dependent care costs.' },
       { key: 'hasEducationCredit', label: 'I want to claim an education credit.' },
@@ -64,7 +68,7 @@ const groups: { title: string; checks: Check[] }[] = [
     <section class="card">
       <h2>Check fit</h2>
       <p>
-        This wizard handles simple returns with only W-2 income. Check anything that applies to you.
+        This wizard handles simple returns with W-2s, bank interest, dividends, Social Security, pensions and unemployment. Check anything that applies to you.
       </p>
       <form [formGroup]="form">
         @for (group of groups; track group.title) {

@@ -73,6 +73,7 @@ export interface EligibilityAnswers {
   isItemizing: boolean;
   hasNewVehicleLoanInterest: boolean;
   hasEstimatedPaymentsOrAppliedRefund: boolean;
+  hasForeignAccountOrTrust: boolean;
 }
 export interface GateStop {
   reason: string;
@@ -168,6 +169,42 @@ export interface W2 extends W2Fields {
   w2Id: string;
 }
 
+export type IncomeDocumentKind = 'Interest' | 'Dividends' | 'SocialSecurity' | 'Retirement' | 'Unemployment';
+export type RetirementDistributionCode =
+  | 'Normal'
+  | 'Rollover'
+  | 'EarlyNoException'
+  | 'EarlyWithException'
+  | 'Disability'
+  | 'Death'
+  | 'QualifiedRoth';
+/** Only the boxes of the chosen kind are used; the API ignores the rest. */
+export interface IncomeDocumentFields {
+  filerRole: FilerRole;
+  kind: IncomeDocumentKind;
+  payerName: string;
+  federalTaxWithheld: number;
+  taxableInterest: number;
+  taxExemptInterest: number;
+  earlyWithdrawalPenalty: number;
+  ordinaryDividends: number;
+  qualifiedDividends: number;
+  capitalGainDistributions: number;
+  section199ADividends: number;
+  foreignTaxPaid: number;
+  netBenefits: number;
+  includesPriorYearLumpSum: boolean;
+  isIra: boolean;
+  grossDistribution: number;
+  taxableAmount: number;
+  distributionCode: RetirementDistributionCode;
+  unemploymentAmount: number;
+}
+export interface IncomeDocument
+  extends Omit<IncomeDocumentFields, 'section199ADividends' | 'foreignTaxPaid' | 'includesPriorYearLumpSum'> {
+  incomeDocumentId: string;
+}
+
 export interface TaxReturnSummary {
   taxReturnId: string;
   taxYear: number;
@@ -188,6 +225,7 @@ export interface TaxReturn extends TaxReturnSummary {
   filers: Filer[];
   dependents: Dependent[];
   w2s: W2[];
+  incomeDocuments: IncomeDocument[];
 }
 export interface UpdateTaxReturn {
   filingStatus: FilingStatus;

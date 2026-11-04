@@ -19,6 +19,7 @@ const base = (over: Partial<TaxReturn> = {}): TaxReturn => ({
     isItemizing: false,
     hasNewVehicleLoanInterest: false,
     hasEstimatedPaymentsOrAppliedRefund: false,
+    hasForeignAccountOrTrust: false,
   },
   charitableCashGifts: 0,
   estimatedPayments: 0,
@@ -27,6 +28,7 @@ const base = (over: Partial<TaxReturn> = {}): TaxReturn => ({
   filers: [],
   dependents: [],
   w2s: [],
+  incomeDocuments: [],
   ...over,
 });
 
@@ -62,6 +64,18 @@ describe('wizard steps', () => {
     expect(firstUnfinishedStep({ ...household, filers: [{ ...filer, hsa }], w2s: [w2] }, false)).toBe('review');
   });
 
+  it('lets other income documents stand in for a W-2', () => {
+    const household = base({ filingStatus: 'Single', filers: [filer], incomeDocuments: [{} as never] });
+    expect(firstUnfinishedStep(household, false)).toBe('review');
+    expect(isStepOpen('print', household, false)).toBe(true);
+  });
+
+  it('opens the income step before any income exists', () => {
+    const household = base({ filingStatus: 'Single', filers: [filer] });
+    expect(isStepOpen('income', household, false)).toBe(true);
+    expect(isStepOpen('hsa', household, false)).toBe(false);
+  });
+
   it('keeps later steps closed until their inputs exist', () => {
     const empty = base();
     expect(isStepOpen('fit', empty, false)).toBe(true);
@@ -76,7 +90,8 @@ describe('wizard steps', () => {
 
   it('walks forward and back', () => {
     expect(nextStep('fit')).toBe('household');
-    expect(nextStep('w2')).toBe('hsa');
+    expect(nextStep('w2')).toBe('income');
+    expect(nextStep('income')).toBe('hsa');
     expect(nextStep('print')).toBeNull();
     expect(previousStep('household')).toBe('fit');
     expect(previousStep('fit')).toBeNull();

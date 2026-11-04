@@ -56,7 +56,8 @@ const entryGroup = (fb: FormBuilder['nonNullable'], code: Box12Code = 'TP', amou
         </div>
       } @empty {
         <p class="muted">
-          Enter a W-2 for each job on the return. If someone worked for two employers, add both.
+          Enter a W-2 for each job on the return. If someone worked for two employers, add both. No W-2? Go
+          on to enter other income, such as Social Security, a pension or interest.
         </p>
       }
     </section>
@@ -194,7 +195,7 @@ const entryGroup = (fb: FormBuilder['nonNullable'], code: Box12Code = 'TP', amou
 
     <app-step-actions
       [back]="['../status']"
-      [disabled]="w2s().length === 0 || editing() || store.saving()"
+      [disabled]="editing() || store.saving()"
       (next)="next()"
     />
   `,
@@ -310,6 +311,6 @@ export class W2Step {
   }
 
   protected next(): void {
-    void this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'hsa']);
+    void this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'income']);
   }
 }
