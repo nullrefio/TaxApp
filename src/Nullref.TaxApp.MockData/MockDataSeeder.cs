@@ -25,7 +25,7 @@ public static class MockDataSeeder
     public const string DemoEmailDomain = "example.com";
     public const int DefaultAccountCount = 12;
     public const int SmallTestAccountCount = 3;
-    public const int SeedTaxYear = 2025;
+    public const int SeedTaxYear = 2026;
 
     /// <summary>
     /// Throwaway data-protection key used only to encrypt seeded SSNs / bank numbers. Not a secret:
