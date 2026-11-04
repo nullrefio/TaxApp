@@ -102,7 +102,11 @@ const optionalSsn = Validators.pattern(ssnPattern);
       </section>
 
       <section class="card" formGroupName="deposit">
-        <h2>Direct deposit (optional)</h2>
+        <h2>Direct deposit</h2>
+        <p class="muted">
+          The IRS began phasing out paper refund checks for individuals on September 30, 2025,
+          so direct deposit is the way to get a refund. You can still file without it.
+        </p>
         @if (store.taxReturn()?.hasDirectDeposit) {
           <p>
             Direct deposit details are saved. Type new numbers to replace them, or
