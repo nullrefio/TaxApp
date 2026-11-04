@@ -215,4 +215,31 @@ public class GoldenReturnTests
         Assert.Equal(8231, sheet.Get(LineIds.EarnedIncomeCredit));
         Expect(sheet, 0, 0, 0, 2625, 0, 2625 + 8231, 0);
     }
+
+    [Fact]
+    public void G21_Single_long_term_gain_straddling_the_zero_percent_band()
+    {
+        var input = Return(FilingStatusConstants.Single, [Filer()], [W2(FilerRoleConstants.Primary, 60000, 6000)]) with
+        {
+            IncomeDocuments = new IncomeDocumentsInput([], [], [], [], [], false, [new SaleInput(FilerRoleConstants.Primary, 10000, 4000, true, 0)]),
+        };
+        var sheet = Calculate(input);
+        // Income 66,000, taxable 49,900 = 43,900 ordinary + 6,000 gain. Ordinary tax (row midpoint 43,925): 1,240 + 12% x 31,525 = 5,023.
+        // The gain fills the 0% band up to 49,450 (5,550) and 450 is taxed at 15% = 67.5. Total 5,090.5 -> 5,091.
+        Expect(sheet, 49900, 5091, 0, 0, 5091, 909, 0);
+    }
+
+    [Fact]
+    public void G22_Single_capital_loss_limited_to_3000_with_carryover()
+    {
+        var input = Return(FilingStatusConstants.Single, [Filer()], [W2(FilerRoleConstants.Primary, 40000, 3000)]) with
+        {
+            IncomeDocuments = new IncomeDocumentsInput([], [], [], [], [], false, [new SaleInput(FilerRoleConstants.Primary, 2000, 7000, false, 0)]),
+            LongTermCapitalLossCarryover = 1000,
+        };
+        var sheet = Calculate(input);
+        // Net loss 5,000 short + 1,000 long = 6,000; only 3,000 is deductible. Income 37,000, taxable 20,900.
+        // Tax (row midpoint 20,925): 1,240 + 12% x 8,525 = 2,263.
+        Expect(sheet, 20900, 2263, 0, 0, 2263, 737, 0);
+    }
 }
