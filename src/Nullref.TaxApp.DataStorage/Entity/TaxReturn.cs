@@ -70,14 +70,14 @@ public class TaxReturn : AuditableEntityBase
     /// <summary>Year the spouse died; set only for a qualifying surviving spouse, who must have lost a spouse in one of the two previous years.</summary>
     public int? SpouseYearOfDeath { get; set; }
 
-    [Required]
+    [Required(AllowEmptyStrings = true)]
     [MaxLength(MaxLengthValues.AddressLine1)]
     public string AddressLine1 { get; set; } = string.Empty;
 
     [MaxLength(MaxLengthValues.AddressLine2)]
     public string? AddressLine2 { get; set; }
 
-    [Required]
+    [Required(AllowEmptyStrings = true)]
     [MaxLength(MaxLengthValues.City)]
     public string City { get; set; } = string.Empty;
 
@@ -85,7 +85,7 @@ public class TaxReturn : AuditableEntityBase
     [EnumConstraint(typeof(UsStateConstants))]
     public UsStateConstants State { get; set; } = UsStateConstants.Unknown;
 
-    [Required]
+    [Required(AllowEmptyStrings = true)]
     [MaxLength(MaxLengthValues.PostalCode)]
     public string PostalCode { get; set; } = string.Empty;
 

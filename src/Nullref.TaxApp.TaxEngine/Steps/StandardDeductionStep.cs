@@ -11,7 +11,7 @@ public sealed class StandardDeductionStep : ICalculationStep
 
     public void Apply(ReturnWorksheet sheet, ReturnInput input, TaxYearRules rules)
     {
-        var regular = rules.StandardDeduction.For(input.FilingStatus);
+        var regular = rules.StandardDeduction.ForRates(input.FilingStatus);
         var baseAmount = regular;
         var dependentNote = "";
         if (input.Filers.Any(f => f.CanBeClaimedAsDependent))
@@ -24,7 +24,8 @@ public sealed class StandardDeductionStep : ICalculationStep
         }
         var seniors = input.Filers.Count(f => StepHelpers.IsSenior(f, input.TaxYear, rules));
         var blind = input.Filers.Count(f => f.IsBlind);
-        var perCondition = StepHelpers.IsMarried(input.FilingStatus)
+        // IRC 63(f)(3): only an individual who is neither married nor a surviving spouse gets the higher unmarried amount.
+        var perCondition = StepHelpers.IsMarried(input.FilingStatus) || input.FilingStatus == FilingStatusConstants.QualifyingSurvivingSpouse
             ? rules.AdditionalStandardDeduction.PerConditionMarried
             : rules.AdditionalStandardDeduction.PerConditionUnmarried;
 

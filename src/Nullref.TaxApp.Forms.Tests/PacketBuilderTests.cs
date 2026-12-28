@@ -41,7 +41,7 @@ public class PacketBuilderTests
     private static PacketData Data(FormValues values)
     {
         var data = new PacketData { TaxYear = 2026, Mailing = Mailing() };
-        data.Forms[TaxFormConstants.Form1040] = values;
+        data.Add(TaxFormConstants.Form1040, values);
         return data;
     }
 
@@ -106,7 +106,7 @@ public class PacketBuilderTests
     public void Build_refuses_when_the_map_has_no_entry_for_an_included_form()
     {
         var data = Data(new FormValues());
-        data.Forms[TaxFormConstants.Schedule8812] = new FormValues();
+        data.Add(TaxFormConstants.Schedule8812, new FormValues());
         var builder = new PacketBuilder(new FixtureTemplates(), new WhereToFile());
 
         Assert.Throws<FormTemplateException>(() => builder.Build(data, Map()));
@@ -115,12 +115,12 @@ public class PacketBuilderTests
     [Fact]
     public void Embedded_data_files_load_and_are_honest_about_their_state()
     {
-        var map = FieldMap.LoadEmbedded(2026);
-        var where = WhereToFile.LoadEmbedded(2026);
-        Assert.Equal(2026, map.TaxYear);
-        Assert.Equal("unmapped", map.Status);
-        Assert.Equal("unpopulated", where.Status);
-        Assert.Null(where.Find(UsStateConstants.TX));
+        var map = FieldMap.LoadEmbedded(2025);
+        var where = WhereToFile.LoadEmbedded(2025);
+        Assert.Equal(2025, map.TaxYear);
+        Assert.Equal("final", map.Status);
+        Assert.Equal("final", where.Status);
+        Assert.NotNull(where.Find(UsStateConstants.TX));
     }
 
     [Fact]

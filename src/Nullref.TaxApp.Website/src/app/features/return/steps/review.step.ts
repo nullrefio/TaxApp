@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CalculationLine, TaxForm } from '@core/api/api.types';
 import { ReturnDraftStore } from '@app/store/return-draft.store';
 import { StepActions } from '@shared/components/step-actions.component';
@@ -20,27 +20,38 @@ const formTitles: Record<TaxForm, string> = {
 
 @Component({
   selector: 'app-review-step',
-  imports: [StepActions],
+  imports: [StepActions, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (calculation(); as calc) {
       <section class="card">
-        <h2>{{ calc.refundAmount > 0 ? 'Your refund' : 'Amount you owe' }}</h2>
+        <h2>{{ calc.refundAmount > 0 ? 'You get back' : 'You owe' }}</h2>
         <p class="big">{{ money(calc.refundAmount > 0 ? calc.refundAmount : calc.amountOwed) }}</p>
-        <p class="muted">
-          Calculated with the {{ calc.rulesVersion }} rules. Click a line to see how it was
-          computed.
-        </p>
+        <p class="muted">This is our best number. Check it before you mail.</p>
         @if (!isFinal()) {
           <div class="banner">
-            The {{ store.taxReturn()?.taxYear }} tax rules in this app are still a draft. Do not
-            file until they are marked final.
+            These {{ store.taxReturn()?.taxYear }} tax rules are not final yet. Wait before you mail.
           </div>
         }
       </section>
 
+      @if (calc.printBlocker) {
+        <section class="card" role="alert">
+          <h2>We can't print this return yet</h2>
+          <p>This is not your fault. {{ calc.printBlocker }}</p>
+          <p>
+            These free options may work for you:
+            <a href="https://www.irs.gov/filing/free-file-do-your-federal-taxes-for-free" target="_blank" rel="noopener">IRS Free File</a>
+            or <a href="https://www.irs.gov/vita" target="_blank" rel="noopener">VITA</a>.
+          </p>
+          <p><a routerLink="../w2">I made a mistake. Check my answers</a></p>
+        </section>
+      }
+
+      <details class="card">
+        <summary><strong>See how we got this number</strong></summary>
       @for (group of groups(); track group.form) {
-        <section class="card">
+        <section>
           <h3>{{ group.title }}</h3>
           <table class="lines">
             <thead>
@@ -65,13 +76,21 @@ const formTitles: Record<TaxForm, string> = {
           </table>
         </section>
       }
+      </details>
     } @else if (loading()) {
-      <p>Calculating…</p>
+      <p>One moment…</p>
+    } @else {
+      <section class="card">
+        <h2>We couldn't work out your number yet</h2>
+        <p>Read the message at the top. Then fix it in your W-2s or your answers.</p>
+        <p><a routerLink="../w2">Check my W-2s</a></p>
+        <p><a routerLink="../household">Check my household</a></p>
+      </section>
     }
     <app-step-actions
       [back]="['../extras']"
-      label="Continue to print"
-      [disabled]="!calculation() || store.saving()"
+      label="Looks right. Next"
+      [disabled]="!calculation() || !!calculation()!.printBlocker || store.saving()"
       (next)="next()"
     />
   `,

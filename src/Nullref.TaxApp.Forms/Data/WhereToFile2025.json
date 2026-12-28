@@ -1,0 +1,114 @@
+{
+  "taxYear": 2025,
+  "status": "final",
+  "note": "Copied from 'Where Do You File?' in the final 2025 Instructions for Form 1040 (i1040gi.pdf, page 126). Foreign, territory, APO/FPO and dual-status filers use other addresses and are outside the states this app supports.",
+  "centers": [
+    {
+      "states": [
+        "AL",
+        "FL",
+        "GA",
+        "LA",
+        "MS",
+        "NC",
+        "SC",
+        "TN",
+        "TX"
+      ],
+      "addressWithoutPayment": [
+        "Department of the Treasury",
+        "Internal Revenue Service",
+        "Austin, TX 73301-0002"
+      ],
+      "addressWithPayment": [
+        "Internal Revenue Service",
+        "P.O. Box 1214",
+        "Charlotte, NC 28201-1214"
+      ]
+    },
+    {
+      "states": [
+        "AK",
+        "CA",
+        "CO",
+        "HI",
+        "ID",
+        "KS",
+        "MI",
+        "MT",
+        "NE",
+        "NV",
+        "ND",
+        "OH",
+        "OR",
+        "SD",
+        "UT",
+        "WA",
+        "WY"
+      ],
+      "addressWithoutPayment": [
+        "Department of the Treasury",
+        "Internal Revenue Service",
+        "Ogden, UT 84201-0002"
+      ],
+      "addressWithPayment": [
+        "Internal Revenue Service",
+        "P.O. Box 931000",
+        "Louisville, KY 40293-1000"
+      ]
+    },
+    {
+      "states": [
+        "AZ",
+        "AR",
+        "NM",
+        "OK"
+      ],
+      "addressWithoutPayment": [
+        "Department of the Treasury",
+        "Internal Revenue Service",
+        "Austin, TX 73301-0002"
+      ],
+      "addressWithPayment": [
+        "Internal Revenue Service",
+        "P.O. Box 931000",
+        "Louisville, KY 40293-1000"
+      ]
+    },
+    {
+      "states": [
+        "CT",
+        "DE",
+        "DC",
+        "IL",
+        "IN",
+        "IA",
+        "KY",
+        "ME",
+        "MD",
+        "MA",
+        "MN",
+        "MO",
+        "NH",
+        "NJ",
+        "NY",
+        "PA",
+        "RI",
+        "VT",
+        "VA",
+        "WV",
+        "WI"
+      ],
+      "addressWithoutPayment": [
+        "Department of the Treasury",
+        "Internal Revenue Service",
+        "Kansas City, MO 64999-0002"
+      ],
+      "addressWithPayment": [
+        "Internal Revenue Service",
+        "P.O. Box 931000",
+        "Louisville, KY 40293-1000"
+      ]
+    }
+  ]
+}

@@ -9,11 +9,12 @@ import { AuthService } from '@core/auth/auth.service';
   template: `
     <header class="bar">
       <div class="bar-inner">
-        <a routerLink="/" class="brand"><img class="logo" src="logo.svg" alt="" width="32" height="32" /> Tax Wizard</a>
+        <a routerLink="/" class="brand"><img class="logo" src="logo.svg" alt="" width="32" height="32" /> <span class="name">Tax Wizard</span></a>
         <nav class="nav" aria-label="Main">
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
           @if (auth.isSignedIn()) {
             <a routerLink="/returns" routerLinkActive="active">My returns</a>
+          } @else {
+            <a routerLink="/how-it-works" routerLinkActive="active">How it works</a>
           }
         </nav>
         <div class="who">
@@ -22,7 +23,6 @@ import { AuthService } from '@core/auth/auth.service';
             <button type="button" (click)="auth.signOut()">Sign out</button>
           } @else {
             <a routerLink="/sign-in" class="btn">Sign in</a>
-            <a routerLink="/sign-up" class="btn primary">Get started</a>
           }
         </div>
       </div>
@@ -30,8 +30,8 @@ import { AuthService } from '@core/auth/auth.service';
     <router-outlet />
     <footer class="foot">
       <div class="foot-inner muted">
-        Tax Wizard prepares a U.S. federal return for W-2 income only (tax year 2026) and does not
-        e-file. It is not tax, legal or financial advice. Check every number before you sign and mail.
+        Tax Wizard makes a U.S. federal return for W-2 income only (tax year 2025). You print and mail it. We do
+        not e-file. This is not tax, legal or financial advice. Check every number before you sign and mail.
       </div>
     </footer>
   `,
@@ -45,15 +45,20 @@ import { AuthService } from '@core/auth/auth.service';
       flex: 1 0 auto;
     }
     .bar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: color-mix(in srgb, var(--color-surface) 85%, transparent);
-      backdrop-filter: blur(10px);
+      background: var(--color-surface);
       border-bottom: 1px solid var(--color-border);
     }
+    .bar a,
+    .bar button {
+      white-space: nowrap;
+    }
+    .bar button,
+    .bar .btn {
+      min-height: 44px;
+      padding: 6px 14px;
+    }
     .bar-inner {
-      max-width: var(--content-width);
+      max-width: 1100px;
       margin: 0 auto;
       display: flex;
       gap: 20px;
@@ -65,8 +70,7 @@ import { AuthService } from '@core/auth/auth.service';
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
+      font-size: 1.15rem;
       text-decoration: none;
       color: var(--color-text);
     }
@@ -78,17 +82,16 @@ import { AuthService } from '@core/auth/auth.service';
     .nav {
       display: flex;
       gap: 4px;
-      margin-right: auto;
+      margin-left: auto;
     }
     .nav a {
-      padding: 6px 12px;
+      padding: 8px 12px;
       border-radius: 8px;
       text-decoration: none;
-      color: var(--color-text-muted);
+      color: var(--color-text);
     }
     .nav a:hover,
     .nav a.active {
-      color: var(--color-text);
       background: var(--color-surface-alt);
     }
     .who {
@@ -102,12 +105,21 @@ import { AuthService } from '@core/auth/auth.service';
     .foot {
       margin-top: 48px;
       border-top: 1px solid var(--color-border);
+      background: var(--color-surface-alt);
     }
     .foot-inner {
       max-width: var(--content-width);
       margin: 0 auto;
       padding: 20px 16px;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 480px) {
+      .name {
+        display: none;
+      }
+      .bar-inner {
+        padding: 10px 12px;
+      }
     }
     @media (max-width: 640px) {
       .email {

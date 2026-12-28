@@ -94,6 +94,130 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.BrowserSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Answers")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("answers");
+
+                    b.Property<DateTime?>("ClaimedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("claimed_timestamp");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<DateTime>("ExpiresTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_timestamp");
+
+                    b.Property<DateTime>("LastSeenTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("token_hash")
+                        .UseCollation("ci_collation");
+
+                    b.Property<Guid?>("UserAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_account_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_browser_session");
+
+                    b.HasIndex("ExpiresTimestamp")
+                        .HasDatabaseName("ix_browser_session_expires_timestamp");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_BrowserSession_Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_browser_session_token_hash");
+
+                    b.HasIndex("UserAccountId")
+                        .HasDatabaseName("ix_browser_session_user_account_id");
+
+                    b.ToTable("browser_session", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.BrowserSessionW2", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BrowserSessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("browser_session_id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Parsed")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("parsed");
+
+                    b.HasKey("Id")
+                        .HasName("pk_browser_session_w2");
+
+                    b.HasIndex("BrowserSessionId")
+                        .HasDatabaseName("ix_browser_session_w2_browser_session_id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_BrowserSessionW2_Id");
+
+                    b.ToTable("browser_session_w2", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.Dependent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -996,6 +1120,29 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                     b.Navigation("UserAccount");
                 });
 
+            modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.BrowserSession", b =>
+                {
+                    b.HasOne("Nullref.TaxApp.DataStorage.Entity.UserAccount", "UserAccount")
+                        .WithMany("BrowserSessionList")
+                        .HasForeignKey("UserAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_browser_session_user_account_user_account_id");
+
+                    b.Navigation("UserAccount");
+                });
+
+            modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.BrowserSessionW2", b =>
+                {
+                    b.HasOne("Nullref.TaxApp.DataStorage.Entity.BrowserSession", "BrowserSession")
+                        .WithMany("BrowserSessionW2List")
+                        .HasForeignKey("BrowserSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_browser_session_w2_browser_session_browser_session_id");
+
+                    b.Navigation("BrowserSession");
+                });
+
             modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.Dependent", b =>
                 {
                     b.HasOne("Nullref.TaxApp.DataStorage.Entity.TaxReturn", "TaxReturn")
@@ -1098,6 +1245,11 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
                     b.Navigation("W2");
                 });
 
+            modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.BrowserSession", b =>
+                {
+                    b.Navigation("BrowserSessionW2List");
+                });
+
             modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.Filer", b =>
                 {
                     b.Navigation("IncomeDocumentList");
@@ -1121,6 +1273,8 @@ namespace Nullref.TaxApp.DataStorage.Migrations.Migrations
             modelBuilder.Entity("Nullref.TaxApp.DataStorage.Entity.UserAccount", b =>
                 {
                     b.Navigation("AccountTokenList");
+
+                    b.Navigation("BrowserSessionList");
 
                     b.Navigation("TaxReturnList");
                 });

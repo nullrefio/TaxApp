@@ -92,7 +92,7 @@ public sealed class Startup
 
         // The printable packet. The IRS PDFs are embedded in the Forms assembly; nothing is stored.
         services.AddSingleton<IFormTemplateProvider, EmbeddedFormTemplateProvider>();
-        services.AddSingleton(sp => WhereToFile.LoadEmbedded(2026));
+        services.AddSingleton(sp => WhereToFile.LoadEmbedded(2025));
         services.AddSingleton<PacketBuilder>();
         // Reads uploaded W-2 PDFs so a return can be started from one. Stateless; nothing is stored.
         services.AddSingleton<IW2Parser, W2PdfParser>();
@@ -173,6 +173,7 @@ public sealed class Startup
         // After UseAuthentication, or HttpContext.User carries no claims yet; before UseAuthorization,
         // so the caller is already on IUserContextService when any policy or endpoint runs.
         app.UseUserContext();
+        app.UseBrowserSession();
 
         app.UseAuthorization();
 

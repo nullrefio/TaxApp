@@ -1,0 +1,469 @@
+{
+  "taxYear": 2025,
+  "status": "final",
+  "standardDeduction": {
+    "single": 15750,
+    "marriedFilingJointly": 31500,
+    "headOfHousehold": 23625,
+    "source": "Instructions for Form 1040 (2025), Standard Deduction Worksheet for Dependents line 3 ($15,750 single, $31,500 joint, $23,625 head of household); amounts raised by Public Law 119-21 section 70102"
+  },
+  "additionalStandardDeduction": {
+    "perConditionUnmarried": 2000,
+    "perConditionMarried": 1600,
+    "seniorAge": 65,
+    "source": "Instructions for Form 1040 (2025), Standard Deduction Chart for People Who Were Born Before January 2, 1961, or Were Blind ($17,750 single with one box = 15,750 + 2,000; $33,100 joint with one box = 31,500 + 1,600); IRC 63(f)"
+  },
+  "brackets": {
+    "Single": [
+      {
+        "upTo": 11925,
+        "rate": 0.1
+      },
+      {
+        "upTo": 48475,
+        "rate": 0.12
+      },
+      {
+        "upTo": 103350,
+        "rate": 0.22
+      },
+      {
+        "upTo": 197300,
+        "rate": 0.24
+      },
+      {
+        "upTo": 250525,
+        "rate": 0.32
+      },
+      {
+        "upTo": 626350,
+        "rate": 0.35
+      },
+      {
+        "upTo": null,
+        "rate": 0.37
+      }
+    ],
+    "MarriedFilingJointly": [
+      {
+        "upTo": 23850,
+        "rate": 0.1
+      },
+      {
+        "upTo": 96950,
+        "rate": 0.12
+      },
+      {
+        "upTo": 206700,
+        "rate": 0.22
+      },
+      {
+        "upTo": 394600,
+        "rate": 0.24
+      },
+      {
+        "upTo": 501050,
+        "rate": 0.32
+      },
+      {
+        "upTo": 751600,
+        "rate": 0.35
+      },
+      {
+        "upTo": null,
+        "rate": 0.37
+      }
+    ],
+    "HeadOfHousehold": [
+      {
+        "upTo": 17000,
+        "rate": 0.1
+      },
+      {
+        "upTo": 64850,
+        "rate": 0.12
+      },
+      {
+        "upTo": 103350,
+        "rate": 0.22
+      },
+      {
+        "upTo": 197300,
+        "rate": 0.24
+      },
+      {
+        "upTo": 250500,
+        "rate": 0.32
+      },
+      {
+        "upTo": 626350,
+        "rate": 0.35
+      },
+      {
+        "upTo": null,
+        "rate": 0.37
+      }
+    ]
+  },
+  "taxTable": {
+    "maxIncome": 100000,
+    "rowWidth": 50,
+    "fineRowWidth": 25,
+    "fineRowUpTo": 3000,
+    "specialRowEdges": [
+      5,
+      15,
+      25
+    ],
+    "source": "Instructions for Form 1040 (2025), 2025 Tax Table and Tax Computation Worksheet; the engine generates the table from the brackets and the tests compare it with published rows"
+  },
+  "childTaxCredit": {
+    "creditPerChild": 2200,
+    "creditPerOtherDependent": 500,
+    "refundablePerChild": 1700,
+    "earnedIncomeFloor": 2500,
+    "earnedIncomeRate": 0.15,
+    "threeChildMinimum": 3,
+    "childMaxAge": 16,
+    "minMonthsLivedForChild": 7,
+    "phaseOutThreshold": {
+      "single": 200000,
+      "marriedFilingJointly": 400000,
+      "headOfHousehold": 200000,
+      "source": "IRC 24(b); Schedule 8812"
+    },
+    "phaseOutStepAmount": 1000,
+    "phaseOutReductionPerStep": 50,
+    "source": "Schedule 8812 (2025) and its instructions; IRC 24 as amended by Public Law 119-21 section 70104 ($2,200 per child for 2025, refundable part $1,700 per Rev. Proc. 2024-40 section 3.05 as unchanged)"
+  },
+  "qualifiedTips": {
+    "cap": {
+      "single": 25000,
+      "marriedFilingJointly": 25000,
+      "headOfHousehold": 25000,
+      "source": "IRC 224; Schedule 1-A"
+    },
+    "phaseOutThreshold": {
+      "single": 150000,
+      "marriedFilingJointly": 300000,
+      "headOfHousehold": 150000,
+      "source": "IRC 224; Schedule 1-A"
+    },
+    "phaseOutStepAmount": 1000,
+    "phaseOutReductionPerStep": 100,
+    "source": "IRC 224 (Public Law 119-21 section 70201); Schedule 1-A (2025) Part II and its instructions",
+    "requiresOccupationCode": false
+  },
+  "qualifiedOvertime": {
+    "cap": {
+      "single": 12500,
+      "marriedFilingJointly": 25000,
+      "headOfHousehold": 12500,
+      "source": "IRC 225; Schedule 1-A"
+    },
+    "phaseOutThreshold": {
+      "single": 150000,
+      "marriedFilingJointly": 300000,
+      "headOfHousehold": 150000,
+      "source": "IRC 225; Schedule 1-A"
+    },
+    "phaseOutStepAmount": 1000,
+    "phaseOutReductionPerStep": 100,
+    "source": "IRC 225 (Public Law 119-21 section 70202); Schedule 1-A (2025) Part III and its instructions"
+  },
+  "seniorDeduction": {
+    "perFiler": 6000,
+    "phaseOutThreshold": {
+      "single": 75000,
+      "marriedFilingJointly": 150000,
+      "headOfHousehold": 75000,
+      "source": "IRC 151(d)(5); Schedule 1-A"
+    },
+    "phaseOutRate": 0.06,
+    "source": "IRC 151(d)(5) (Public Law 119-21 section 70103); Schedule 1-A (2025) Part V and its instructions"
+  },
+  "charitable": {
+    "cap": {
+      "single": 0,
+      "marriedFilingJointly": 0,
+      "headOfHousehold": 0,
+      "source": "IRC 170(p) starts with tax year 2026; a cap of zero means the deduction does not exist for 2025"
+    },
+    "source": "IRC 170(p) as added by Public Law 119-21 section 70424 applies to taxable years beginning after December 31, 2025, so there is no 2025 deduction"
+  },
+  "payrollTax": {
+    "socialSecurityWageBase": 176100,
+    "socialSecurityRate": 0.062,
+    "medicareRate": 0.0145,
+    "additionalMedicareRate": 0.009,
+    "additionalMedicareThreshold": {
+      "single": 200000,
+      "marriedFilingJointly": 250000,
+      "headOfHousehold": 200000,
+      "source": "IRC 3101(b)(2) and 1401(b)(2); Form 8959 instructions (not indexed for inflation)"
+    },
+    "source": "Instructions for Form 1040 (2025), Schedule 3 line 11 (excess Social Security tax, wage base $176,100); rates from IRC 3101 and 3111; Form 8959 instructions"
+  },
+  "box12": {
+    "allowedCodes": [
+      "TP",
+      "TT",
+      "W",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "S",
+      "J",
+      "P",
+      "V",
+      "Y",
+      "AA",
+      "BB",
+      "DD",
+      "EE"
+    ],
+    "source": "General Instructions for Forms W-2 and W-3 (box 12). Elective deferral codes are already left out of box 1 or taxed as required; C, DD, J, P, V and Y are informational. A, B, M, N stay stopped until Schedule 2 is supported. W (HSA) is allowed because Form 8889 is supported."
+  },
+  "dependentStandardDeduction": {
+    "minimum": 1350,
+    "earnedIncomeAddOn": 450,
+    "source": "Instructions for Form 1040 (2025), Standard Deduction Worksheet for Dependents (earned income more than $900: add $450; otherwise $1,350)"
+  },
+  "educatorExpenses": {
+    "perEducator": 300,
+    "source": "Instructions for Form 1040 (2025), Schedule 1 line 11; IRC 62(a)(2)(D) ($300 for 2025)"
+  },
+  "hsa": {
+    "selfOnlyLimit": 4300,
+    "familyLimit": 8550,
+    "catchUpAmount": 1000,
+    "catchUpAge": 55,
+    "additionalTaxRate": 0.2,
+    "additionalTaxExemptAge": 65,
+    "source": "Rev. Proc. 2024-25 (2025 HSA limits: $4,300 self-only, $8,550 family); Form 8889 (2025) and instructions; IRC 223(b), 223(f)(4)"
+  },
+  "socialSecurityBenefits": {
+    "baseAmount": {
+      "single": 25000,
+      "marriedFilingJointly": 32000,
+      "headOfHousehold": 25000,
+      "source": "IRC 86(c)(1); Publication 915, Social Security Benefits Worksheet line 8 (fixed by law, not indexed)"
+    },
+    "adjustedBaseAmount": {
+      "single": 34000,
+      "marriedFilingJointly": 44000,
+      "headOfHousehold": 34000,
+      "source": "IRC 86(c)(2); Publication 915 (fixed by law, not indexed)"
+    },
+    "lowerTierRate": 0.5,
+    "upperTierRate": 0.85,
+    "source": "IRC 86; Publication 915 and the Form 1040 instructions (2025), Social Security Benefits Worksheet"
+  },
+  "capitalGains": {
+    "zeroRateMax": {
+      "single": 48350,
+      "marriedFilingJointly": 96700,
+      "headOfHousehold": 64750,
+      "source": "Instructions for Form 1040 (2025), Qualified Dividends and Capital Gain Tax Worksheet line 6 ($48,350 single; $96,700 joint; $64,750 head of household)"
+    },
+    "fifteenRateMax": {
+      "single": 533400,
+      "marriedFilingJointly": 600050,
+      "headOfHousehold": 566700,
+      "source": "Instructions for Form 1040 (2025), Qualified Dividends and Capital Gain Tax Worksheet line 13 ($533,400 single; $600,050 joint; $566,700 head of household)"
+    },
+    "fifteenRate": 0.15,
+    "twentyRate": 0.2,
+    "lossLimit": 3000,
+    "source": "IRC 1(h); Qualified Dividends and Capital Gain Tax Worksheet in the Form 1040 instructions"
+  },
+  "investmentIncome": {
+    "scheduleBThreshold": 1500,
+    "dependentInvestmentIncomeLimit": 2700,
+    "netInvestmentIncomeTaxThreshold": {
+      "single": 200000,
+      "marriedFilingJointly": 250000,
+      "headOfHousehold": 200000,
+      "source": "IRC 1411(b) (fixed by law, not indexed); Form 8960 instructions"
+    },
+    "earlyDistributionTaxRate": 0.1,
+    "source": "Instructions for Form 1040 (2025) (Schedule B requirement $1,500); Form 8615 instructions (2025: $2,700 is twice the $1,350 dependent standard deduction minimum); IRC 72(t)"
+  },
+  "eitc": {
+    "investmentIncomeLimit": 11950,
+    "minAgeWithoutChildren": 25,
+    "maxAgeWithoutChildren": 64,
+    "childAgeLimit": 19,
+    "studentAgeLimit": 24,
+    "minMonthsLived": 7,
+    "maxChildrenCounted": 3,
+    "tableRowWidth": 50,
+    "byChildren": [
+      {
+        "children": 0,
+        "earnedIncomeAmount": 8490,
+        "creditRate": 0.0765,
+        "phaseOutRate": 0.0765,
+        "phaseOutStart": {
+          "single": 10620,
+          "marriedFilingJointly": 17730,
+          "headOfHousehold": 10620,
+          "source": "Rev. Proc. 2024-40 section 3.06 (Earned Income Credit, 2025); checked against the credit end points printed in the Form 1040 instructions (2025) EIC eligibility steps"
+        }
+      },
+      {
+        "children": 1,
+        "earnedIncomeAmount": 12730,
+        "creditRate": 0.34,
+        "phaseOutRate": 0.1598,
+        "phaseOutStart": {
+          "single": 23350,
+          "marriedFilingJointly": 30470,
+          "headOfHousehold": 23350,
+          "source": "Rev. Proc. 2024-40 section 3.06 (Earned Income Credit, 2025); checked against the credit end points printed in the Form 1040 instructions (2025) EIC eligibility steps"
+        }
+      },
+      {
+        "children": 2,
+        "earnedIncomeAmount": 17880,
+        "creditRate": 0.4,
+        "phaseOutRate": 0.2106,
+        "phaseOutStart": {
+          "single": 23350,
+          "marriedFilingJointly": 30470,
+          "headOfHousehold": 23350,
+          "source": "Rev. Proc. 2024-40 section 3.06 (Earned Income Credit, 2025); checked against the credit end points printed in the Form 1040 instructions (2025) EIC eligibility steps"
+        }
+      },
+      {
+        "children": 3,
+        "earnedIncomeAmount": 17880,
+        "creditRate": 0.45,
+        "phaseOutRate": 0.2106,
+        "phaseOutStart": {
+          "single": 23350,
+          "marriedFilingJointly": 30470,
+          "headOfHousehold": 23350,
+          "source": "Rev. Proc. 2024-40 section 3.06 (Earned Income Credit, 2025); checked against the credit end points printed in the Form 1040 instructions (2025) EIC eligibility steps"
+        }
+      }
+    ],
+    "source": "Rev. Proc. 2024-40 section 3.06 and IRC 32(b); investment income limit $11,950 from the Form 1040 instructions (2025) EIC Step 2; the engine generates the EIC Table at row midpoints and the tests compare it with published rows"
+  },
+  "saversCredit": {
+    "contributionLimit": 2000,
+    "minAge": 18,
+    "fiftyPercentMax": {
+      "single": 23750,
+      "marriedFilingJointly": 47500,
+      "headOfHousehold": 35625,
+      "source": "Form 8880 (2025) line 9 table"
+    },
+    "twentyPercentMax": {
+      "single": 25500,
+      "marriedFilingJointly": 51000,
+      "headOfHousehold": 38250,
+      "source": "Form 8880 (2025) line 9 table"
+    },
+    "tenPercentMax": {
+      "single": 39500,
+      "marriedFilingJointly": 79000,
+      "headOfHousehold": 59250,
+      "source": "Form 8880 (2025) caution box and line 9 table"
+    },
+    "source": "IRC 25B; Form 8880 (2025) and instructions"
+  },
+  "studentLoanInterest": {
+    "maxDeduction": 2500,
+    "phaseOutStart": {
+      "single": 85000,
+      "marriedFilingJointly": 170000,
+      "headOfHousehold": 85000,
+      "source": "Instructions for Form 1040 (2025), Student Loan Interest Deduction Worksheet line 5"
+    },
+    "phaseOutEnd": {
+      "single": 100000,
+      "marriedFilingJointly": 200000,
+      "headOfHousehold": 100000,
+      "source": "Instructions for Form 1040 (2025), Student Loan Interest Deduction Worksheet line 7 ($15,000 / $30,000 range)"
+    },
+    "source": "IRC 221; Publication 970; Instructions for Form 1040 (2025) Student Loan Interest Deduction Worksheet"
+  },
+  "ira": {
+    "contributionLimit": 7000,
+    "catchUpAmount": 1000,
+    "catchUpAge": 50,
+    "coveredPhaseOutStart": {
+      "single": 79000,
+      "marriedFilingJointly": 126000,
+      "headOfHousehold": 79000,
+      "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet line 2 (end points $89,000 and $146,000, $10,000 and $20,000 wide)"
+    },
+    "coveredPhaseOutEnd": {
+      "single": 89000,
+      "marriedFilingJointly": 146000,
+      "headOfHousehold": 89000,
+      "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet line 2"
+    },
+    "spouseCoveredPhaseOutStart": 236000,
+    "spouseCoveredPhaseOutEnd": 246000,
+    "reductionRounding": 10,
+    "minimumReducedLimit": 200,
+    "rothPhaseOutStart": {
+      "single": 150000,
+      "marriedFilingJointly": 236000,
+      "headOfHousehold": 150000,
+      "source": "Rev. Proc. 2024-40 and Publication 590-A (2025 Roth IRA phase-out starts)"
+    },
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet ($7,000, or $8,000 at 50 or older); Publication 590-A; Notice 2024-80"
+  },
+  "dependentCare": {
+    "qualifyingAge": 13,
+    "minMonthsLived": 7,
+    "expenseLimitOnePerson": 3000,
+    "expenseLimitTwoOrMore": 6000,
+    "maxRate": 0.35,
+    "firstStepStart": 15000,
+    "firstStepWidth": 2000,
+    "firstFloorRate": 0.2,
+    "secondStepStart": {
+      "single": 100000000,
+      "marriedFilingJointly": 100000000,
+      "headOfHousehold": 100000000,
+      "source": "Not used for 2025: the rate falls from 35% to 20% in one schedule (the second schedule starts with tax year 2026), so this start is set beyond any income"
+    },
+    "secondStepWidth": {
+      "single": 2000,
+      "marriedFilingJointly": 2000,
+      "headOfHousehold": 2000,
+      "source": "Not used for 2025; see secondStepStart"
+    },
+    "secondFloorRate": 0.2,
+    "source": "Form 2441 (2025) line 8 table: 35% when line 7 is $15,000 or less, one point less per $2,000 of income to 20% at $43,000 or more; expense limits $3,000 / $6,000 (line 3)"
+  },
+  "education": {
+    "aotcFirstTier": 2000,
+    "aotcFirstRate": 1.0,
+    "aotcSecondTier": 2000,
+    "aotcSecondRate": 0.25,
+    "aotcRefundableRate": 0.4,
+    "llcMaxExpenses": 10000,
+    "llcRate": 0.2,
+    "phaseOutStart": {
+      "single": 80000,
+      "marriedFilingJointly": 160000,
+      "headOfHousehold": 80000,
+      "source": "IRC 25A(d); fixed by statute, not indexed"
+    },
+    "phaseOutEnd": {
+      "single": 90000,
+      "marriedFilingJointly": 180000,
+      "headOfHousehold": 90000,
+      "source": "IRC 25A(d); fixed by statute, not indexed"
+    },
+    "refundableMinAge": 24,
+    "source": "IRC 25A; Form 8863 (2025) and instructions; Publication 970 (phase-outs fixed by statute)"
+  }
+}

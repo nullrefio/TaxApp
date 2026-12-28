@@ -3,12 +3,12 @@ using Nullref.Common.ModelBases.Exceptions;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.Calculation.Services;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.Calculation.Utilities;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.Form.Models;
-using Nullref.TaxApp.DataStorage.Services.Core.Features.Form.Utilities;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Services;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Utilities;
 using Nullref.TaxApp.Forms;
 using Nullref.TaxApp.TaxEngine;
 using Nullref.TaxApp.TaxEngine.Input;
+using Nullref.TaxApp.TaxEngine.Printing;
 using Nullref.TaxApp.TaxEngine.Rules;
 using Nullref.TaxApp.TaxEngine.Steps;
 
@@ -66,7 +66,8 @@ public class FormService : ReturnServiceBase, IFormService
             throw;
         }
 
-        var hash = entity.ToEngineInput().ComputeInputHash(CalculationService.RulesVersion(rules));
+        var engineInput = entity.ToEngineInput();
+        var hash = engineInput.ComputeInputHash(CalculationService.RulesVersion(rules));
         if (hash != calculation!.InputHash)
             ModelErrorCollection.ThrowError("The return has changed since it was calculated. Calculate it again before printing.");
 
@@ -81,16 +82,34 @@ public class FormService : ReturnServiceBase, IFormService
 
         var dependents = entity.DependentList
             .OrderBy(d => d.DateOfBirth).ThenBy(d => d.FirstName)
-            .Select(d => new DependentForPacket(
+            .Select(d => new PacketDependent(
                 ToPerson(d.FirstName, d.LastName, d.SsnEncrypted),
                 d.Relationship,
                 Schedule8812Step.IsQualifyingChild(
                     new DependentInput(d.DateOfBirth.AsDateOnly(), d.Relationship, d.MonthsLivedWithFiler, d.HasWorkValidSsn),
                     entity.TaxYear,
-                    rules)))
+                    rules),
+                d.MonthsLivedWithFiler > 6,
+                d.IsFullTimeStudent,
+                d.IsPermanentlyDisabled))
             .ToList();
 
-        var data = PacketDataBuilder.Build(entity, calculation.Lines, primary, spouse, dependents, calculation.RefundAmount, calculation.AmountOwed);
+        // The calculation is deterministic and the hash above proves the saved return still matches it, so the printed
+        // lines are rebuilt from the engine instead of being read back from the stored lines.
+        PacketData data;
+        try
+        {
+            var worksheet = ReturnCalculator.Calculate(engineInput, rules);
+            var printed = FormLineBuilder.Build(engineInput, worksheet.Lines, rules);
+            var address = new PacketAddress(entity.AddressLine1, entity.AddressLine2, entity.City, entity.State, entity.PostalCode);
+            data = PacketAssembler.Assemble(
+                entity.TaxYear, entity.FilingStatus, address, primary, spouse, dependents, printed, calculation.RefundAmount, calculation.AmountOwed);
+        }
+        catch (FormNotPrintableException e)
+        {
+            ModelErrorCollection.ThrowError(e.Message);
+            throw;
+        }
 
         FieldMap map;
         try
@@ -124,11 +143,11 @@ public class FormService : ReturnServiceBase, IFormService
         };
     }
 
-    private PersonForPacket ToPerson(string firstName, string lastName, string? ssnEncrypted)
+    private PacketPerson ToPerson(string firstName, string lastName, string? ssnEncrypted)
     {
         if (string.IsNullOrEmpty(ssnEncrypted))
             ModelErrorCollection.ThrowError($"Enter the social security number for {firstName} before printing.");
 
-        return new PersonForPacket(firstName, lastName, _secretProtector.Unprotect(ssnEncrypted!));
+        return new PacketPerson(firstName, lastName, _secretProtector.Unprotect(ssnEncrypted!));
     }
 }

@@ -9,5 +9,5 @@ Reflection tests that turn parts of standards.md section 25 into failing tests: 
 ## Known gaps and verification status
 
 - **Deviation: plain reflection, not `Nullref.Common.FluentReflection`.** The fluent API's shape was not available when these were written. Port them to it; do not "fix" them back by adding exceptions.
-- **Never compiled or run** (needs the private `Nullref.*` packages). A failure may be a real convention miss in existing code, or a test bug: read it before changing either.
+- A failure may be a real convention miss in existing code, or a test bug: read it before changing either.
 - Not yet covered from section 25: `[HasPermission]` on actions (the app has no permission attributes yet, only `[Authorize]`), model string `MaxLength`, enum `[EnumDataType]`, `ApiSpecTest` (needs a committed swagger), installers' constructors, and "every context builds".

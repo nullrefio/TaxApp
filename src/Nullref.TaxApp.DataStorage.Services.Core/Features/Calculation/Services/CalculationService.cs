@@ -3,7 +3,10 @@ using Nullref.TaxApp.DataStorage.Services.Core.Features.Calculation.Models;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.Calculation.Utilities;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Services;
 using Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Utilities;
+using Nullref.TaxApp.Forms;
 using Nullref.TaxApp.TaxEngine;
+using Nullref.TaxApp.TaxEngine.Input;
+using Nullref.TaxApp.TaxEngine.Printing;
 using Nullref.TaxApp.TaxEngine.Rules;
 using Nullref.TaxApp.TaxEngine.Worksheet;
 
@@ -91,7 +94,26 @@ public class CalculationService : ReturnServiceBase, ICalculationService
         entity.Status = TaxReturnStatusConstants.Ready;
         await _context.SaveChangesAsync();
 
-        return calculation.ToModel(isStale: false);
+        var model = calculation.ToModel(isStale: false);
+        model.PrintBlocker = PrintBlocker(input, sheet, rules, entity.DependentList.Count);
+        return model;
+    }
+
+    /// <summary>The same checks printing makes, run early. Nothing is filled in and no SSN is read.</summary>
+    private static string? PrintBlocker(ReturnInput input, ReturnWorksheet sheet, TaxYearRules rules, int dependentCount)
+    {
+        if (dependentCount > HeaderKeys.MaxDependentsPrinted)
+            return $"Form 1040 lists {HeaderKeys.MaxDependentsPrinted} dependents and you have {dependentCount}.";
+
+        try
+        {
+            FormLineBuilder.Build(input, sheet.Lines, rules);
+            return null;
+        }
+        catch (FormNotPrintableException e)
+        {
+            return e.Message;
+        }
     }
 
     public async Task<CalculationModel> Find(Guid taxReturnId)

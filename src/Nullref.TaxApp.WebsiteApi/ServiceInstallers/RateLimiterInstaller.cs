@@ -13,6 +13,12 @@ public class RateLimiterInstaller : IServiceInstaller
     /// </summary>
     public const string AuthPolicy = "auth";
 
+    /// <summary>Starting a browser session (anonymous): few per IP per hour.</summary>
+    public const string SessionCreatePolicy = "session-create";
+
+    /// <summary>Reading an uploaded W-2 before sign-up (anonymous, CPU heavy): capped per IP per hour.</summary>
+    public const string SessionUploadPolicy = "session-upload";
+
     public void InstallServices(IServiceCollection services, IConfiguration configuration, Dictionary<string, string> bag, params Assembly[] assemblies)
         => InstallServices(services, configuration, assemblies);
 
@@ -45,6 +51,26 @@ public class RateLimiterInstaller : IServiceInstaller
                         QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                         QueueLimit = settings.QueueLimit,
                     }));
+
+            options.AddPolicy(SessionCreatePolicy, httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = settings.SessionCreatePermitLimit,
+                        Window = TimeSpan.FromHours(1),
+                        QueueLimit = 0,
+                    }));
+
+            options.AddPolicy(SessionUploadPolicy, httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = settings.SessionUploadPermitLimit,
+                        Window = TimeSpan.FromHours(1),
+                        QueueLimit = 0,
+                    }));
         });
     }
 }
@@ -59,4 +85,10 @@ public class RateLimiterSettings
     public int AuthPermitLimit { get; set; } = 10;
 
     public int AuthWindowSeconds { get; set; } = 60;
+
+    /// <summary>New browser sessions per IP per hour.</summary>
+    public int SessionCreatePermitLimit { get; set; } = 20;
+
+    /// <summary>W-2 uploads per IP per hour before an account exists.</summary>
+    public int SessionUploadPermitLimit { get; set; } = 30;
 }

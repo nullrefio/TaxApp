@@ -83,7 +83,10 @@ public static class TaxTable
     /// <summary>The tax rate schedule applied to an income, unrounded.</summary>
     public static decimal Schedule(decimal income, FilingStatusConstants status, TaxYearRules rules)
     {
-        if (!rules.Brackets.TryGetValue(status.ToString(), out var brackets))
+        var bracketKey = status == FilingStatusConstants.QualifyingSurvivingSpouse
+            ? FilingStatusConstants.MarriedFilingJointly.ToString()
+            : status.ToString();
+        if (!rules.Brackets.TryGetValue(bracketKey, out var brackets))
             throw new ReturnInputException($"No tax brackets for filing status {status}.");
 
         decimal tax = 0;

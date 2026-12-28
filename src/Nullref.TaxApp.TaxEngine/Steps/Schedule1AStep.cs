@@ -16,7 +16,7 @@ public sealed class Schedule1AStep : ICalculationStep
     {
         var magi = sheet.Get(LineIds.AdjustedGrossIncome);
 
-        var tipsAmount = QualifiedTips(input);
+        var tipsAmount = QualifiedTips(input, rules);
         var tips = ApplyCapAndPhaseOut(tipsAmount, magi, input.FilingStatus, rules.QualifiedTips, out var tipsNote);
         sheet.Set(LineIds.TipsDeduction, TaxFormConstants.Schedule1A, "Qualified tips deduction", tips,
             $"W-2 box 12 code TP totals {StepHelpers.Money(tipsAmount)}. {tipsNote}");
@@ -29,9 +29,10 @@ public sealed class Schedule1AStep : ICalculationStep
         var seniors = input.Filers.Count(f => StepHelpers.IsSenior(f, input.TaxYear, rules));
         var seniorRules = rules.SeniorDeduction;
         var threshold = seniorRules.PhaseOutThreshold.For(input.FilingStatus);
-        var seniorBase = seniorRules.PerFiler * seniors;
+        // Schedule 1-A lines 33 to 37: the reduction comes off each person's $6,000 (line 35), then lines 36a and 36b add them.
         var seniorReduction = magi > threshold ? seniorRules.PhaseOutRate * (magi - threshold) : 0m;
-        var senior = seniors == 0 ? 0m : Math.Max(0m, seniorBase - ReturnWorksheet.Round(seniorReduction));
+        var perSenior = Math.Max(0m, seniorRules.PerFiler - ReturnWorksheet.Round(seniorReduction));
+        var senior = seniors == 0 ? 0m : perSenior * seniors;
         sheet.Set(LineIds.SeniorDeduction, TaxFormConstants.Schedule1A, "Senior deduction", senior,
             seniors == 0
                 ? "No filer is 65 or older."
@@ -47,14 +48,14 @@ public sealed class Schedule1AStep : ICalculationStep
     }
 
     /// <summary>Qualified tips: code TP amounts. Each W-2 carrying TP must also carry a box 14b occupation code.</summary>
-    private static decimal QualifiedTips(ReturnInput input)
+    private static decimal QualifiedTips(ReturnInput input, TaxYearRules rules)
     {
         decimal total = 0;
         foreach (var w2 in input.W2s)
         {
             var tp = w2.Box12Entries.Where(e => e.Code == Box12CodeConstants.TP).Sum(e => e.Amount);
             if (tp <= 0) continue;
-            if (string.IsNullOrWhiteSpace(w2.Box14bOccupationCode))
+            if (rules.QualifiedTips.RequiresOccupationCode && string.IsNullOrWhiteSpace(w2.Box14bOccupationCode))
                 throw new ReturnInputException("A W-2 with box 12 code TP needs the tipped occupation code from box 14b.");
             total += tp;
         }

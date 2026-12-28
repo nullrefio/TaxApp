@@ -1,6 +1,6 @@
 # Nullref.TaxApp.MockData
 
-`MockDataSeeder`: demo accounts demo1..N@example.com (shared password `DemoPassword-123`); demo1 is empty, the rest hold single, joint and head-of-household returns with W-2s for tax year 2026.
+`MockDataSeeder`: demo accounts demo1..N@example.com (shared password `DemoPassword-123`); demo1 is empty, the rest hold single, joint and head-of-household returns with W-2s for tax year 2025.
 
 The people, employers and W-2 amounts are not generated here: `MockPersonas` reads `../../mock-returns/personas.json` and `manifest.json` (embedded resources), the same files that describe the mock W-2 PDFs, so a seeded return matches the PDF a user would upload. Regenerate them with `mock-returns/generate_w2s.py`, then reseed.
 

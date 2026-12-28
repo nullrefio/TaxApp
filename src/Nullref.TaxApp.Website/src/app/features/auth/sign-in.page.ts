@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, isDevMode, sign
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { QuizSession } from '@core/quiz/quiz-session.service';
 import { ApiProblem } from '@core/api/api.types';
 import { AuthService } from '@core/auth/auth.service';
 import { authStyles } from './auth-form.styles';
@@ -43,6 +44,7 @@ import { authStyles } from './auth-form.styles';
 export class SignInPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly quiz = inject(QuizSession);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly busy = signal(false);
@@ -62,7 +64,7 @@ export class SignInPage {
       .signIn(this.form.getRawValue())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => void this.router.navigate(['/returns']),
+        next: () => void this.router.navigate([this.quiz.isComplete() ? '/start' : '/returns']),
         error: (problem: ApiProblem) => {
           this.busy.set(false);
           this.error.set(

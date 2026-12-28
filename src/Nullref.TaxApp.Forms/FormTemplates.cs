@@ -13,8 +13,9 @@ public sealed class EmbeddedFormTemplateProvider : IFormTemplateProvider
     public byte[]? Get(int taxYear, string templateFileName)
     {
         var assembly = typeof(EmbeddedFormTemplateProvider).Assembly;
-        var suffix = $"Templates.{taxYear}.{templateFileName}";
-        var name = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+        // MSBuild prefixes an underscore to a folder name that starts with a digit (Templates._2025.f1040.pdf).
+        var suffixes = new[] { $"Templates._{taxYear}.{templateFileName}", $"Templates.{taxYear}.{templateFileName}" };
+        var name = assembly.GetManifestResourceNames().FirstOrDefault(n => suffixes.Any(s => n.EndsWith(s, StringComparison.OrdinalIgnoreCase)));
         if (name is null) return null;
 
         using var stream = assembly.GetManifestResourceStream(name)!;

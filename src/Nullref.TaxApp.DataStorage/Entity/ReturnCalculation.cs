@@ -24,7 +24,7 @@ public class ReturnCalculation : AuditableEntityBase
     [Required]
     public DateTime CalculatedTimestamp { get; set; } = DateTime.UtcNow;
 
-    /// <summary>Which rules file produced this, for example "TaxYear2026".</summary>
+    /// <summary>Which rules file produced this, for example "TaxYear2025".</summary>
     [Required]
     [MaxLength(MaxLengthValues.RulesVersion)]
     public string RulesVersion { get; set; } = string.Empty;

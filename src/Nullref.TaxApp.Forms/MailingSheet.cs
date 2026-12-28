@@ -36,8 +36,8 @@ internal static class MailingSheet
         Line("This page is for you. Do not send it to the IRS.", body, 22);
 
         var result = info.AmountOwed > 0
-            ? $"Amount you owe: {info.AmountOwed:C0}"
-            : info.RefundAmount > 0 ? $"Refund: {info.RefundAmount:C0}" : "No refund and no balance due";
+            ? $"Amount you owe: {Dollars(info.AmountOwed)}"
+            : info.RefundAmount > 0 ? $"Refund: {Dollars(info.RefundAmount)}" : "No refund and no balance due";
         Line($"Return for {info.FilerNames}. {result}.", heading, 24);
 
         Line("1. Sign and date", heading);
@@ -76,6 +76,10 @@ internal static class MailingSheet
         y += 8;
         Line("Paper returns take longer to process than e-filed returns. Keep a copy of everything you mail.", body, 14);
     }
+
+    /// <summary>"$4,594". Fixed to US formatting so the server's culture cannot turn the dollar sign into a generic currency symbol.</summary>
+    private static string Dollars(decimal amount)
+        => "$" + Math.Round(amount, 0, MidpointRounding.AwayFromZero).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("en-US"));
 
     private static IEnumerable<string> Wrap(XGraphics graphics, string text, XFont font, double width)
     {

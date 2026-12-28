@@ -8,7 +8,7 @@ namespace Nullref.TaxApp.DataStorage.Services.Core.Features.TaxReturn.Models;
 public class CreateTaxReturnModel : AbstractValidatableModel, IModel
 {
     [Required]
-    [Range(2026, 2026)]
+    [Range(2025, 2025)]
     public int TaxYear { get; set; }
 }
 
@@ -100,6 +100,9 @@ public class TaxReturnModel : TaxReturnListModel
 {
     [Required]
     public EligibilityAnswersModel Eligibility { get; internal set; } = new();
+
+    [Required]
+    public bool IsFitConfirmed { get; internal set; }
 
     [Required]
     public decimal CharitableCashGifts { get; internal set; }
@@ -278,7 +281,7 @@ public class FilerWriteModel : AbstractValidatableModel, IModel
     public string LastName { get; set; } = string.Empty;
 
     [Required]
-    [LocalDateRange]
+    [Range(typeof(LocalDate), "1900-01-01", "2099-12-31")]
     public LocalDate DateOfBirth { get; set; }
 
     [Required]
@@ -380,7 +383,7 @@ public class DependentWriteModel : AbstractValidatableModel, IModel
     public string LastName { get; set; } = string.Empty;
 
     [Required]
-    [LocalDateRange]
+    [Range(typeof(LocalDate), "1900-01-01", "2099-12-31")]
     public LocalDate DateOfBirth { get; set; }
 
     [Required]

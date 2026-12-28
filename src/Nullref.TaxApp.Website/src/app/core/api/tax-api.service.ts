@@ -1,9 +1,11 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
 import {
   Account,
   ApiProblem,
+  BrowserSessionData,
+  BrowserSessionStarted,
   Calculation,
   Credentials,
   Dependent,
@@ -16,6 +18,8 @@ import {
   IncomeDocumentFields,
   ListItems,
   ParsedW2,
+  SessionW2,
+  SessionW2Write,
   TaxReturn,
   TaxReturnSummary,
   TaxYear,
@@ -27,26 +31,38 @@ import {
 
 const base = '/api/v1';
 
+const sessionHeaders = (token: string) => ({
+  headers: new HttpHeaders({ 'X-Browser-Session': token }),
+});
+
 /** Maps an HTTP error body to an ApiProblem. Never includes request bodies, so taxpayer data stays out of messages. */
 export function toProblem(error: HttpErrorResponse): ApiProblem {
   const body = error.error as Record<string, unknown> | string | null;
   const messages: string[] = [];
   const fields: Record<string, string[]> = {};
 
+  // The API sends { message } objects per field, "Error" for ones that belong to no field, and errorMessage for conflicts.
+  const text = (item: unknown): string =>
+    item && typeof item === 'object' ? String((item as { message?: unknown }).message ?? '') : String(item);
+
   if (typeof body === 'string' && body) messages.push(body);
   else if (body && typeof body === 'object') {
     const errors = body['errors'];
     if (errors && typeof errors === 'object' && !Array.isArray(errors)) {
       for (const [key, value] of Object.entries(errors as Record<string, unknown>)) {
-        const list = Array.isArray(value) ? value.map(String) : [String(value)];
-        fields[key.charAt(0).toLowerCase() + key.slice(1)] = list;
+        const list = (Array.isArray(value) ? value : [value]).map(text).filter(Boolean);
+        if (key.toLowerCase() === 'error') messages.push(...list);
+        else fields[key.charAt(0).toLowerCase() + key.slice(1)] = list;
       }
-    } else if (Array.isArray(errors)) messages.push(...errors.map(String));
-    for (const key of ['message', 'detail', 'title']) {
-      const value = body[key];
-      if (typeof value === 'string' && value) {
-        messages.push(value);
-        break;
+    } else if (Array.isArray(errors)) messages.push(...errors.map(text));
+    // The title ("Unprocessable Entity") means nothing to a filer, so it is only used when there is nothing better.
+    if (messages.length === 0 && Object.keys(fields).length === 0) {
+      for (const key of ['errorMessage', 'message', 'detail', 'title']) {
+        const value = body[key];
+        if (typeof value === 'string' && value) {
+          messages.push(value);
+          break;
+        }
       }
     }
   }
@@ -88,6 +104,52 @@ export class TaxApiService {
     const body = new FormData();
     body.append('file', file, file.name);
     return this.wrap(this.http.post<ParsedW2>(`${base}/w2-import`, body));
+  }
+
+  // Before sign-up: a browser session. Its token travels in a header the API reads, never in the address.
+  startBrowserSession() {
+    return this.wrap(this.http.post<BrowserSessionStarted>(`${base}/browser-session`, null));
+  }
+  getBrowserSession(token: string) {
+    return this.wrap(
+      this.http.get<BrowserSessionData>(`${base}/browser-session`, sessionHeaders(token)),
+    );
+  }
+  saveBrowserSessionAnswers(token: string, answers: BrowserSessionData['answers']) {
+    return this.wrap(
+      this.http.put<BrowserSessionData['answers']>(
+        `${base}/browser-session/answers`,
+        answers,
+        sessionHeaders(token),
+      ),
+    );
+  }
+  /** Reads a W-2 PDF. Nothing is stored and the Social Security number is removed on the server. */
+  readBrowserSessionW2(token: string, file: File) {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    return this.wrap(
+      this.http.post<ParsedW2>(`${base}/browser-session/w2/read`, body, sessionHeaders(token)),
+    );
+  }
+  createBrowserSessionW2(token: string, model: SessionW2Write) {
+    return this.wrap(
+      this.http.post<SessionW2>(`${base}/browser-session/w2`, model, sessionHeaders(token)),
+    );
+  }
+  deleteBrowserSessionW2(token: string, id: string) {
+    return this.wrap(
+      this.http.delete<void>(`${base}/browser-session/w2/${id}`, sessionHeaders(token)),
+    );
+  }
+  claimBrowserSession(token: string) {
+    return this.wrap(
+      this.http.post<BrowserSessionData>(
+        `${base}/browser-session/claim`,
+        null,
+        sessionHeaders(token),
+      ),
+    );
   }
 
   getTaxYear(taxYear: number) {
@@ -141,15 +203,22 @@ export class TaxApiService {
   }
 
   createIncomeDocument(id: string, model: IncomeDocumentFields) {
-    return this.wrap(this.http.post<IncomeDocument>(`${base}/tax-return/${id}/income-document`, model));
+    return this.wrap(
+      this.http.post<IncomeDocument>(`${base}/tax-return/${id}/income-document`, model),
+    );
   }
   updateIncomeDocument(id: string, documentId: string, model: IncomeDocumentFields) {
     return this.wrap(
-      this.http.put<IncomeDocument>(`${base}/tax-return/${id}/income-document/${documentId}`, model),
+      this.http.put<IncomeDocument>(
+        `${base}/tax-return/${id}/income-document/${documentId}`,
+        model,
+      ),
     );
   }
   deleteIncomeDocument(id: string, documentId: string) {
-    return this.wrap(this.http.delete<void>(`${base}/tax-return/${id}/income-document/${documentId}`));
+    return this.wrap(
+      this.http.delete<void>(`${base}/tax-return/${id}/income-document/${documentId}`),
+    );
   }
 
   createCalculation(id: string) {

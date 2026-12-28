@@ -67,9 +67,10 @@ export class ReturnDraftStore {
     this.problem.set(null);
     const loaded = await firstValueFrom(this.api.getTaxReturn(taxReturnId));
     this.taxReturn.set(loaded);
+    if (loaded.isFitConfirmed) this.eligibilityChecked.set(true);
     if (this.rules()?.taxYear !== loaded.taxYear)
       this.rules.set(await firstValueFrom(this.api.getTaxYear(loaded.taxYear)));
-    if (hasIncome(loaded)) await this.refreshCalculation(loaded.taxReturnId, false);
+    if (hasIncome(loaded)) await this.refreshCalculation(loaded.taxReturnId, false).catch(() => undefined);
   }
 
   clear(): void {
@@ -86,7 +87,7 @@ export class ReturnDraftStore {
       const result = await firstValueFrom(this.api.updateEligibility(current.taxReturnId, answers));
       this.eligibility.set(result);
       this.eligibilityChecked.set(result.isEligible);
-      this.taxReturn.set({ ...current, eligibility: answers });
+      this.taxReturn.set({ ...current, eligibility: answers, isFitConfirmed: result.isEligible });
       return result.isEligible;
     });
   }
@@ -131,7 +132,7 @@ export class ReturnDraftStore {
       if (w2Id) await firstValueFrom(this.api.updateW2(current.taxReturnId, w2Id, fields));
       else await firstValueFrom(this.api.createW2(current.taxReturnId, fields));
       await this.reload(current.taxReturnId);
-      await this.refreshCalculation(current.taxReturnId, true);
+      await this.recalculateAfterSave(current.taxReturnId);
       return true;
     });
   }
@@ -141,7 +142,7 @@ export class ReturnDraftStore {
     return this.run(async () => {
       await firstValueFrom(this.api.deleteW2(current.taxReturnId, w2Id));
       await this.reload(current.taxReturnId);
-      if (hasIncome(this.taxReturn()!)) await this.refreshCalculation(current.taxReturnId, true);
+      if (hasIncome(this.taxReturn()!)) await this.recalculateAfterSave(current.taxReturnId);
       else this.calculation.set(null);
       return true;
     });
@@ -154,7 +155,7 @@ export class ReturnDraftStore {
         await firstValueFrom(this.api.updateIncomeDocument(current.taxReturnId, documentId, fields));
       else await firstValueFrom(this.api.createIncomeDocument(current.taxReturnId, fields));
       await this.reload(current.taxReturnId);
-      await this.refreshCalculation(current.taxReturnId, true);
+      await this.recalculateAfterSave(current.taxReturnId);
       return true;
     });
   }
@@ -164,7 +165,7 @@ export class ReturnDraftStore {
     return this.run(async () => {
       await firstValueFrom(this.api.deleteIncomeDocument(current.taxReturnId, documentId));
       await this.reload(current.taxReturnId);
-      if (hasIncome(this.taxReturn()!)) await this.refreshCalculation(current.taxReturnId, true);
+      if (hasIncome(this.taxReturn()!)) await this.recalculateAfterSave(current.taxReturnId);
       else this.calculation.set(null);
       return true;
     });
@@ -179,7 +180,7 @@ export class ReturnDraftStore {
       );
       await firstValueFrom(this.api.updateFilers(current.taxReturnId, filers));
       await this.reload(current.taxReturnId);
-      await this.refreshCalculation(current.taxReturnId, true);
+      await this.recalculateAfterSave(current.taxReturnId);
       return true;
     });
   }
@@ -210,7 +211,7 @@ export class ReturnDraftStore {
           this.api.updateTaxReturn(current.taxReturnId, this.toUpdate(current, { studentLoanInterest })),
         ),
       );
-      await this.refreshCalculation(current.taxReturnId, true);
+      await this.recalculateAfterSave(current.taxReturnId);
       return true;
     });
   }
@@ -253,7 +254,7 @@ export class ReturnDraftStore {
         );
       }
       await this.reload(current.taxReturnId);
-      await this.refreshCalculation(current.taxReturnId, true);
+      await this.recalculateAfterSave(current.taxReturnId);
       return true;
     });
   }
@@ -279,7 +280,7 @@ export class ReturnDraftStore {
           ),
         ),
       );
-      await this.refreshCalculation(current.taxReturnId, true);
+      await this.recalculateAfterSave(current.taxReturnId);
       return true;
     });
   }
@@ -376,6 +377,18 @@ export class ReturnDraftStore {
 
   private async reload(taxReturnId: string): Promise<void> {
     this.taxReturn.set(await firstValueFrom(this.api.getTaxReturn(taxReturnId)));
+  }
+
+  /**
+   * The input is already saved when this runs, so a return that cannot be calculated yet must not look like a failed save
+   * (the filer would save it again). The review step recalculates and shows why.
+   */
+  private async recalculateAfterSave(taxReturnId: string): Promise<void> {
+    try {
+      await this.refreshCalculation(taxReturnId, true);
+    } catch {
+      this.calculation.set(null);
+    }
   }
 
   private async refreshCalculation(taxReturnId: string, create: boolean): Promise<void> {

@@ -31,7 +31,7 @@ public static class MockDataSeeder
     public const int SmallTestAccountCount = 3;
 
     /// <summary>The tax year the seeded returns are for. Only years the rules provider knows can be opened.</summary>
-    public const int SeedTaxYear = 2026;
+    public const int SeedTaxYear = 2025;
 
     /// <summary>
     /// Throwaway data-protection key used only to encrypt seeded SSNs / bank numbers. Not a secret:
@@ -84,6 +84,8 @@ public static class MockDataSeeder
         context.Dependent.ExecuteDelete();
         context.Filer.ExecuteDelete();
         context.TaxReturn.ExecuteDelete();
+        context.BrowserSessionW2.ExecuteDelete();
+        context.BrowserSession.ExecuteDelete();
         context.AccountToken.ExecuteDelete();
         context.UserAccount.ExecuteDelete();
         context.ChangeTracker.Clear();

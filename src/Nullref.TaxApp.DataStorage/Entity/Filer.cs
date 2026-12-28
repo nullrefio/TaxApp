@@ -96,7 +96,7 @@ public class Filer : AuditableEntityBase
     public bool HasHsa { get; set; }
 
     /// <summary>Twelve characters, January first: 0 not covered, 1 self-only, 2 family (<see cref="HsaCoverageConstants"/>).</summary>
-    [Required]
+    [Required(AllowEmptyStrings = true)]
     [MaxLength(MaxLengthValues.HsaMonthlyCoverage)]
     public string HsaMonthlyCoverage { get; set; } = string.Empty;
 

@@ -28,4 +28,7 @@ public class EligibilityAnswers
 
     /// <summary>Schedule B Part III: a foreign financial account or foreign trust. "Yes" stops the return (FBAR).</summary>
     public bool HasForeignAccountOrTrust { get; set; }
+
+    /// <summary>The filer answered the fit check and nothing stopped the return, so it is not asked again on reopening.</summary>
+    public bool IsFitConfirmed { get; set; }
 }

@@ -35,4 +35,5 @@ public class UserAccount : AuditableEntityBase
     // Navigation properties
     public virtual ICollection<AccountToken> AccountTokenList { get; set; } = [];
     public virtual ICollection<TaxReturn> TaxReturnList { get; set; } = [];
+    public virtual ICollection<BrowserSession> BrowserSessionList { get; set; } = [];
 }

@@ -6,13 +6,13 @@ import { StepActions } from '@shared/components/step-actions.component';
 
 const reasons: Record<FilingStatus, string> = {
   Unknown: '',
-  Single: 'You are unmarried and have no dependent you pay more than half the cost of a home for.',
+  Single: 'You are not married.',
   MarriedFilingJointly:
-    'You were married on December 31 and are filing one return with your spouse.',
+    'You are married. You and your spouse file one return.',
   HeadOfHousehold:
-    'You are unmarried, have a dependent, and paid more than half the cost of keeping up your home.',
+    'You are not married. You support a child or relative and pay most of the home costs.',
   QualifyingSurvivingSpouse:
-    'Your spouse died in one of the last two years and you have a dependent child living with you. You use the joint tax rates and standard deduction.',
+    'Your spouse died in the last 2 years and your child lives with you. You get the same rates as a married couple.',
 };
 
 const names: Record<FilingStatus, string> = {
@@ -29,7 +29,7 @@ const names: Record<FilingStatus, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card">
-      <h2>Your filing status</h2>
+      <h2>You file as</h2>
       <p>
         <strong>{{ name() }}</strong>
       </p>

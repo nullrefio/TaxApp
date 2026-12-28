@@ -36,20 +36,11 @@ public sealed class EarnedIncomeCreditStep : ICalculationStep
             return;
         }
 
-        var row = eitc.ByChildren.First(c => c.Children == counted);
-        var start = row.PhaseOutStart.For(input.FilingStatus == FilingStatusConstants.MarriedFilingJointly ? FilingStatusConstants.MarriedFilingJointly : FilingStatusConstants.Single);
-        decimal At(decimal income)
-        {
-            var midpoint = Math.Floor(income / eitc.TableRowWidth) * eitc.TableRowWidth + eitc.TableRowWidth / 2m;
-            var credit = Math.Min(midpoint, row.EarnedIncomeAmount) * row.CreditRate;
-            if (midpoint > start)
-                credit -= (midpoint - start) * row.PhaseOutRate;
-            return Math.Max(0m, Math.Round(credit, 0, MidpointRounding.AwayFromZero));
-        }
+        decimal At(decimal income) => TableCredit(income, counted, input.FilingStatus, rules);
 
         var credit = At(earned);
         var note = $"EIC Table amount for earned income {StepHelpers.Money(earned)} with {counted} child(ren).";
-        if (agi >= start)
+        if (agi >= PhaseOutStart(counted, input.FilingStatus, rules))
         {
             var byAgi = At(agi);
             if (byAgi < credit)
@@ -66,7 +57,31 @@ public sealed class EarnedIncomeCreditStep : ICalculationStep
         sheet.Set(LineIds.EarnedIncomeCredit, TaxFormConstants.Form1040, "Earned income credit", credit, note);
     }
 
-    private static bool IsQualifyingChild(DependentInput d, ReturnInput input, TaxYearRules rules)
+    private static decimal PhaseOutStart(int children, FilingStatusConstants status, TaxYearRules rules)
+        => rules.Eitc.ByChildren.First(c => c.Children == children).PhaseOutStart.For(status == FilingStatusConstants.MarriedFilingJointly ? FilingStatusConstants.MarriedFilingJointly : FilingStatusConstants.Single);
+
+    /// <summary>The amount the published EIC Table shows for a worksheet amount: the credit at the middle of its row.</summary>
+    public static decimal TableCredit(decimal income, int children, FilingStatusConstants status, TaxYearRules rules)
+    {
+        var eitc = rules.Eitc;
+        var row = eitc.ByChildren.First(c => c.Children == Math.Min(children, eitc.MaxChildrenCounted));
+        var start = PhaseOutStart(row.Children, status, rules);
+        var rowFrom = Math.Floor(income / eitc.TableRowWidth) * eitc.TableRowWidth;
+        var midpoint = rowFrom + eitc.TableRowWidth / 2m;
+        // The IRS builds the table from the maximum credit rounded to whole dollars, and a row that contains the
+        // earned income amount shows that maximum.
+        var maxCredit = Math.Round(row.EarnedIncomeAmount * row.CreditRate, 0, MidpointRounding.AwayFromZero);
+        var credit = rowFrom + eitc.TableRowWidth > row.EarnedIncomeAmount ? maxCredit : midpoint * row.CreditRate;
+        if (rowFrom >= start)
+            credit = Math.Min(credit, maxCredit) - (midpoint - start) * row.PhaseOutRate;
+        return Math.Max(0m, Math.Round(credit, 0, MidpointRounding.AwayFromZero));
+    }
+
+    /// <summary>Positions in <see cref="ReturnInput.Dependents"/> of the children who qualify for the credit, in input order.</summary>
+    public static IReadOnlyList<int> QualifyingChildIndexes(ReturnInput input, TaxYearRules rules)
+        => Enumerable.Range(0, input.Dependents.Count).Where(i => IsQualifyingChild(input.Dependents[i], input, rules)).ToList();
+
+    internal static bool IsQualifyingChild(DependentInput d, ReturnInput input, TaxYearRules rules)
     {
         var eitc = rules.Eitc;
         if (!Schedule8812Step.ChildRelationships.Contains(d.Relationship) || !d.HasWorkValidSsn || d.MonthsLivedWithFiler < eitc.MinMonthsLived)

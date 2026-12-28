@@ -58,7 +58,8 @@ internal sealed class FolderFontResolver : IFontResolver
                            && !name.Contains("oblique", StringComparison.OrdinalIgnoreCase)
                            && !name.Contains("italic", StringComparison.OrdinalIgnoreCase)
                            && !name.Contains("mono", StringComparison.OrdinalIgnoreCase)
-                           && !name.Contains("condensed", StringComparison.OrdinalIgnoreCase);
+                           && !name.Contains("condensed", StringComparison.OrdinalIgnoreCase)
+                           && !name.Contains("light", StringComparison.OrdinalIgnoreCase);
                 });
                 if (match is not null) return File.ReadAllBytes(match);
             }

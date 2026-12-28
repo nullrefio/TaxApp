@@ -24,6 +24,7 @@ public static class Extensions
             Status = item.Status,
             FilingStatus = item.FilingStatus,
             Eligibility = item.EligibilityAnswers.ToModel(),
+            IsFitConfirmed = item.EligibilityAnswers.IsFitConfirmed,
             CharitableCashGifts = item.CharitableCashGifts,
             EstimatedPayments = item.EstimatedPayments,
             StudentLoanInterest = item.StudentLoanInterest,

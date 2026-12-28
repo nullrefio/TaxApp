@@ -29,10 +29,11 @@ public class EligibilityService : ReturnServiceBase, IEligibilityService
             .ThrowIfNotFoundAsync(nameof(_context.TaxReturn));
 
         entity.EligibilityAnswers = model.ToEntity();
+        var stops = entity.EligibilityAnswers.ToStops();
+        entity.EligibilityAnswers.IsFitConfirmed = stops.Count == 0;
         MarkEdited(entity);
         await _context.SaveChangesAsync();
 
-        var stops = entity.EligibilityAnswers.ToStops();
         return new EligibilityResultModel { IsEligible = stops.Count == 0, Stops = stops };
     }
 }

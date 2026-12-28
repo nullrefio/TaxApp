@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FilerRole } from '@core/api/api.types';
 import { ReturnDraftStore, SavingsEntry } from '@app/store/return-draft.store';
 import { StepActions } from '@shared/components/step-actions.component';
+import { YesNo } from '@shared/components/yes-no.component';
 import { savingsWarnings, wagesForIra } from './savings-checks';
 
 const money = [Validators.required, Validators.min(0), Validators.max(100_000_000)];
@@ -11,53 +12,61 @@ const money = [Validators.required, Validators.min(0), Validators.max(100_000_00
 /** IRA contributions (deduction and Saver's Credit) per person, and student loan interest for the return. */
 @Component({
   selector: 'app-savings-step',
-  imports: [ReactiveFormsModule, StepActions],
+  imports: [ReactiveFormsModule, StepActions, YesNo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card">
-      <h2>IRA and student loans</h2>
-      <p class="hint">
-        Skip anything that does not apply. Contributions are for {{ store.taxReturn()?.taxYear }}, including
-        those you make by the filing deadline. Plan contributions from your paycheck (W-2 box 12) are
-        already counted for the retirement savings credit.
-      </p>
-      <form [formGroup]="form">
-        @for (person of people(); track person.role) {
-          <div class="person" [formGroup]="person.form">
-            <h3>{{ person.name }}</h3>
-            <div class="field">
-              <label [for]="person.role + 'trad'">Traditional IRA contributions</label>
-              <input [id]="person.role + 'trad'" type="number" min="0" step="1" formControlName="traditional" />
-              <span class="hint"
-                >Deducted in full when your income allows. A part that cannot be deducted needs Form 8606
-                and stops the return.</span
-              >
+      <h2>Savings and school loans</h2>
+      <app-yes-no
+        id="iraq"
+        question="Did you put money in an IRA?"
+        help="An IRA is a savings account for retirement. Not your job plan."
+        [value]="ira()"
+        (answer)="ira.set($event)"
+      />
+      @if (ira()) {
+        <form [formGroup]="form">
+          @for (person of people(); track person.role) {
+            <div class="person" [formGroup]="person.form">
+              <h3>{{ person.name }}</h3>
+              <div class="field">
+                <label [for]="person.role + 'trad'">Traditional IRA: how much did you put in?</label>
+                <input [id]="person.role + 'trad'" type="number" inputmode="numeric" min="0" step="1" formControlName="traditional" />
+                <span class="hint">Put 0 if none.</span>
+              </div>
+              <div class="field">
+                <label [for]="person.role + 'roth'">Roth IRA: how much did you put in?</label>
+                <input [id]="person.role + 'roth'" type="number" inputmode="numeric" min="0" step="1" formControlName="roth" />
+                <span class="hint">Put 0 if none.</span>
+              </div>
+              <div class="field">
+                <label [for]="person.role + 'dist'">Did you take money out of a retirement account?</label>
+                <input [id]="person.role + 'dist'" type="number" inputmode="numeric" min="0" step="1" formControlName="distributions" />
+                <span class="hint">Add up the last 3 years. Put 0 if none.</span>
+              </div>
             </div>
-            <div class="field">
-              <label [for]="person.role + 'roth'">Roth IRA contributions</label>
-              <input [id]="person.role + 'roth'" type="number" min="0" step="1" formControlName="roth" />
-              <span class="hint">Not deductible, but they count toward the retirement savings credit.</span>
-            </div>
-            <div class="field">
-              <label [for]="person.role + 'dist'">Retirement withdrawals in the last three years</label>
-              <input [id]="person.role + 'dist'" type="number" min="0" step="1" formControlName="distributions" />
-              <span class="hint"
-                >Withdrawals from IRAs and workplace plans in the two years before and the year after
-                {{ store.taxReturn()?.taxYear }} (not rollovers) reduce the retirement savings credit.</span
-              >
-            </div>
+          }
+        </form>
+      }
+      <app-yes-no
+        id="loanq"
+        question="Did you pay interest on a student loan?"
+        help="Look for Form 1098-E."
+        [value]="hasLoan()"
+        (answer)="hasLoan.set($event)"
+      />
+      @if (hasLoan()) {
+        <form [formGroup]="form">
+          <div class="field">
+            <label for="loan">Interest you paid in {{ store.taxReturn()?.taxYear }}</label>
+            <input id="loan" type="number" inputmode="numeric" min="0" step="1" formControlName="loan" />
           </div>
-        }
-        <div class="field">
-          <label for="loan">Student loan interest you paid in {{ store.taxReturn()?.taxYear }}</label>
-          <input id="loan" type="number" min="0" step="1" formControlName="loan" />
-          <span class="hint">From Form 1098-E. Up to $2,500 is deducted, less at higher incomes.</span>
-        </div>
-      </form>
+        </form>
+      }
       @for (warning of warnings(); track warning) {
         <div class="banner">{{ warning }}</div>
       }
-      <app-step-actions [back]="['../hsa']" [disabled]="form.invalid || store.saving()" (next)="next()" />
+      <app-step-actions [back]="['../hsa']" [disabled]="form.invalid || anyInvalid() || store.saving()" (next)="next()" />
     </section>
   `,
 })
@@ -82,6 +91,17 @@ export class SavingsStep {
     loan: [this.store.taxReturn()?.studentLoanInterest ?? 0, money],
   });
 
+  protected readonly ira = signal<boolean | null>(
+    this.people().some((p) => Object.values(p.form.getRawValue()).some((v) => v > 0)) ? true : null,
+  );
+  protected readonly hasLoan = signal<boolean | null>(
+    (this.store.taxReturn()?.studentLoanInterest ?? 0) > 0 ? true : null,
+  );
+
+  protected anyInvalid(): boolean {
+    return this.ira() === null || this.hasLoan() === null || this.people().some((p) => p.form.invalid);
+  }
+
   protected warnings(): string[] {
     const taxReturn = this.store.taxReturn();
     if (!taxReturn) return [];
@@ -94,8 +114,9 @@ export class SavingsStep {
 
   protected async next(): Promise<void> {
     const byRole: Partial<Record<FilerRole, SavingsEntry>> = {};
-    for (const p of this.people()) byRole[p.role] = p.form.getRawValue();
-    if (await this.store.saveSavings(byRole, this.form.controls.loan.value))
+    const none = { traditional: 0, roth: 0, distributions: 0 };
+    for (const p of this.people()) byRole[p.role] = this.ira() ? p.form.getRawValue() : none;
+    if (await this.store.saveSavings(byRole, this.hasLoan() ? this.form.controls.loan.value : 0))
       await this.router.navigate(['/return', this.store.taxReturn()!.taxReturnId, 'credits']);
   }
 }

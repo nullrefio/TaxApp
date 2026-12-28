@@ -11,6 +11,7 @@ import {
 import { ReturnDraftStore } from '@app/store/return-draft.store';
 import { StepActions } from '@shared/components/step-actions.component';
 import { formatDollars } from '@shared/utilities/money';
+import { YesNo } from '@shared/components/yes-no.component';
 import { checkIncomeDocument, summarize } from './income-checks';
 
 type MoneyField =
@@ -122,15 +123,20 @@ const codes: { value: RetirementDistributionCode; label: string }[] = [
 /** Interest, dividends, Social Security, pension and unemployment forms, one card per form type. */
 @Component({
   selector: 'app-income-step',
-  imports: [ReactiveFormsModule, StepActions],
+  imports: [ReactiveFormsModule, StepActions, YesNo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card">
-      <h2>Other income</h2>
-      <p class="muted">
-        Add each form you received. A bank or brokerage statement that combines several forms is entered
-        as its separate 1099-INT, 1099-DIV and other parts. Skip this page if you only had W-2 income.
-      </p>
+      <h2>Other money</h2>
+      <app-yes-no
+        id="otherq"
+        question="Did you get money from anything besides your job?"
+        help="Bank interest, Social Security, unemployment, a 401(k) payout, or selling stocks. Look for 1099 forms."
+        [value]="other()"
+        (answer)="other.set($event)"
+      />
+      @if (other()) {
+      <p class="muted">Add each 1099 form you got, one at a time.</p>
       @for (config of kinds; track config.kind) {
         <div class="kind">
           <h3>{{ config.title }} <span class="muted">({{ config.form }})</span></h3>
@@ -234,10 +240,11 @@ const codes: { value: RetirementDistributionCode; label: string }[] = [
           }
         </div>
       }
+      }
     </section>
     <app-step-actions
       [back]="['../w2']"
-      [disabled]="editingKind() !== null || store.saving() || !hasAny()"
+      [disabled]="editingKind() !== null || store.saving() || !hasAny() || other() === null"
       (next)="next()"
     />
   `,
@@ -250,6 +257,9 @@ export class IncomeStep {
   protected readonly kinds = kinds;
   protected readonly codes = codes;
   protected readonly money = formatDollars;
+  protected readonly other = signal<boolean | null>(
+    (this.store.taxReturn()?.incomeDocuments.length ?? 0) > 0 ? true : null,
+  );
   protected readonly editingKind = signal<IncomeDocumentKind | null>(null);
   protected readonly editingId = signal<string | null>(null);
 

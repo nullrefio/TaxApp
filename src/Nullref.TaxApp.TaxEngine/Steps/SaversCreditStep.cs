@@ -8,9 +8,27 @@ namespace Nullref.TaxApp.TaxEngine.Steps;
 public sealed class SaversCreditStep : ICalculationStep
 {
     private static readonly Box12CodeConstants[] DeferralCodes =
-        [Box12CodeConstants.D, Box12CodeConstants.E, Box12CodeConstants.F, Box12CodeConstants.G, Box12CodeConstants.S, Box12CodeConstants.AA, Box12CodeConstants.BB];
+        [Box12CodeConstants.D, Box12CodeConstants.E, Box12CodeConstants.F, Box12CodeConstants.G, Box12CodeConstants.S, Box12CodeConstants.AA, Box12CodeConstants.BB, Box12CodeConstants.EE];
 
     public string Name => "Saver's Credit";
+
+    /// <summary>One person's Form 8880 lines 1 to 6, or null when the person cannot take the credit (under the minimum age, a full-time student or a dependent).</summary>
+    public static SaversPerson? Person(ReturnInput input, FilerInput filer, TaxYearRules rules)
+    {
+        var r = rules.SaversCredit;
+        if (filer.DateOfBirth > new DateOnly(input.TaxYear - r.MinAge, 12, 31) || filer.IsFullTimeStudent || filer.CanBeClaimedAsDependent)
+            return null;
+
+        var saving = input.RetirementSavings?.FirstOrDefault(s => s.Role == filer.Role);
+        var ira = saving is null ? 0m : saving.TraditionalIraContribution + saving.RothIraContribution;
+        var deferrals = input.W2s.Where(w => w.FilerRole == filer.Role)
+            .SelectMany(w => w.Box12Entries).Where(e => DeferralCodes.Contains(e.Code)).Sum(e => e.Amount);
+        var distributions = saving?.TestingPeriodDistributions ?? 0m;
+        var net = Math.Max(0m, ira + deferrals - distributions);
+        return new SaversPerson(ira, deferrals, distributions, net, Math.Min(net, r.ContributionLimit));
+    }
+
+    public sealed record SaversPerson(decimal Ira, decimal Deferrals, decimal Distributions, decimal Net, decimal Counted);
 
     public void Apply(ReturnWorksheet sheet, ReturnInput input, TaxYearRules rules)
     {
@@ -25,20 +43,9 @@ public sealed class SaversCreditStep : ICalculationStep
         sheet.Set(LineIds.SaversCreditRate, TaxFormConstants.Form8880, "Credit rate (percent)", rate * 100m,
             rate == 0m ? $"Income {StepHelpers.Money(agi)} is over {StepHelpers.Money(r.TenPercentMax.For(status))}." : $"Income {StepHelpers.Money(agi)} gives a {rate:P0} rate.");
 
-        var minBirth = new DateOnly(input.TaxYear - r.MinAge, 12, 31);
         var contributions = 0m;
         foreach (var filer in input.Filers)
-        {
-            if (filer.DateOfBirth > minBirth || filer.IsFullTimeStudent || filer.CanBeClaimedAsDependent)
-                continue;
-
-            var saving = input.RetirementSavings?.FirstOrDefault(s => s.Role == filer.Role);
-            var iraTotal = saving is null ? 0m : saving.TraditionalIraContribution + saving.RothIraContribution;
-            var deferrals = input.W2s.Where(w => w.FilerRole == filer.Role)
-                .SelectMany(w => w.Box12Entries).Where(e => DeferralCodes.Contains(e.Code)).Sum(e => e.Amount);
-            var net = Math.Max(0m, iraTotal + deferrals - (saving?.TestingPeriodDistributions ?? 0m));
-            contributions += Math.Min(net, r.ContributionLimit);
-        }
+            contributions += Person(input, filer, rules)?.Counted ?? 0m;
 
         sheet.Set(LineIds.SaversCreditContributions, TaxFormConstants.Form8880, "Qualifying contributions", contributions,
             $"IRA contributions and plan deferrals less recent distributions, up to {StepHelpers.Money(r.ContributionLimit)} per person; not for students, dependents or anyone under {r.MinAge}.");

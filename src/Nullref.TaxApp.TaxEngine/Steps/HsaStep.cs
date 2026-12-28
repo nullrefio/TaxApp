@@ -31,6 +31,11 @@ public sealed class HsaStep : ICalculationStep
             var limit = MonthlyLimits(account, other, hsa, out var eligibleMonths);
             var catchUp = IsAtLeast(filer, hsa.CatchUpAge, input.TaxYear) ? hsa.CatchUpAmount * eligibleMonths / 12m : 0m;
 
+            sheet.Set(LineIds.Hsa(role, "BaseLimit"), TaxFormConstants.Form8889, "Contribution limit before the catch-up (lines 3 and 6)", limit,
+                "Monthly limits for the covered months, averaged over the year.");
+            sheet.Set(LineIds.Hsa(role, "CatchUp"), TaxFormConstants.Form8889, "Additional contribution amount (line 7)", catchUp,
+                "The catch-up amount for age " + hsa.CatchUpAge + " or older, for the covered months.");
+
             var total = sheet.Set(LineIds.Hsa(role, "Limit"), TaxFormConstants.Form8889, "Contribution limit (line 8)",
                 limit + catchUp,
                 $"Monthly limits for {eligibleMonths} covered month(s) averaged over the year" +

@@ -1,12 +1,12 @@
 # Nullref.TaxApp.DataStorage.Services.Core.Tests
 
-xUnit tests for the pure parts of Services.Core, reaching internals through `InternalsVisibleTo`: `PacketDataBuilder` (which forms are printed and what goes in them), `ToEngineInput` (ordering and mapping), `ComputeInputHash` (stale detection) and gate stops.
+xUnit tests for the pure parts of Services.Core, reaching internals through `InternalsVisibleTo`: `ToEngineInput` (ordering and mapping), `ComputeInputHash` (stale detection) and gate stops.
 
 ## Conventions
 
-- Entities are built in memory; there is no database in these tests.
-- Add database-backed service tests only once the `DataContext` test setup (`IContextStartup`, in-memory provider) is confirmed to compile.
+- Pure logic is tested on entities built in memory.
+- Service tests use `Support/ServiceTestHarness.cs`: a real `DataContext` on the EF in-memory provider (`new ContextStartup(null)`), a hand-moved clock (`Advance`), and the services around it wired by hand. Build one service per call so each call is a new context, like a new request. `BrowserSessionServiceTests` shows the pattern (session limits, expiry, claim rules, other-account 404).
 
-## Known gaps and verification status
+## Verification status
 
-**Never compiled or run**: Services.Core needs the private `Nullref.*` packages, which the cloud session could not reach. Expect a few small compile fixes on first build.
+Builds and runs in the cloud workspace (Linux, .NET 10): all tests pass, including the in-memory service tests.

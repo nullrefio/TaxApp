@@ -4,21 +4,21 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Internal packages (private feed at C:\code\nullref-nuget), pinned to the same versions LocumTenens uses -->
-    <PackageVersion Include="Nullref.Common.Caching" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.Common.DependencyInjection" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.Common.EFFunctional" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.Common.Logging" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.Common.ModelBases" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.Common.Serialization" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.Common.SwaggerConfiguration" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.Common.TextToQuery" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.EFCore.Extensions" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.Common.SwaggerGeneration" Version="2026.1102.2005" />
-    <PackageVersion Include="Nullref.Common.Testing" Version="2026.1102.2005" />
+    <!-- Internal packages (public feed https://nuget.nullref.io, see nuget.config). Pinned to exact versions. -->
+    <PackageVersion Include="Nullref.Common.Caching" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.DependencyInjection" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.EFFunctional" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.Logging" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.ModelBases" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.Serialization" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.SwaggerConfiguration" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.TextToQuery" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.EFCore.Extensions" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.SwaggerGeneration" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.Testing" Version="2026.1227.1929" />
     <!-- Source generator: turns [QueryMethod]/[CommandMethod] service-interface methods into
          MediatR request + handler pairs (standards.md section 14). -->
-    <PackageVersion Include="Nullref.Analyzers.CommandQueryGenerator" Version="2026.922.2158" />
+    <PackageVersion Include="Nullref.Analyzers.CommandQueryGenerator" Version="2026.1227.2027" />
   </ItemGroup>
   <ItemGroup>
     <!-- EF Core packages -->

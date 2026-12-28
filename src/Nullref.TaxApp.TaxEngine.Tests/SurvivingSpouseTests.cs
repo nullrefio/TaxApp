@@ -31,11 +31,19 @@ public class SurvivingSpouseTests
     }
 
     [Fact]
-    public void Additional_standard_deduction_uses_the_unmarried_amount()
+    public void Additional_standard_deduction_uses_the_married_amount()
     {
-        // Born 1950: age 65 or older. Add-on is 2,050 (unmarried), not 1,650 (married).
+        // IRC 63(f)(3): the higher amount is only for someone who is neither married nor a surviving spouse.
+        // Born 1950: age 65 or older. Add-on is 1,650 (married and surviving spouse), not 2,050 (unmarried).
         var input = Widow(50000) with { Filers = [Filer(birthYear: 1950)] };
-        Assert.Equal(32200 + 2050, ReturnCalculator.Calculate(input, Rules2026).Get(LineIds.StandardDeduction));
+        Assert.Equal(32200 + 1650, ReturnCalculator.Calculate(input, Rules2026).Get(LineIds.StandardDeduction));
+    }
+
+    [Fact]
+    public void Additional_standard_deduction_for_2025_is_1600_for_a_surviving_spouse()
+    {
+        var input = (Widow(50000, 2024) with { Filers = [Filer(birthYear: 1950)] }) with { TaxYear = 2025 };
+        Assert.Equal(31500 + 1600, ReturnCalculator.Calculate(input, Rules2025Tests.Rules2025).Get(LineIds.StandardDeduction));
     }
 
     [Fact]

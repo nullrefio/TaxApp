@@ -105,6 +105,10 @@ public class AccountService : ServiceBase, IAccountService
             .ToListAsync();
         _context.RemoveReturnTrees(returns);
 
+        var sessionIds = await _context.BrowserSession.Where(x => x.UserAccountId == accountId).Select(x => x.Id).ToListAsync();
+        _context.BrowserSessionW2.RemoveRange(await _context.BrowserSessionW2.Where(x => sessionIds.Contains(x.BrowserSessionId)).ToListAsync());
+        _context.BrowserSession.RemoveRange(await _context.BrowserSession.Where(x => x.UserAccountId == accountId).ToListAsync());
+
         _context.AccountToken.RemoveRange(await _context.AccountToken.Where(x => x.UserAccountId == accountId).ToListAsync());
         _context.UserAccount.Remove(account);
 

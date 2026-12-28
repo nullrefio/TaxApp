@@ -25,11 +25,11 @@ public static class ReturnCalculator
         new DependentCareCreditStep(),
         new EducationCreditStep(),
         new SaversCreditStep(),
+        new ExcessSocialSecurityStep(),
+        new EarnedIncomeCreditStep(),
         new Schedule8812Step(),
         new AdditionalMedicareTaxStep(),
         new TotalTaxStep(),
-        new ExcessSocialSecurityStep(),
-        new EarnedIncomeCreditStep(),
         new PaymentsStep(),
     ];
 

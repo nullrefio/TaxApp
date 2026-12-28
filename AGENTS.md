@@ -13,4 +13,4 @@ The website reaches the API through `proxy.conf.js`, which reads `TAXAPP_API_URL
 
 ## Not yet done
 
-See "Known gaps and verification status" in `src/AGENTS.md`. Nothing here has been built against the private `Nullref.*` packages or run against Postgres.
+See "Known gaps and verification status" in `src/AGENTS.md`. `Nullref.*` packages come from `https://nuget.nullref.io` (`src/nuget.config`); the solution builds and its tests pass with them.

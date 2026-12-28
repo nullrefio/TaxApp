@@ -2,11 +2,7 @@
 // swagger.json is committed: see AGENTS.md. Enums travel as names; dates as yyyy-MM-dd.
 
 export type FilingStatus =
-  | 'Unknown'
-  | 'Single'
-  | 'MarriedFilingJointly'
-  | 'HeadOfHousehold'
-  | 'QualifyingSurvivingSpouse';
+  'Unknown' | 'Single' | 'MarriedFilingJointly' | 'HeadOfHousehold' | 'QualifyingSurvivingSpouse';
 export type ReturnStatus = 'Draft' | 'Ready' | 'Printed';
 export type FilerRole = 'Primary' | 'Spouse';
 export type DependentRelationship =
@@ -200,12 +196,7 @@ export interface W2 extends W2Fields {
 }
 
 export type IncomeDocumentKind =
-  | 'Interest'
-  | 'Dividends'
-  | 'SocialSecurity'
-  | 'Retirement'
-  | 'Unemployment'
-  | 'Sale';
+  'Interest' | 'Dividends' | 'SocialSecurity' | 'Retirement' | 'Unemployment' | 'Sale';
 export type RetirementDistributionCode =
   | 'Normal'
   | 'Rollover'
@@ -241,8 +232,10 @@ export interface IncomeDocumentFields {
   basisReportedToIrs: boolean;
   hasAdjustments: boolean;
 }
-export interface IncomeDocument
-  extends Omit<IncomeDocumentFields, 'section199ADividends' | 'foreignTaxPaid' | 'includesPriorYearLumpSum'> {
+export interface IncomeDocument extends Omit<
+  IncomeDocumentFields,
+  'section199ADividends' | 'foreignTaxPaid' | 'includesPriorYearLumpSum'
+> {
   incomeDocumentId: string;
 }
 
@@ -253,6 +246,8 @@ export interface TaxReturnSummary {
   filingStatus: FilingStatus;
 }
 export interface TaxReturn extends TaxReturnSummary {
+  /** True once the fit check was answered with nothing stopping the return. */
+  isFitConfirmed?: boolean;
   eligibility: EligibilityAnswers;
   charitableCashGifts: number;
   estimatedPayments: number;
@@ -297,6 +292,8 @@ export interface CalculationLine {
   explanation: string;
 }
 export interface Calculation {
+  /** Why this return can be worked out but not printed yet; absent when it can be. */
+  printBlocker?: string | null;
   calculationId: string;
   calculatedTimestamp: string;
   rulesVersion: string;
@@ -358,4 +355,50 @@ export interface ApiProblem {
   status: number;
   messages: string[];
   fields: Record<string, string[]>;
+}
+
+/** The values of one W-2 as the person confirmed them. There is deliberately no Social Security number anywhere in this shape. */
+export interface SessionW2Write {
+  taxYear?: number | null;
+  employeeFirstName: string;
+  employeeMiddleInitial?: string | null;
+  employeeLastName: string;
+  employeeAddressLine1?: string | null;
+  employeeCity?: string | null;
+  employeeState?: string | null;
+  employeePostalCode?: string | null;
+  employerName: string;
+  employerEin?: string | null;
+  employerAddressLine1?: string | null;
+  employerCityStateZip?: string | null;
+  box1Wages?: number | null;
+  box2FederalTaxWithheld?: number | null;
+  box3SocialSecurityWages?: number | null;
+  box4SocialSecurityTaxWithheld?: number | null;
+  box5MedicareWages?: number | null;
+  box6MedicareTaxWithheld?: number | null;
+  box7SocialSecurityTips: number;
+  box8AllocatedTips: number;
+  box10DependentCareBenefits: number;
+  box12Entries: { code: string; amount: number }[];
+  isStatutoryEmployee: boolean;
+  hasRetirementPlan: boolean;
+  hasThirdPartySickPay: boolean;
+}
+
+export interface SessionW2 extends SessionW2Write {
+  browserSessionW2Id: string;
+}
+
+/** What a visitor without an account has saved: the quiz answers and the W-2s they checked. */
+export interface BrowserSessionData {
+  expiresTimestamp: string;
+  isClaimed: boolean;
+  answers: { yesNo: Record<string, boolean>; jobCount: number | null };
+  w2List: SessionW2[];
+}
+
+export interface BrowserSessionStarted {
+  token: string;
+  expiresTimestamp: string;
 }

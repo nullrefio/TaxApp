@@ -22,6 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Fixtures\*.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Nullref.TaxApp.TaxEngine\Nullref.TaxApp.TaxEngine.csproj" />
   </ItemGroup>
 

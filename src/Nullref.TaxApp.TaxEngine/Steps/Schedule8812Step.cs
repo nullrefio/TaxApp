@@ -62,7 +62,10 @@ public sealed class Schedule8812Step : ICalculationStep
         var limitNote = $"{ctc.EarnedIncomeRate:P0} of earned income {StepHelpers.Money(earnedIncome)} over {StepHelpers.Money(ctc.EarnedIncomeFloor)}";
         if (qualifyingChildren >= ctc.ThreeChildMinimum)
         {
-            var payrollTax = input.W2s.Sum(w => w.Box4SocialSecurityTaxWithheld + w.Box6MedicareTaxWithheld);
+            // Part II-B: Social Security and Medicare tax withheld (line 21), less the Earned Income Credit and the excess
+            // Social Security credit (line 24), and never below zero (line 25).
+            var payrollTax = Math.Max(0m, input.W2s.Sum(w => w.Box4SocialSecurityTaxWithheld + w.Box6MedicareTaxWithheld)
+                - sheet.Get(LineIds.EarnedIncomeCredit) - sheet.Get(LineIds.ExcessSocialSecurity));
             if (payrollTax > limit)
             {
                 limit = payrollTax;

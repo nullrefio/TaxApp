@@ -6,8 +6,4 @@ xUnit tests for `SecretProtector` (round trip, nonce uniqueness, tamper, wrong k
 
 - Tests use fixed test keys only; no real secrets.
 
-## Known gaps and verification status
-
-Not yet built or run (needs the private `Nullref.*` feed).
-
 See `../AGENTS.md` for the solution-wide layout, dependency order and gaps.

@@ -15,10 +15,14 @@ Feature services behind CQRS: Account, PasswordReset, TaxYear, TaxReturn, Eligib
 
 ## Known gaps and verification status
 
-`Nullref.TaxApp.DataStorage.Services.Core.Tests` covers the pure pieces (`PacketDataBuilder`, engine-input mapping, input hash, gate stops). Service methods that need a `DataContext` are not tested yet. Nothing here is built in the cloud (private packages).
+`Nullref.TaxApp.DataStorage.Services.Core.Tests` covers the pure pieces (engine-input mapping, input hash, gate stops). Service methods that need a `DataContext` are not tested yet.
 
 See `../AGENTS.md` for the solution-wide layout, dependency order and gaps.
 
 ## Phase 2 services
 
 `IncomeDocumentService` creates and validates income documents (`ThrowIfInvalid` stops REIT or foreign-tax dividends, SSA lump sums and 1099-B sales without reported basis or with adjustments). `FilerService`, `DependentService` and `TaxReturnService` carry the HSA, retirement savings, education, care expense and carryover fields. `Calculation/Utilities/Extensions.cs` (`ToEngineInput`) maps all of it to the engine; keep it in step with the engine input records.
+
+## Browser sessions (before an account)
+
+`Features/BrowserSession`: `IBrowserSessionService` (`Create`, `Get`, `UpdateAnswers`, `ReadW2`, `CreateW2`, `DeleteW2`, `Claim`), `IBrowserSessionContext` (the token the API middleware read from `X-Browser-Session`), models and `Utilities/Extensions.cs`. Missing, expired, unknown and other-account sessions are all `EntityNotFoundException` so nobody learns which. A claimed session is read-only. Caps: `MaxW2PerSession` 4. `ReadW2` needs a live session and calls `IW2ImportService.Parse`, which now strips the Social Security number (`WithoutSsn`). Tests: `BrowserSessionMappingTests`, `W2ImportSsnTests` (pure); the service itself has no automated test yet (needs a `DataContext` test base).

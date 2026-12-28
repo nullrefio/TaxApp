@@ -2,7 +2,7 @@ namespace Nullref.TaxApp.Domain.Types;
 
 /// <summary>
 /// Relationship of a dependent to the filer. Append only. The list is a starting point and is to be
-/// checked against Publication 501 and the Form 1040 instructions when the 2026 finals post.
+/// checked against Publication 501 and the Form 1040 instructions against the final 2025 forms.
 /// </summary>
 public enum DependentRelationshipConstants
 {

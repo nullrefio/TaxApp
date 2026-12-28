@@ -10,9 +10,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { ApiProblem, TaxReturnSummary } from '@core/api/api.types';
 import { TaxApiService } from '@core/api/tax-api.service';
+import { QuizClaim } from '@app/store/quiz-claim.service';
 import { StatusChip } from '@shared/components/status-chip.component';
 
-const currentTaxYear = 2026;
+const currentTaxYear = 2025;
 
 @Component({
   selector: 'app-returns-page',
@@ -60,6 +61,7 @@ export class ReturnsPage implements OnInit {
   private readonly api = inject(TaxApiService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly claim = inject(QuizClaim);
 
   protected readonly year = currentTaxYear;
   protected readonly returns = signal<TaxReturnSummary[]>([]);
@@ -90,7 +92,10 @@ export class ReturnsPage implements OnInit {
       .createTaxReturn(currentTaxYear)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (created) => void this.router.navigate(['/return', created.taxReturnId]),
+        next: async (created) => {
+          const answered = await this.claim.applyTo(created.taxReturnId);
+          await this.router.navigate(['/return', created.taxReturnId, answered ? 'household' : 'fit']);
+        },
         error: (problem: ApiProblem) => {
           this.busy.set(false);
           this.error.set(problem.messages[0]);

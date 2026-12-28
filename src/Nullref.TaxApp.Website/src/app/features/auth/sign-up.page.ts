@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { QuizSession } from '@core/quiz/quiz-session.service';
 import { ApiProblem } from '@core/api/api.types';
 import { AuthService } from '@core/auth/auth.service';
 import { applyProblem } from '@shared/components/field-errors';
@@ -15,10 +16,8 @@ import { authStyles } from './auth-form.styles';
   template: `
     <main class="page auth">
       <form class="card" [formGroup]="form" (ngSubmit)="submit()">
-        <h1>Create an account</h1>
-        <p class="muted">
-          Your return is saved to this account so you can stop and come back on any device.
-        </p>
+        <h1>Make your account</h1>
+        <p class="muted">We save your work. You can stop and come back any time.</p>
         @for (message of errors(); track message) {
           <div class="banner error" role="alert">{{ message }}</div>
         }
@@ -37,13 +36,13 @@ import { authStyles } from './auth-form.styles';
             autocomplete="new-password"
             formControlName="password"
           />
-          <span class="hint">Use a long password. A phrase of several words works well.</span>
+          <span class="hint">Use 12 or more letters. Four words in a row works well.</span>
           @if (form.controls.password.getError('server')) {
             <span class="error">{{ form.controls.password.getError('server') }}</span>
           }
         </div>
         <button class="primary" type="submit" [disabled]="form.invalid || busy()">
-          Create account
+          Make my account
         </button>
         <div class="links"><a routerLink="/sign-in">I already have an account</a></div>
       </form>
@@ -53,6 +52,7 @@ import { authStyles } from './auth-form.styles';
 export class SignUpPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly quiz = inject(QuizSession);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly busy = signal(false);
@@ -70,7 +70,7 @@ export class SignUpPage {
       .signUp(this.form.getRawValue())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => void this.router.navigate(['/returns']),
+        next: () => void this.router.navigate([this.quiz.isComplete() ? '/start' : '/returns']),
         error: (problem: ApiProblem) => {
           this.busy.set(false);
           this.errors.set(applyProblem(problem, this.form.controls));

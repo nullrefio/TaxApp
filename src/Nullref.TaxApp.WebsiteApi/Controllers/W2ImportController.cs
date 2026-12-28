@@ -23,7 +23,7 @@ public class W2ImportController(IMediator mediator) : AppControllerBase(mediator
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(W2ImportService.MaxUploadBytes + 100_000)]
     [RequestFormLimits(MultipartBodyLengthLimit = W2ImportService.MaxUploadBytes + 100_000)]
-    public async Task<ActionResult<ParsedW2>> Parse(IFormFile file)
+    public async Task<ActionResult<ParsedW2>> UploadParse(IFormFile file)
     {
         if (file.Length > W2ImportService.MaxUploadBytes)
             return StatusCode(StatusCodes.Status413PayloadTooLarge);

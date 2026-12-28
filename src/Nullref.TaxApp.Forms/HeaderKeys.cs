@@ -27,7 +27,12 @@ public static class HeaderKeys
     /// <summary>The 1040 lists up to four dependents; the rest are not printed and the filer is told in the mailing instructions.</summary>
     public const int MaxDependentsPrinted = 4;
 
-    public static string DependentName(int n) => $"Header.Dependent{n}.Name";
+    public static string DependentFirstName(int n) => $"Header.Dependent{n}.FirstName";
+    public static string DependentLastName(int n) => $"Header.Dependent{n}.LastName";
+    public static string DependentLivedMoreThanHalfYear(int n) => $"Header.Dependent{n}.LivedMoreThanHalfYear";
+    public static string DependentInUs(int n) => $"Header.Dependent{n}.InUs";
+    public static string DependentStudent(int n) => $"Header.Dependent{n}.Student";
+    public static string DependentDisabled(int n) => $"Header.Dependent{n}.Disabled";
     public static string DependentSsn(int n) => $"Header.Dependent{n}.Ssn";
     public static string DependentRelationship(int n) => $"Header.Dependent{n}.Relationship";
     public static string DependentChildTaxCredit(int n) => $"Header.Dependent{n}.ChildTaxCredit";

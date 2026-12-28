@@ -27,6 +27,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Nullref.TaxApp.Forms\Nullref.TaxApp.Forms.csproj" />
+    <!-- Tests only: the end-to-end packet test fills the real 2025 forms from the engine's output. Forms itself does not depend on the engine. -->
+    <ProjectReference Include="..\Nullref.TaxApp.TaxEngine\Nullref.TaxApp.TaxEngine.csproj" />
   </ItemGroup>
 
 </Project>

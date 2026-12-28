@@ -88,7 +88,10 @@ public static class TaxYearRulesValidator
         CheckByStatus(problems, "seniorDeduction.phaseOutThreshold", senior.PhaseOutThreshold);
 
         Require(problems, "charitable.source", rules.Charitable.Source);
-        CheckByStatus(problems, "charitable.cap", rules.Charitable.Cap);
+        // A cap of zero means the deduction does not exist that year (it starts with tax year 2026).
+        Require(problems, "charitable.cap.source", rules.Charitable.Cap.Source);
+        if (rules.Charitable.Cap.Single < 0 || rules.Charitable.Cap.MarriedFilingJointly < 0 || rules.Charitable.Cap.HeadOfHousehold < 0)
+            problems.Add("charitable.cap cannot be negative.");
 
         var payroll = rules.PayrollTax;
         Require(problems, "payrollTax.source", payroll.Source);

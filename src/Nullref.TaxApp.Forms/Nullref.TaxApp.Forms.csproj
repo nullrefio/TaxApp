@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Nullref.TaxApp.Domain.Types\Nullref.TaxApp.Domain.Types.csproj" />
+    <!-- The engine is a pure library; the packet assembler turns its printed lines into field values. -->
+    <ProjectReference Include="..\Nullref.TaxApp.TaxEngine\Nullref.TaxApp.TaxEngine.csproj" />
   </ItemGroup>
 
   <ItemGroup>

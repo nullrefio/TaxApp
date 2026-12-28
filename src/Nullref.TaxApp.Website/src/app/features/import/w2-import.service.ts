@@ -23,6 +23,7 @@ export class W2ImportService {
     taxYear: number,
     filingStatus: FilingStatus,
     people: ImportedPerson[],
+    moreW2s: Pick<ImportedPerson, 'role' | 'parsed'>[] = [],
   ): Promise<string> {
     // Fails with a conflict when the year already has a return; nothing exists yet to clean up.
     const created = await firstValueFrom(this.api.createTaxReturn(taxYear));
@@ -36,7 +37,7 @@ export class W2ImportService {
           people.map((p) => toFilerWrite(p.parsed, p.role, p.dateOfBirth)),
         ),
       );
-      for (const person of people)
+      for (const person of [...people, ...moreW2s])
         await firstValueFrom(this.api.createW2(id, toW2Fields(person.parsed, person.role)));
     } catch (error) {
       try {

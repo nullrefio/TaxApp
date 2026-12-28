@@ -298,6 +298,8 @@ public sealed class CappedDeductionRules
     public ByFilingStatus<decimal> PhaseOutThreshold { get; set; } = new();
     public decimal PhaseOutStepAmount { get; set; }
     public decimal PhaseOutReductionPerStep { get; set; }
+    /// <summary>Whether the W-2 must carry the box 14b occupation code. 2025 W-2 forms have no such box (the 2026 W-2 adds it).</summary>
+    public bool RequiresOccupationCode { get; set; } = true;
     public string Source { get; set; } = string.Empty;
 }
 

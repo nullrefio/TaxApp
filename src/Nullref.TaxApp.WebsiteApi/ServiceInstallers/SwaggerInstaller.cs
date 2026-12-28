@@ -33,6 +33,9 @@ public class SwaggerInstaller : IServiceInstaller
             EnableAnnotationsForInheritance = true,
             EnableAnnotationsForPolymorphism = true,
         });
+
+        services.ConfigureSwaggerGen(options =>
+            options.CustomSchemaIds(type => type.FullName?.Replace('+', '.')));
     }
 
     internal static class AppVersionInfo

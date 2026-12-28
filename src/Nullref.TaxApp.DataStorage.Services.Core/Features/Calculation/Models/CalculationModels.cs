@@ -49,4 +49,10 @@ public class CalculationModel : AbstractValidatableModel, IModel
 
     [Required]
     public List<CalculationLineModel> Lines { get; internal set; } = [];
+
+    /// <summary>
+    /// Why this return can be worked out but not printed, so the filer is told before typing an address and Social
+    /// Security numbers. Null when it can be printed, and on a stored snapshot that was not just calculated.
+    /// </summary>
+    public string? PrintBlocker { get; internal set; }
 }

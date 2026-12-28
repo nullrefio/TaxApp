@@ -8,7 +8,7 @@ public enum GateReasonConstants
     Unknown = 0,
 
     [Display(Name = "Other income")]
-    [Description("Interest, dividends, unemployment, Social Security, retirement withdrawals, 1099-NEC/K, rental, crypto or gambling income needs Schedules 1, B, C, D or E")]
+    [Description("Interest, dividends, unemployment, Social Security, retirement withdrawals, 1099-NEC/K, rental or gambling income, or any digital asset (crypto) activity, needs Schedules 1, B, C, D or E")]
     OtherIncome = 1,
 
     [Display(Name = "More than one W-2 for the same person")]

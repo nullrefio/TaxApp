@@ -5,12 +5,11 @@ import { firstValueFrom } from 'rxjs';
 import { ApiProblem, FilerRole, FilingStatus, ParsedW2 } from '@core/api/api.types';
 import { TaxApiService } from '@core/api/tax-api.service';
 import { formatDollars } from '@shared/utilities/money';
-import {
-  blockersInW2,
-  isValidBirthDate,
-  leftOutBox12,
-  missingFromW2,
-} from './w2-import.mapping';
+import { blockersInW2, isValidBirthDate, leftOutBox12, missingFromW2 } from './w2-import.mapping';
+import { BrowserSession } from '@core/browser-session/browser-session.service';
+import { QuizSession } from '@core/quiz/quiz-session.service';
+import { parsedFromSession } from '@shared/w2/w2-values';
+import { QuizClaim } from '@app/store/quiz-claim.service';
 import { W2ImportService } from './w2-import.service';
 
 interface Slot {
@@ -25,6 +24,19 @@ interface Slot {
 }
 
 const maxBytes = 5_000_000;
+
+const nameKey = (w2: ParsedW2) =>
+  `${w2.employee.firstName ?? ''} ${w2.employee.lastName ?? ''}`.trim().toLowerCase();
+const sameName = (a: ParsedW2, b: ParsedW2) => nameKey(a) === nameKey(b);
+
+// The API title ("One or more validation errors occurred") is useless alone; append the field details.
+const describe = (problem: ApiProblem, fallback: string): string => {
+  const details = Object.entries(problem.fields ?? {}).flatMap(([field, list]) =>
+    list.map((message) => `${field}: ${message}`),
+  );
+  const parts = [...(problem.messages ?? []).slice(0, 1), ...details];
+  return parts.length > 0 ? parts.join(' ') : fallback;
+};
 
 const emptySlot = (role: FilerRole, label: string, noun: string): Slot => ({
   role,
@@ -46,8 +58,8 @@ const emptySlot = (role: FilerRole, label: string, noun: string): Slot => ({
     <main class="page">
       <h1>Start a return from your W-2</h1>
       <p class="muted lead">
-        Upload the W-2 PDF from your employer. We read it, you check it, and your return is started with
-        everything the W-2 can fill in. Your file is read and discarded; we do not keep it.
+        Upload the W-2 PDF from your employer. We read it, you check it, and your return is started
+        with everything the W-2 can fill in. Your file is read and discarded; we do not keep it.
       </p>
 
       @if (error()) {
@@ -63,7 +75,9 @@ const emptySlot = (role: FilerRole, label: string, noun: string): Slot => ({
             <option value="HeadOfHousehold">Head of household</option>
             <option value="MarriedFilingJointly">Married filing jointly (two W-2s)</option>
           </select>
-          <span class="hint">You can change this later; you will confirm it again in the next steps.</span>
+          <span class="hint"
+            >You can change this later; you will confirm it again in the next steps.</span
+          >
         </div>
       </section>
 
@@ -99,14 +113,16 @@ const emptySlot = (role: FilerRole, label: string, noun: string): Slot => ({
               <dd>{{ w2.employee.firstName }} {{ w2.employee.lastName }}</dd>
               <dt>Social Security number</dt>
               <dd>
-                @if (w2.employee.ssnLast4) {
-                  ••• •• {{ w2.employee.ssnLast4 }}
-                } @else {
-                  Not found. You will enter it before printing.
-                }
+                ***-**-****
+                <span class="muted">We never keep it. You type it yourself when you print.</span>
               </dd>
               <dt>Employer</dt>
-              <dd>{{ w2.employer.name }} @if (w2.employer.ein) { <span class="muted">({{ w2.employer.ein }})</span> }</dd>
+              <dd>
+                {{ w2.employer.name }}
+                @if (w2.employer.ein) {
+                  <span class="muted">({{ w2.employer.ein }})</span>
+                }
+              </dd>
               <dt>Tax year</dt>
               <dd>{{ w2.taxYear ?? 'Not found' }}</dd>
               <dt>Box 1 · Wages</dt>
@@ -128,8 +144,8 @@ const emptySlot = (role: FilerRole, label: string, noun: string): Slot => ({
             }
             @if (leftOut(w2).length > 0) {
               <p class="muted">
-                Box 12 entries {{ leftOut(w2).join(', ') }} are for your records and do not change your
-                return, so we leave them out.
+                Box 12 entries {{ leftOut(w2).join(', ') }} are for your records and do not change
+                your return, so we leave them out.
               </p>
             }
             @for (blocker of blockers(w2); track blocker) {
@@ -146,6 +162,18 @@ const emptySlot = (role: FilerRole, label: string, noun: string): Slot => ({
               />
               <span class="hint">A W-2 does not show it, and the return needs it.</span>
             </div>
+          }
+          @if (i === 0 && moreW2s().length > 0) {
+            <h3>Your other W-2s</h3>
+            <p class="muted">You already checked these. We add them too.</p>
+            <ul>
+              @for (more of moreW2s(); track $index) {
+                <li>
+                  {{ more.parsed.employer.name }}, wages {{ money(more.parsed.box1Wages) }}
+                  ({{ more.parsed.employee.firstName }})
+                </li>
+              }
+            </ul>
           }
         </section>
       }
@@ -168,9 +196,14 @@ const emptySlot = (role: FilerRole, label: string, noun: string): Slot => ({
         </button>
       </div>
       <p class="muted next-note">
-        Next you will answer a short fit check, then confirm your household, filing status, W-2 and
-        extras before reviewing and printing. Anything a W-2 cannot tell us, such as dependents, is
-        asked there.
+        @if (answeredBefore()) {
+          Next you will check your household, W-2 and extras, then review and print. Anything a W-2
+          cannot tell us, such as people you support, is asked there.
+        } @else {
+          Next you will answer a short fit check, then confirm your household, filing status, W-2
+          and extras before reviewing and printing. Anything a W-2 cannot tell us, such as
+          dependents, is asked there.
+        }
       </p>
     </main>
   `,
@@ -205,7 +238,8 @@ const emptySlot = (role: FilerRole, label: string, noun: string): Slot => ({
     }
     .found {
       display: grid;
-      grid-template-columns: max-content 1fr;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      overflow-wrap: anywhere;
       gap: 6px 20px;
       margin: 0 0 12px;
     }
@@ -229,6 +263,10 @@ export class ImportW2Page {
   private readonly api = inject(TaxApiService);
   private readonly importer = inject(W2ImportService);
   private readonly router = inject(Router);
+  private readonly claim = inject(QuizClaim);
+  private readonly quiz = inject(QuizSession);
+  private readonly browserSession = inject(BrowserSession);
+  protected readonly answeredBefore = this.quiz.isComplete;
 
   protected readonly filingStatus = signal<FilingStatus>('Single');
   protected readonly slots = signal<Slot[]>([
@@ -242,6 +280,18 @@ export class ImportW2Page {
   protected readonly visibleSlots = computed(() =>
     this.filingStatus() === 'MarriedFilingJointly' ? this.slots() : this.slots().slice(0, 1),
   );
+  /** W-2s checked before sign-up that do not have a slot of their own (a person can have several jobs). */
+  private readonly others = signal<ParsedW2[]>([]);
+  protected readonly moreW2s = computed<{ role: FilerRole; parsed: ParsedW2 }[]>(() => {
+    const spouse = this.filingStatus() === 'MarriedFilingJointly' ? this.slots()[1].parsed : null;
+    return this.others()
+      .filter((w2) => w2 !== spouse)
+      .map((parsed) => ({
+        role: spouse && sameName(parsed, spouse) ? 'Spouse' : 'Primary',
+        parsed,
+      }));
+  });
+
   protected readonly anyFile = computed(() => this.visibleSlots().some((s) => s.fileName !== ''));
 
   /** Everything still stopping "Create my return", in the order the person would fix it. */
@@ -269,13 +319,39 @@ export class ImportW2Page {
           problems.push(`We do not support tax year ${w2.taxYear} yet.`);
       }
       if (!isValidBirthDate(slot.dateOfBirth))
-        problems.push(`Enter a date of birth for ${slot.role === 'Primary' ? 'you' : 'your spouse'}.`);
+        problems.push(
+          `Enter a date of birth for ${slot.role === 'Primary' ? 'you' : 'your spouse'}.`,
+        );
     }
-    if (years.size > 1) problems.push('The two W-2s are for different tax years.');
+    for (const { parsed } of this.moreW2s()) {
+      problems.push(...blockersInW2(parsed));
+      if (parsed.taxYear != null) years.add(parsed.taxYear);
+    }
+    if (years.size > 1) problems.push('Your W-2s are for different tax years.');
     return problems;
   });
 
   protected readonly canCreate = computed(() => !this.busy() && this.problems().length === 0);
+
+  constructor() {
+    // W-2s the person already checked before making an account fill the slots, so nothing is uploaded twice. The
+    // Social Security number was never part of them.
+    const kept = this.browserSession.takeHandoff();
+    if (kept.length > 0) {
+      const [first, ...rest] = kept.map(parsedFromSession);
+      // A W-2 with another name on it is most likely the spouse's, on a joint return.
+      const second = rest.find((w2) => !sameName(w2, first)) ?? rest[0];
+      this.others.set(rest);
+      this.slots.update((slots) =>
+        slots.map((slot, i) => {
+          const parsed = i === 0 ? first : second;
+          return parsed ? { ...slot, parsed, fileName: 'The W-2 you checked' } : slot;
+        }),
+      );
+      for (const year of new Set(kept.map((w) => w.taxYear).filter((y): y is number => y != null)))
+        void this.checkYear(year);
+    }
+  }
 
   protected money(value: number | null | undefined): string {
     return value == null ? 'Not found' : formatDollars(value);
@@ -320,7 +396,7 @@ export class ImportW2Page {
       if (parsed.taxYear != null) await this.checkYear(parsed.taxYear);
     } catch (e) {
       const problem = e as ApiProblem;
-      this.patch(index, { error: problem.messages?.[0] ?? 'We could not read that file.' });
+      this.patch(index, { error: describe(problem, 'We could not read that file.') });
     } finally {
       this.patch(index, { busy: false });
     }
@@ -333,15 +409,23 @@ export class ImportW2Page {
       parsed: s.parsed!,
       dateOfBirth: s.dateOfBirth,
     }));
+    const more = this.moreW2s();
 
     this.busy.set(true);
     this.error.set('');
     try {
-      const id = await this.importer.createReturn(people[0].parsed.taxYear!, this.filingStatus(), people);
-      // The fit check comes first: answering it is the person's job, never something an import skips.
-      await this.router.navigate(['/return', id, 'fit']);
+      const id = await this.importer.createReturn(
+        people[0].parsed.taxYear!,
+        this.filingStatus(),
+        people,
+        more,
+      );
+      // Answering the fit check is the person's job, never something an import skips. If they already answered it
+      // before making an account, those answers are saved and the API checks them; otherwise it is asked now.
+      const answered = await this.claim.applyTo(id);
+      await this.router.navigate(['/return', id, answered ? 'household' : 'fit']);
     } catch (e) {
-      this.error.set((e as ApiProblem).messages?.[0] ?? 'We could not create your return.');
+      this.error.set(describe(e as ApiProblem, 'We could not create your return.'));
       this.busy.set(false);
     }
   }
@@ -353,7 +437,8 @@ export class ImportW2Page {
       this.supportedYears.update((m) => ({ ...m, [year]: true }));
     } catch (e) {
       // A 404 means no rules for that year. Any other failure is left unknown rather than blocking the person.
-      if ((e as ApiProblem).status === 404) this.supportedYears.update((m) => ({ ...m, [year]: false }));
+      if ((e as ApiProblem).status === 404)
+        this.supportedYears.update((m) => ({ ...m, [year]: false }));
     }
   }
 }
